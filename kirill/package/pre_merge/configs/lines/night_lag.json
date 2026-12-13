@@ -1,0 +1,165 @@
+{
+ "run": "night_lag",
+ "script": "overnight_t4.py",
+ "env": {},
+ "config": {
+  "arch": "unified",
+  "d": 384,
+  "heads": 8,
+  "layers": 6,
+  "dropout": 0.1,
+  "stats": true,
+  "head": "dcn",
+  "attn_dropout": 0.0,
+  "mlm": 0.3,
+  "run": "night_lag",
+  "init": "runs/night_dcn_mlm/snapshots/c1/model.pt",
+  "resume": true,
+  "cycles": 2,
+  "peak": 0.00021,
+  "peak_decay": 0.7,
+  "warmup": 500,
+  "micro": 64,
+  "accum": 2,
+  "maxc": 384,
+  "workers": 6,
+  "bce": 0.1,
+  "ckpt_every": 1500,
+  "eval_every": 6000,
+  "max_bad": 50,
+  "seed": 41,
+  "amp": "bf16",
+  "smoke": false,
+  "cycle_steps": 0,
+  "train_stats": "c_stats_lag.npy",
+  "train_from_day": 0.0,
+  "local_only": true,
+  "deadline_utc": ""
+ },
+ "parent": "night_dcn_mlm",
+ "reference": {
+  "snapshots": [
+   {
+    "cycle": 1,
+    "val_all": 0.383169,
+    "val_early": 0.383304,
+    "val_late": 0.383035
+   },
+   {
+    "cycle": 2,
+    "val_all": 0.383921,
+    "val_early": 0.382169,
+    "val_late": 0.385669
+   }
+  ],
+  "eval": [
+   {
+    "step": 6000,
+    "val_all": 0.381904,
+    "val_early": 0.381049,
+    "val_late": 0.382758
+   },
+   {
+    "step": 12000,
+    "val_all": 0.382151,
+    "val_early": 0.381857,
+    "val_late": 0.382445
+   },
+   {
+    "step": 18000,
+    "val_all": 0.383373,
+    "val_early": 0.383612,
+    "val_late": 0.383135
+   },
+   {
+    "step": 24000,
+    "val_all": 0.383241,
+    "val_early": 0.383406,
+    "val_late": 0.383076
+   },
+   {
+    "step": 30000,
+    "val_all": 0.382705,
+    "val_early": 0.382521,
+    "val_late": 0.382889
+   },
+   {
+    "step": 36000,
+    "val_all": 0.384073,
+    "val_early": 0.383092,
+    "val_late": 0.385053
+   },
+   {
+    "step": 42000,
+    "val_all": 0.38412,
+    "val_early": 0.38307,
+    "val_late": 0.385168
+   },
+   {
+    "step": 48000,
+    "val_all": 0.383935,
+    "val_early": 0.382304,
+    "val_late": 0.385563
+   }
+  ],
+  "restarts": 1,
+  "steps_per_cycle": 24619,
+  "params": 12657010
+ },
+ "finetunes": {
+  "ftval_lagc2_s0": {
+   "script": "finetune_t4.py",
+   "args": {
+    "src": "night_lag/snapshots/c2",
+    "run": "ftval_lagc2_s0",
+    "epochs": 1,
+    "lr": 3e-05,
+    "batch": 32,
+    "seed": 0,
+    "train_days": 0.0,
+    "train_feeds": 30000,
+    "train_stats": "c_stats_lag.npy"
+   },
+   "horizon_matched": false,
+   "reference": {
+    "before": {
+     "val_all": 0.383921,
+     "val_early": 0.382169,
+     "val_late": 0.385669
+    },
+    "after_oof": {
+     "val_all": 0.386009,
+     "val_early": 0.384523,
+     "val_late": 0.387492
+    }
+   }
+  },
+  "ftval_lagc2_s1": {
+   "script": "finetune_t4.py",
+   "args": {
+    "src": "night_lag/snapshots/c2",
+    "run": "ftval_lagc2_s1",
+    "epochs": 1,
+    "lr": 3e-05,
+    "batch": 32,
+    "seed": 1,
+    "train_days": 0.0,
+    "train_feeds": 30000,
+    "train_stats": "c_stats_lag.npy"
+   },
+   "horizon_matched": false,
+   "reference": {
+    "before": {
+     "val_all": 0.383921,
+     "val_early": 0.382169,
+     "val_late": 0.385669
+    },
+    "after_oof": {
+     "val_all": 0.386216,
+     "val_early": 0.38466,
+     "val_late": 0.387768
+    }
+   }
+  }
+ }
+}

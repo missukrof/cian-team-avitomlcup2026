@@ -1,0 +1,32 @@
+[project]
+name = "avito-ranker"
+version = "0.1.0"
+description = "Avito feed ranking competition: reproducible feature pipeline, debiasing experiments and submissions"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "polars==1.14.0",
+    "numpy==1.26.4",
+    "pyarrow>=17",
+    "lightgbm>=4.5",
+    "scikit-learn>=1.5",
+    "click>=8.1",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "torch>=2.4", "catboost>=1.2"]
+nn = ["torch>=2.4"]   # phase 2 history encoder (MPS on Apple silicon)
+catboost = ["catboost>=1.2"]   # `fit --backend catboost` (YetiRank alternative to lambdarank)
+
+[project.scripts]
+avito-ranker = "avito_ranker.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["avito_ranker*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

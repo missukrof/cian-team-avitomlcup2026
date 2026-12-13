@@ -1,0 +1,1025 @@
+{
+  "pre_merge_individual": {
+    "cunet_dcn_d256_all315_pop6_cf18_had_s1904": {
+      "family": "cunet_dcn",
+      "trainer": "pre_merge/src/train/cup3_v6x_cunet.py",
+      "seed": "1904",
+      "val_parquet": "model_submissions/pre_merge/individual_models/cunet_dcn__cunet_dcn_d256_all315_pop6_cf18_had_s1904_val.parquet",
+      "val_md5": "1f180949319db6a1ae517dc841e66fb4",
+      "test_parquet": "model_submissions/pre_merge/individual_models/cunet_dcn__cunet_dcn_d256_all315_pop6_cf18_had_s1904_test.parquet",
+      "test_md5": "a483a2fb0a75113e68ec4fece60e8f90",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/cunet_dcn/cunet_dcn_d256_all315_pop6_cf18_had_s1904/pre.pt",
+      "weight_md5": "ac074e69e1e4549654486d8956112a42",
+      "weight_size_mb": 56.89
+    },
+    "cunet_dcn_d320_all315_pop6_cf24_s1901": {
+      "family": "cunet_dcn",
+      "trainer": "pre_merge/src/train/cup3_v6x_cunet.py",
+      "seed": "1901",
+      "val_parquet": "model_submissions/pre_merge/individual_models/cunet_dcn__cunet_dcn_d320_all315_pop6_cf24_s1901_val.parquet",
+      "val_md5": "0087ff79ff03b6de78bab96aa7733f03",
+      "test_parquet": "model_submissions/pre_merge/individual_models/cunet_dcn__cunet_dcn_d320_all315_pop6_cf24_s1901_test.parquet",
+      "test_md5": "af5c2c5b0310bc2426c64a2c8b10795c",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/cunet_dcn/cunet_dcn_d320_all315_pop6_cf24_s1901/pre.pt",
+      "weight_md5": "270efcc274703891ed1c6950ab3a2573",
+      "weight_size_mb": 86.28
+    },
+    "cunet_dcn_d384_all315_pop6_cf24_had_s1902": {
+      "family": "cunet_dcn",
+      "trainer": "pre_merge/src/train/cup3_v6x_cunet.py",
+      "seed": "1902",
+      "val_parquet": "model_submissions/pre_merge/individual_models/cunet_dcn__cunet_dcn_d384_all315_pop6_cf24_had_s1902_val.parquet",
+      "val_md5": "766041c7968730bcf5f590010f82ce32",
+      "test_parquet": "model_submissions/pre_merge/individual_models/cunet_dcn__cunet_dcn_d384_all315_pop6_cf24_had_s1902_test.parquet",
+      "test_md5": "8ebd76109d760a5b93681f3791b4aabb",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/cunet_dcn/cunet_dcn_d384_all315_pop6_cf24_had_s1902/pre.pt",
+      "weight_md5": "e647cf3b2bda686f191e7b3f07bf13e4",
+      "weight_size_mb": 126.07
+    },
+    "l1_f7_s213_ep070": {
+      "family": "f7_lever1",
+      "trainer": "pre_merge/src/train/cup3_v6x_l1.py",
+      "seed": "1107",
+      "val_parquet": "model_submissions/pre_merge/individual_models/f7_lever1__l1_f7_s213_ep070_val.parquet",
+      "val_md5": "8940f802e51598ebfc1a121bf822d759",
+      "test_parquet": "model_submissions/pre_merge/individual_models/f7_lever1__l1_f7_s213_ep070_test.parquet",
+      "test_md5": "fd183f2e74298de2323aa1d243ec95b6",
+      "weight_status": "STAGE_X2_FROM_SAVED_F7E_PRE_PT (4.7m, no separate .pt by design)",
+      "weight_path": "",
+      "weight_md5": "",
+      "weight_size_mb": 0.0
+    },
+    "l1_f7_s215_ep070": {
+      "family": "f7_lever1",
+      "trainer": "pre_merge/src/train/cup3_v6x_l1.py",
+      "seed": "1108",
+      "val_parquet": "model_submissions/pre_merge/individual_models/f7_lever1__l1_f7_s215_ep070_val.parquet",
+      "val_md5": "9d52f874348cbc90e211430bf2bc4bc5",
+      "test_parquet": "model_submissions/pre_merge/individual_models/f7_lever1__l1_f7_s215_ep070_test.parquet",
+      "test_md5": "36b2f96ca21cd3890df913485f086bbb",
+      "weight_status": "STAGE_X2_FROM_SAVED_F7E_PRE_PT (4.7m, no separate .pt by design)",
+      "weight_path": "",
+      "weight_md5": "",
+      "weight_size_mb": 0.0
+    },
+    "l1_f7_s216_ep070": {
+      "family": "f7_lever1",
+      "trainer": "pre_merge/src/train/cup3_v6x_l1.py",
+      "seed": "1109",
+      "val_parquet": "model_submissions/pre_merge/individual_models/f7_lever1__l1_f7_s216_ep070_val.parquet",
+      "val_md5": "77406019d93c1c2f167d32597d4a4ed7",
+      "test_parquet": "model_submissions/pre_merge/individual_models/f7_lever1__l1_f7_s216_ep070_test.parquet",
+      "test_md5": "bcaf083ccc93ed3cb86fd094ce8fecc6",
+      "weight_status": "STAGE_X2_FROM_SAVED_F7E_PRE_PT (4.7m, no separate .pt by design)",
+      "weight_path": "",
+      "weight_md5": "",
+      "weight_size_mb": 0.0
+    },
+    "gemini_v6cf_cb2_s201": {
+      "family": "f7e",
+      "trainer": "pre_merge/src/train/cup3_v6k_cf.py",
+      "seed": "201",
+      "val_parquet": "model_submissions/pre_merge/individual_models/f7e__gemini_v6cf_cb2_s201_val.parquet",
+      "val_md5": "5b734ac29d66da0b833d183c42b837ce",
+      "test_parquet": "model_submissions/pre_merge/individual_models/f7e__gemini_v6cf_cb2_s201_test.parquet",
+      "test_md5": "a388c5964f47413917f3f935471de74a",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/f7e/gemini_v6cf_cb2_s201/pre.pt",
+      "weight_md5": "48687005910637c93e3cca4de8ed8a75",
+      "weight_size_mb": 29.43
+    },
+    "gemini_v6cf_cb2_s203": {
+      "family": "f7e",
+      "trainer": "pre_merge/src/train/cup3_v6k_cf.py",
+      "seed": "203",
+      "val_parquet": "model_submissions/pre_merge/individual_models/f7e__gemini_v6cf_cb2_s203_val.parquet",
+      "val_md5": "8fce68b73c84cd241a777e6f80947fa8",
+      "test_parquet": "model_submissions/pre_merge/individual_models/f7e__gemini_v6cf_cb2_s203_test.parquet",
+      "test_md5": "7b0eff9ccb1b993f1e584e4b42a8bee0",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/f7e/gemini_v6cf_cb2_s203/pre.pt",
+      "weight_md5": "9f1f803eefc91aec61e2478704641fb1",
+      "weight_size_mb": 29.43
+    },
+    "gemini_v6cf_priv_d320_e3_s216": {
+      "family": "f7e",
+      "trainer": "pre_merge/src/train/cup3_v6k_cf.py",
+      "seed": "216",
+      "val_parquet": "model_submissions/pre_merge/individual_models/f7e__gemini_v6cf_priv_d320_e3_s216_val.parquet",
+      "val_md5": "82f8075d0c8b310937335fda0bc4ea01",
+      "test_parquet": "model_submissions/pre_merge/individual_models/f7e__gemini_v6cf_priv_d320_e3_s216_test.parquet",
+      "test_md5": "ffd4c91457486d92a4c7d27a7997be37",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/f7e/gemini_v6cf_priv_d320_e3_s216/pre.pt",
+      "weight_md5": "59222a97331fea254d68b69d128ade23",
+      "weight_size_mb": 45.44
+    },
+    "gemini_v6cf_priv_d320_s213": {
+      "family": "f7e",
+      "trainer": "pre_merge/src/train/cup3_v6k_cf.py",
+      "seed": "213",
+      "val_parquet": "model_submissions/pre_merge/individual_models/f7e__gemini_v6cf_priv_d320_s213_val.parquet",
+      "val_md5": "4d2b5ba65ba0b861e7cdcbc1f2486519",
+      "test_parquet": "model_submissions/pre_merge/individual_models/f7e__gemini_v6cf_priv_d320_s213_test.parquet",
+      "test_md5": "66f6e1a27646acad81a04a0370ddf56f",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/f7e/gemini_v6cf_priv_d320_s213/pre.pt",
+      "weight_md5": "53383d7a301c30120a65c346e4d5955e",
+      "weight_size_mb": 45.44
+    },
+    "gemini_v6cf_priv_d320_s215": {
+      "family": "f7e",
+      "trainer": "pre_merge/src/train/cup3_v6k_cf.py",
+      "seed": "215",
+      "val_parquet": "model_submissions/pre_merge/individual_models/f7e__gemini_v6cf_priv_d320_s215_val.parquet",
+      "val_md5": "a40d3d471d55a37878f466d21337f29e",
+      "test_parquet": "model_submissions/pre_merge/individual_models/f7e__gemini_v6cf_priv_d320_s215_test.parquet",
+      "test_md5": "05ea4a7f2497a850d68c6f93db556f15",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/f7e/gemini_v6cf_priv_d320_s215/pre.pt",
+      "weight_md5": "b26c7e7f4464baf0079587624935c970",
+      "weight_size_mb": 45.44
+    },
+    "gemini_v6cf_priv_s202": {
+      "family": "f7e",
+      "trainer": "pre_merge/src/train/cup3_v6k_cf.py",
+      "seed": "202",
+      "val_parquet": "model_submissions/pre_merge/individual_models/f7e__gemini_v6cf_priv_s202_val.parquet",
+      "val_md5": "f5b53808b4d23b6d4437a7ac4d9a7671",
+      "test_parquet": "model_submissions/pre_merge/individual_models/f7e__gemini_v6cf_priv_s202_test.parquet",
+      "test_md5": "dcdba714dcdac79b4d0e4c231f6f96da",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/f7e/gemini_v6cf_priv_s202/pre.pt",
+      "weight_md5": "0ba56bee6ad1a688963c067f39bac1f3",
+      "weight_size_mb": 29.43
+    },
+    "gemini_v6cf_priv_s214": {
+      "family": "f7e",
+      "trainer": "pre_merge/src/train/cup3_v6k_cf.py",
+      "seed": "214",
+      "val_parquet": "model_submissions/pre_merge/individual_models/f7e__gemini_v6cf_priv_s214_val.parquet",
+      "val_md5": "fb252643bd9abb9a2e63354bcf64dc25",
+      "test_parquet": "model_submissions/pre_merge/individual_models/f7e__gemini_v6cf_priv_s214_test.parquet",
+      "test_md5": "dff58ffd5501c436981b690807f8b6a2",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/f7e/gemini_v6cf_priv_s214/pre.pt",
+      "weight_md5": "5b1161d62987e4cfa77de8007c4c00e7",
+      "weight_size_mb": 29.43
+    },
+    "pareto_d256_all315_pop6_cf18_ep3_s2005": {
+      "family": "pareto_flow",
+      "trainer": "pre_merge/src/train/cup3_v6x_pareto.py",
+      "seed": "2005",
+      "val_parquet": "model_submissions/pre_merge/individual_models/pareto_flow__pareto_d256_all315_pop6_cf18_ep3_s2005_val.parquet",
+      "val_md5": "e5bf57d7fd57e784f0f7a812329f8a77",
+      "test_parquet": "model_submissions/pre_merge/individual_models/pareto_flow__pareto_d256_all315_pop6_cf18_ep3_s2005_test.parquet",
+      "test_md5": "ddabbdee917aea58957f8ee38c86f3d0",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/pareto_flow/pareto_d256_all315_pop6_cf18_ep3_s2005/pre.pt",
+      "weight_md5": "ef25bc4f3e1fb79b482c82c45115ec09",
+      "weight_size_mb": 30.5
+    },
+    "pareto_d384_all315_pop6_cf24_had_s2002": {
+      "family": "pareto_flow",
+      "trainer": "pre_merge/src/train/cup3_v6x_pareto.py",
+      "seed": "2002",
+      "val_parquet": "model_submissions/pre_merge/individual_models/pareto_flow__pareto_d384_all315_pop6_cf24_had_s2002_val.parquet",
+      "val_md5": "e870901e0f5fe3d455ac93fbab808d80",
+      "test_parquet": "model_submissions/pre_merge/individual_models/pareto_flow__pareto_d384_all315_pop6_cf24_had_s2002_test.parquet",
+      "test_md5": "1b1420ab9197d315519d6ee02334bf0d",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/pareto_flow/pareto_d384_all315_pop6_cf24_had_s2002/pre.pt",
+      "weight_md5": "dea0ac5ef01cdc81741d45636aa72ca2",
+      "weight_size_mb": 69.7
+    },
+    "pe_v5_cb4_ld5_plr8_lsf4_etsim_d320_ep3_s1701": {
+      "family": "pe5_pairedge_v5",
+      "trainer": "pre_merge/src/train/cup3_v6x_pe5.py",
+      "seed": "1701",
+      "val_parquet": "model_submissions/pre_merge/individual_models/pe5_pairedge_v5__pe_v5_cb4_ld5_plr8_lsf4_etsim_d320_ep3_s1701_val.parquet",
+      "val_md5": "4e9697e4a09a9f5ef324cd2af08fa16f",
+      "test_parquet": "model_submissions/pre_merge/individual_models/pe5_pairedge_v5__pe_v5_cb4_ld5_plr8_lsf4_etsim_d320_ep3_s1701_test.parquet",
+      "test_md5": "b35f17bb7a47af132161768d2cbee505",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/pe5_pairedge_v5/pe_v5_cb4_ld5_plr8_lsf4_etsim_d320_ep3_s1701/pre.pt",
+      "weight_md5": "a5dd69b1cbfd8742835f7478670cb2a0",
+      "weight_size_mb": 54.98
+    },
+    "pe_v5_cb4_ld5_plr8_lsf4_etsim_d384_ep3_s1702": {
+      "family": "pe5_pairedge_v5",
+      "trainer": "pre_merge/src/train/cup3_v6x_pe5.py",
+      "seed": "1702",
+      "val_parquet": "model_submissions/pre_merge/individual_models/pe5_pairedge_v5__pe_v5_cb4_ld5_plr8_lsf4_etsim_d384_ep3_s1702_val.parquet",
+      "val_md5": "803b6a789ac55897b2c6d10e41a4927d",
+      "test_parquet": "model_submissions/pre_merge/individual_models/pe5_pairedge_v5__pe_v5_cb4_ld5_plr8_lsf4_etsim_d384_ep3_s1702_test.parquet",
+      "test_md5": "56e9d2c1bd4f65238cb0606ece223891",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/pe5_pairedge_v5/pe_v5_cb4_ld5_plr8_lsf4_etsim_d384_ep3_s1702/pre.pt",
+      "weight_md5": "ccf97e92290755d9c790573f957885a9",
+      "weight_size_mb": 78.0
+    },
+    "pe_v4_d320_all315_pop6_cf24_ep3_s1605": {
+      "family": "pe6_pairedge_v4",
+      "trainer": "pre_merge/src/train/cup3_v6x_pe.py",
+      "seed": "1605",
+      "val_parquet": "model_submissions/pre_merge/individual_models/pe6_pairedge_v4__pe_v4_d320_all315_pop6_cf24_ep3_s1605_val.parquet",
+      "val_md5": "d9c57cd9e26fefd452e6898a33dea826",
+      "test_parquet": "model_submissions/pre_merge/individual_models/pe6_pairedge_v4__pe_v4_d320_all315_pop6_cf24_ep3_s1605_test.parquet",
+      "test_md5": "66155fed2ad10842f6ecb47b539d12a6",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/pe6_pairedge_v4/pe_v4_d320_all315_pop6_cf24_ep3_s1605/pre.pt",
+      "weight_md5": "b1a8c347bd17f1e9421bba9e3626bafb",
+      "weight_size_mb": 45.91
+    },
+    "pe_v4_d320_all315_pop6_cf24_s1601": {
+      "family": "pe6_pairedge_v4",
+      "trainer": "pre_merge/src/train/cup3_v6x_pe.py",
+      "seed": "1601",
+      "val_parquet": "model_submissions/pre_merge/individual_models/pe6_pairedge_v4__pe_v4_d320_all315_pop6_cf24_s1601_val.parquet",
+      "val_md5": "fd075e7fdf7f1ff97eb1e5ad7c3b0524",
+      "test_parquet": "model_submissions/pre_merge/individual_models/pe6_pairedge_v4__pe_v4_d320_all315_pop6_cf24_s1601_test.parquet",
+      "test_md5": "3dbf4e40f5c14091d1b447c8d3124add",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/pe6_pairedge_v4/pe_v4_d320_all315_pop6_cf24_s1601/pre.pt",
+      "weight_md5": "68226f2533d69f69e359c6e632bc18f3",
+      "weight_size_mb": 45.91
+    },
+    "pe_v4_d320_all315_pop6_cf24_s1604": {
+      "family": "pe6_pairedge_v4",
+      "trainer": "pre_merge/src/train/cup3_v6x_pe.py",
+      "seed": "1604",
+      "val_parquet": "model_submissions/pre_merge/individual_models/pe6_pairedge_v4__pe_v4_d320_all315_pop6_cf24_s1604_val.parquet",
+      "val_md5": "944872c345d74bcdc30be6d8dc9ff3ee",
+      "test_parquet": "model_submissions/pre_merge/individual_models/pe6_pairedge_v4__pe_v4_d320_all315_pop6_cf24_s1604_test.parquet",
+      "test_md5": "8239d82983e49d99ae10dff596e9e0fa",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/pe6_pairedge_v4/pe_v4_d320_all315_pop6_cf24_s1604/pre.pt",
+      "weight_md5": "643818bd4d20f29354e784930fcf95cb",
+      "weight_size_mb": 45.91
+    },
+    "pe_v4_d384_all315_pop6_cf24_ep3_s1606": {
+      "family": "pe6_pairedge_v4",
+      "trainer": "pre_merge/src/train/cup3_v6x_pe.py",
+      "seed": "1606",
+      "val_parquet": "model_submissions/pre_merge/individual_models/pe6_pairedge_v4__pe_v4_d384_all315_pop6_cf24_ep3_s1606_val.parquet",
+      "val_md5": "058c41f198212479799bfbea75ed7bc1",
+      "test_parquet": "model_submissions/pre_merge/individual_models/pe6_pairedge_v4__pe_v4_d384_all315_pop6_cf24_ep3_s1606_test.parquet",
+      "test_md5": "435104837fa2881397db3b690ba73c2e",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/pe6_pairedge_v4/pe_v4_d384_all315_pop6_cf24_ep3_s1606/pre.pt",
+      "weight_md5": "83d930d8c9326bff4f89c7b1e474604c",
+      "weight_size_mb": 65.59
+    },
+    "pe_v4_d384_all315_pop6_cf24_had_s1603": {
+      "family": "pe6_pairedge_v4",
+      "trainer": "pre_merge/src/train/cup3_v6x_pe.py",
+      "seed": "1603",
+      "val_parquet": "model_submissions/pre_merge/individual_models/pe6_pairedge_v4__pe_v4_d384_all315_pop6_cf24_had_s1603_val.parquet",
+      "val_md5": "0767e3ee2caa6775b1d16ac38ed4d929",
+      "test_parquet": "model_submissions/pre_merge/individual_models/pe6_pairedge_v4__pe_v4_d384_all315_pop6_cf24_had_s1603_test.parquet",
+      "test_md5": "ff4ae8b61f3ba2a396640d417fed948b",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/pe6_pairedge_v4/pe_v4_d384_all315_pop6_cf24_had_s1603/pre.pt",
+      "weight_md5": "99634d7fb9347012ceeb8013533bd000",
+      "weight_size_mb": 67.95
+    },
+    "pe_v4_ld5_d320_all315_pop6_cf24_ep3_s1607": {
+      "family": "pe6_pairedge_v4",
+      "trainer": "pre_merge/src/train/cup3_v6x_pe.py",
+      "seed": "1607",
+      "val_parquet": "model_submissions/pre_merge/individual_models/pe6_pairedge_v4__pe_v4_ld5_d320_all315_pop6_cf24_ep3_s1607_val.parquet",
+      "val_md5": "aeaa572dcda67e72655f30cf7cb03e96",
+      "test_parquet": "model_submissions/pre_merge/individual_models/pe6_pairedge_v4__pe_v4_ld5_d320_all315_pop6_cf24_ep3_s1607_test.parquet",
+      "test_md5": "1883cb26e61182f5c988da5b502f4883",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/pe6_pairedge_v4/pe_v4_ld5_d320_all315_pop6_cf24_ep3_s1607/pre.pt",
+      "weight_md5": "54d2f468f3c1ce9e4c080dfe19348277",
+      "weight_size_mb": 52.5
+    },
+    "gemini_v6cf_v2_s213_d320_d1113": {
+      "family": "v2_d1113",
+      "trainer": "pre_merge/src/train/cup3_v6k_cf_v2.py",
+      "seed": "502",
+      "val_parquet": "model_submissions/pre_merge/individual_models/v2_d1113__gemini_v6cf_v2_s213_d320_d1113_val.parquet",
+      "val_md5": "a866c92e2bc606cfb34e884167709727",
+      "test_parquet": "model_submissions/pre_merge/individual_models/v2_d1113__gemini_v6cf_v2_s213_d320_d1113_test.parquet",
+      "test_md5": "b34d6a82634b255ce725d4012628478e",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/v2_d1113/gemini_v6cf_v2_s213_d320_d1113/pre.pt",
+      "weight_md5": "ff31fa824834fce6752f65c17f6e136a",
+      "weight_size_mb": 45.47
+    },
+    "gemini_v6cf_v2_s214_d1113": {
+      "family": "v2_d1113",
+      "trainer": "pre_merge/src/train/cup3_v6k_cf_v2.py",
+      "seed": "501",
+      "val_parquet": "model_submissions/pre_merge/individual_models/v2_d1113__gemini_v6cf_v2_s214_d1113_val.parquet",
+      "val_md5": "9e7b4bcac4955eccd016ba898605f372",
+      "test_parquet": "model_submissions/pre_merge/individual_models/v2_d1113__gemini_v6cf_v2_s214_d1113_test.parquet",
+      "test_md5": "f33115b67976e4b22568ac0c8784806e",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/v2_d1113/gemini_v6cf_v2_s214_d1113/pre.pt",
+      "weight_md5": "cd2ff94fe6c3af335a2f3b482e453ead",
+      "weight_size_mb": 29.45
+    },
+    "gemini_v6cf_v2_s215_d320_d1113": {
+      "family": "v2_d1113",
+      "trainer": "pre_merge/src/train/cup3_v6k_cf_v2.py",
+      "seed": "503",
+      "val_parquet": "model_submissions/pre_merge/individual_models/v2_d1113__gemini_v6cf_v2_s215_d320_d1113_val.parquet",
+      "val_md5": "8e1255a4063a3abacbe0f309acc9aa17",
+      "test_parquet": "model_submissions/pre_merge/individual_models/v2_d1113__gemini_v6cf_v2_s215_d320_d1113_test.parquet",
+      "test_md5": "9791cac8f86a7c707d7a51a039c780e7",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/v2_d1113/gemini_v6cf_v2_s215_d320_d1113/pre.pt",
+      "weight_md5": "a62590d253bcf3a0c29860fdefa11fac",
+      "weight_size_mb": 45.47
+    },
+    "gemini_v3_d320_pop6_cf24_s801": {
+      "family": "v3_pop6_cf24",
+      "trainer": "pre_merge/src/train/cup3_v6k_cf_v2.py",
+      "seed": "801",
+      "val_parquet": "model_submissions/pre_merge/individual_models/v3_pop6_cf24__gemini_v3_d320_pop6_cf24_s801_val.parquet",
+      "val_md5": "392da18a16f8b2339eb3f438953a09a1",
+      "test_parquet": "model_submissions/pre_merge/individual_models/v3_pop6_cf24__gemini_v3_d320_pop6_cf24_s801_test.parquet",
+      "test_md5": "9e62e9b8ed0e584bee8d9cc2c47c34a6",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/v3_pop6_cf24/gemini_v3_d320_pop6_cf24_s801/pre.pt",
+      "weight_md5": "fbb2615285a79529c4e465d4e023dd73",
+      "weight_size_mb": 45.45
+    },
+    "gemini_v3_d320_pop6_cf24_tfeat_s803": {
+      "family": "v3_pop6_cf24",
+      "trainer": "pre_merge/src/train/cup3_v6k_cf_v2.py",
+      "seed": "803",
+      "val_parquet": "model_submissions/pre_merge/individual_models/v3_pop6_cf24__gemini_v3_d320_pop6_cf24_tfeat_s803_val.parquet",
+      "val_md5": "e1c46fb2f68fed2b94f1295a0643c042",
+      "test_parquet": "model_submissions/pre_merge/individual_models/v3_pop6_cf24__gemini_v3_d320_pop6_cf24_tfeat_s803_test.parquet",
+      "test_md5": "c72aa363d605f5a9e806de9f277da111",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/v3_pop6_cf24/gemini_v3_d320_pop6_cf24_tfeat_s803/pre.pt",
+      "weight_md5": "b7f5a3454920ccd2bfe01a40f4bd405d",
+      "weight_size_mb": 45.49
+    },
+    "gemini_v3_d384_pop6_cf24_s802": {
+      "family": "v3_pop6_cf24",
+      "trainer": "pre_merge/src/train/cup3_v6k_cf_v2.py",
+      "seed": "802",
+      "val_parquet": "model_submissions/pre_merge/individual_models/v3_pop6_cf24__gemini_v3_d384_pop6_cf24_s802_val.parquet",
+      "val_md5": "ced6ee7608eefc9c461440ddbb7dd805",
+      "test_parquet": "model_submissions/pre_merge/individual_models/v3_pop6_cf24__gemini_v3_d384_pop6_cf24_s802_test.parquet",
+      "test_md5": "edcc9a7631efb13bd40647f0d56cd1fa",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/v3_pop6_cf24/gemini_v3_d384_pop6_cf24_s802/pre.pt",
+      "weight_md5": "f88bb32b97a396cd41141240befcb32c",
+      "weight_size_mb": 64.93
+    },
+    "nn_nB2": {
+      "family": "v7n3",
+      "trainer": "pre_merge/src/train_v7/nn_v7b.py",
+      "seed": "",
+      "val_parquet": "model_submissions/pre_merge/individual_models/v7n3__nn_nB2_val.parquet",
+      "val_md5": "28155c3b85e4056474b8c1320266b24c",
+      "test_parquet": "model_submissions/pre_merge/individual_models/v7n3__nn_nB2_test.parquet",
+      "test_md5": "8ebe7e1365e7b6a1412e6b755722fa6e",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/v7n3_transformers/nn_nB2/model_ema.pt",
+      "weight_md5": "675c538ff53dff64b7130f58baa4ca08",
+      "weight_size_mb": 18.86
+    },
+    "nn_nB3": {
+      "family": "v7n3",
+      "trainer": "pre_merge/src/train_v7/nn_v7b.py",
+      "seed": "",
+      "val_parquet": "model_submissions/pre_merge/individual_models/v7n3__nn_nB3_val.parquet",
+      "val_md5": "b926cdd28c9882348e43442d2020fb3c",
+      "test_parquet": "model_submissions/pre_merge/individual_models/v7n3__nn_nB3_test.parquet",
+      "test_md5": "42fb801a47da19e38d3a380dc96030c1",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/v7n3_transformers/nn_nB3/model_ema.pt",
+      "weight_md5": "1e0ec469ced5c401a70371b40ea6ca7e",
+      "weight_size_mb": 18.85
+    },
+    "nn_nL11": {
+      "family": "v7n3",
+      "trainer": "pre_merge/src/train_v7/nn_v7b.py",
+      "seed": "",
+      "val_parquet": "model_submissions/pre_merge/individual_models/v7n3__nn_nL11_val.parquet",
+      "val_md5": "84c85e436be4dc37c64c2b3f7d348422",
+      "test_parquet": "model_submissions/pre_merge/individual_models/v7n3__nn_nL11_test.parquet",
+      "test_md5": "c1ea2c8c7dd01151f731e99e27194544",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/v7n3_transformers/nn_nL11/model_ema.pt",
+      "weight_md5": "ee9833061066bb02753d7152d76fabc8",
+      "weight_size_mb": 9.49
+    },
+    "nn_nW1": {
+      "family": "v7n3",
+      "trainer": "pre_merge/src/train_v7/nn_v7b.py",
+      "seed": "",
+      "val_parquet": "model_submissions/pre_merge/individual_models/v7n3__nn_nW1_val.parquet",
+      "val_md5": "9e341003656bb3d5ea6f887a1dc2ec33",
+      "test_parquet": "model_submissions/pre_merge/individual_models/v7n3__nn_nW1_test.parquet",
+      "test_md5": "c1f7b83110650ceab7fb19128b06bfb5",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/v7n3_transformers/nn_nW1/model_ema.pt",
+      "weight_md5": "a5b3604b7d0953fde2aaa7375c35d307",
+      "weight_size_mb": 9.49
+    },
+    "nn_nW1x": {
+      "family": "v7n3",
+      "trainer": "pre_merge/src/train_v7/nn_v7b.py",
+      "seed": "",
+      "val_parquet": "model_submissions/pre_merge/individual_models/v7n3__nn_nW1x_val.parquet",
+      "val_md5": "0c689754c2e42e2d52480b04278ae7bb",
+      "test_parquet": "model_submissions/pre_merge/individual_models/v7n3__nn_nW1x_test.parquet",
+      "test_md5": "949959920f4527bb2bb552b2b5dccb45",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/v7n3_transformers/nn_nW1x/model_ema.pt",
+      "weight_md5": "2aa894bdd6dde8f64affa0cf42167bb3",
+      "weight_size_mb": 9.5
+    },
+    "nn_nW4": {
+      "family": "v7n3",
+      "trainer": "pre_merge/src/train_v7/nn_v7b.py",
+      "seed": "",
+      "val_parquet": "model_submissions/pre_merge/individual_models/v7n3__nn_nW4_val.parquet",
+      "val_md5": "75b0b6b67ec558cacdb41d68d21189f0",
+      "test_parquet": "model_submissions/pre_merge/individual_models/v7n3__nn_nW4_test.parquet",
+      "test_md5": "ff3ec90dc018201204caa17dea9f7603",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/v7n3_transformers/nn_nW4/model_ema.pt",
+      "weight_md5": "5dd8f21beff8f920e5414ecc6f966f4f",
+      "weight_size_mb": 9.5
+    },
+    "nn_nX1": {
+      "family": "v7n3",
+      "trainer": "pre_merge/src/train_v7/nn_v7b.py",
+      "seed": "",
+      "val_parquet": "model_submissions/pre_merge/individual_models/v7n3__nn_nX1_val.parquet",
+      "val_md5": "a1b421394d7993aa3342d7f4fc8fc75d",
+      "test_parquet": "model_submissions/pre_merge/individual_models/v7n3__nn_nX1_test.parquet",
+      "test_md5": "1ce92af1f519728d32dcef3a9b2ddf17",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/pre_merge/v7n3_transformers/nn_nX1/model_ema.pt",
+      "weight_md5": "adcdbe4b53c18e575463fcd97046532a",
+      "weight_size_mb": 9.49
+    }
+  },
+  "post_merge_individual": {
+    "pe_v4_KFEAT59_d320_ld5_cd15_pb_hp_had_ep3_s2502": {
+      "family": "kfeat59",
+      "trainer": "post_merge/src/train/cup3_v6x_pe_pro.py",
+      "seed": "2502",
+      "val_parquet": "model_submissions/post_merge/individual_models/kfeat59__pe_v4_KFEAT59_d320_ld5_cd15_pb_hp_had_ep3_s2502_val.parquet",
+      "val_md5": "8c607cb2b5368cb381f66183e81c38f7",
+      "test_parquet": "model_submissions/post_merge/individual_models/kfeat59__pe_v4_KFEAT59_d320_ld5_cd15_pb_hp_had_ep3_s2502_test.parquet",
+      "test_md5": "d0cc1ff52b745bd850a876d3e8091216",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/post_merge/kfeat59_pairedge_v4/pe_v4_KFEAT59_d320_ld5_cd15_pb_hp_had_ep3_s2502/pre.pt",
+      "weight_md5": "964de14e9f78c9f058028ceea10077af",
+      "weight_size_mb": 55.32
+    },
+    "pe_v4_KFEAT59_d384_ld5_pb_hp_had_ep28_s2505": {
+      "family": "kfeat59",
+      "trainer": "post_merge/src/train/cup3_v6x_pe_pro.py",
+      "seed": "2505",
+      "val_parquet": "model_submissions/post_merge/individual_models/kfeat59__pe_v4_KFEAT59_d384_ld5_pb_hp_had_ep28_s2505_val.parquet",
+      "val_md5": "6cb5de2758dd8be76c0ff572055593fb",
+      "test_parquet": "model_submissions/post_merge/individual_models/kfeat59__pe_v4_KFEAT59_d384_ld5_pb_hp_had_ep28_s2505_test.parquet",
+      "test_md5": "620b46fe33825db04b378f141ed865fd",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/post_merge/kfeat59_pairedge_v4/pe_v4_KFEAT59_d384_ld5_pb_hp_had_ep28_s2505/pre.pt",
+      "weight_md5": "de590ad1915629eeecd61a728d2c5ccb",
+      "weight_size_mb": 78.84
+    },
+    "pe_v4_KFEAT59_d384_ld5_pb_hp_had_ep28_s2506": {
+      "family": "kfeat59",
+      "trainer": "post_merge/src/train/cup3_v6x_pe_pro.py",
+      "seed": "2506",
+      "val_parquet": "model_submissions/post_merge/individual_models/kfeat59__pe_v4_KFEAT59_d384_ld5_pb_hp_had_ep28_s2506_val.parquet",
+      "val_md5": "df80025079fd37247c9beb449a5d2543",
+      "test_parquet": "model_submissions/post_merge/individual_models/kfeat59__pe_v4_KFEAT59_d384_ld5_pb_hp_had_ep28_s2506_test.parquet",
+      "test_md5": "a36646bdb07016568ea7f0f9404f78a4",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/post_merge/kfeat59_pairedge_v4/pe_v4_KFEAT59_d384_ld5_pb_hp_had_ep28_s2506/pre.pt",
+      "weight_md5": "5ab321fb9774318103ccde685b4de4b6",
+      "weight_size_mb": 78.84
+    },
+    "pe_v4_KFEAT59_d384_ld5_pb_hp_had_ep3_s2501": {
+      "family": "kfeat59",
+      "trainer": "post_merge/src/train/cup3_v6x_pe_pro.py",
+      "seed": "2501",
+      "val_parquet": "model_submissions/post_merge/individual_models/kfeat59__pe_v4_KFEAT59_d384_ld5_pb_hp_had_ep3_s2501_val.parquet",
+      "val_md5": "3514c4091fc3fd143179629982b2a53d",
+      "test_parquet": "model_submissions/post_merge/individual_models/kfeat59__pe_v4_KFEAT59_d384_ld5_pb_hp_had_ep3_s2501_test.parquet",
+      "test_md5": "ecfd5ec36dd8fed13577de78eaad18cc",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/post_merge/kfeat59_pairedge_v4/pe_v4_KFEAT59_d384_ld5_pb_hp_had_ep3_s2501/pre.pt",
+      "weight_md5": "0e6385ce7d47ed90b32a23d81fbfb338",
+      "weight_size_mb": 78.84
+    },
+    "pe_v4_KFEAT59_d384_ld5_smlam_pb_hp_had_ep3_s2504": {
+      "family": "kfeat59",
+      "trainer": "post_merge/src/train/cup3_v6x_pe_pro.py",
+      "seed": "2504",
+      "val_parquet": "model_submissions/post_merge/individual_models/kfeat59__pe_v4_KFEAT59_d384_ld5_smlam_pb_hp_had_ep3_s2504_val.parquet",
+      "val_md5": "6973f3eba356a77fb3b1136aba1e03a1",
+      "test_parquet": "model_submissions/post_merge/individual_models/kfeat59__pe_v4_KFEAT59_d384_ld5_smlam_pb_hp_had_ep3_s2504_test.parquet",
+      "test_md5": "52a471c4f04b335c8a8dafa1a9a5faf7",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/post_merge/kfeat59_pairedge_v4/pe_v4_KFEAT59_d384_ld5_smlam_pb_hp_had_ep3_s2504/pre.pt",
+      "weight_md5": "b7ab4d97ae0dc11afdaff1f03f81ed44",
+      "weight_size_mb": 78.84
+    },
+    "pe_v4_KFEAT59_d384_ld6_pb_hp_had_ep28_s2509": {
+      "family": "kfeat59",
+      "trainer": "post_merge/src/train/cup3_v6x_pe_pro.py",
+      "seed": "2509",
+      "val_parquet": "model_submissions/post_merge/individual_models/kfeat59__pe_v4_KFEAT59_d384_ld6_pb_hp_had_ep28_s2509_val.parquet",
+      "val_md5": "702b2f299b15fae01853f4240c646ee4",
+      "test_parquet": "model_submissions/post_merge/individual_models/kfeat59__pe_v4_KFEAT59_d384_ld6_pb_hp_had_ep28_s2509_test.parquet",
+      "test_md5": "8b2a64817fc38ef26fde648c235a5731",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/post_merge/kfeat59_pairedge_v4/pe_v4_KFEAT59_d384_ld6_pb_hp_had_ep28_s2509/pre.pt",
+      "weight_md5": "e156f796c4d3bd06ac7685dcaa70f2b7",
+      "weight_size_mb": 88.32
+    },
+    "pe_v4_KFEAT59_d448_ld5_pb_hp_had_ep28_s2508": {
+      "family": "kfeat59",
+      "trainer": "post_merge/src/train/cup3_v6x_pe_pro.py",
+      "seed": "2508",
+      "val_parquet": "model_submissions/post_merge/individual_models/kfeat59__pe_v4_KFEAT59_d448_ld5_pb_hp_had_ep28_s2508_val.parquet",
+      "val_md5": "7de4f89f832ad775b7dad4cbd02f8f5f",
+      "test_parquet": "model_submissions/post_merge/individual_models/kfeat59__pe_v4_KFEAT59_d448_ld5_pb_hp_had_ep28_s2508_test.parquet",
+      "test_md5": "ae1b2d7055ea5487b1f809e97f34c9e2",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/post_merge/kfeat59_pairedge_v4/pe_v4_KFEAT59_d448_ld5_pb_hp_had_ep28_s2508/pre.pt",
+      "weight_md5": "27ef74c1403e3d3cd9ce4f22d755b67f",
+      "weight_size_mb": 106.51
+    },
+    "pe_v4_KFEAT59_gru_d320_ld5_pb_hp_had_ep3_s2503": {
+      "family": "kfeat59",
+      "trainer": "post_merge/src/train/cup3_v6x_pe_pro.py",
+      "seed": "2503",
+      "val_parquet": "model_submissions/post_merge/individual_models/kfeat59__pe_v4_KFEAT59_gru_d320_ld5_pb_hp_had_ep3_s2503_val.parquet",
+      "val_md5": "63201df2c01f4bad29af19baeadc5323",
+      "test_parquet": "model_submissions/post_merge/individual_models/kfeat59__pe_v4_KFEAT59_gru_d320_ld5_pb_hp_had_ep3_s2503_test.parquet",
+      "test_md5": "b305ee34f4d3d1c1257fe84e44afea4e",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/post_merge/kfeat59_pairedge_v4/pe_v4_KFEAT59_gru_d320_ld5_pb_hp_had_ep3_s2503/pre.pt",
+      "weight_md5": "2d95d4399165812628ba7206d61e7bf4",
+      "weight_size_mb": 49.56
+    },
+    "pe_v4_KFEAT59_gru_d384_ld5_pb_hp_had_ep28_s2507": {
+      "family": "kfeat59",
+      "trainer": "post_merge/src/train/cup3_v6x_pe_pro.py",
+      "seed": "2507",
+      "val_parquet": "model_submissions/post_merge/individual_models/kfeat59__pe_v4_KFEAT59_gru_d384_ld5_pb_hp_had_ep28_s2507_val.parquet",
+      "val_md5": "229cd6f50d5698a257a15cfc278b35a3",
+      "test_parquet": "model_submissions/post_merge/individual_models/kfeat59__pe_v4_KFEAT59_gru_d384_ld5_pb_hp_had_ep28_s2507_test.parquet",
+      "test_md5": "08fbcb79624769bc7cf5aaeb44d059fd",
+      "weight_status": "PRESENT",
+      "weight_path": "weights/post_merge/kfeat59_pairedge_v4/pe_v4_KFEAT59_gru_d384_ld5_pb_hp_had_ep28_s2507/pre.pt",
+      "weight_md5": "9ce2d33b62d57e3374e4fb29be309c77",
+      "weight_size_mb": 70.55
+    }
+  },
+  "blends_and_submissions": {
+    "keys_cup3_test_dataorder.parquet": {
+      "path": "model_submissions/pre_merge/legacy_foundation_blocks/keys_cup3_test_dataorder.parquet",
+      "md5": "78a680be409d0738a2ec521317f146ec",
+      "size_mb": 12.29
+    },
+    "v2_08_groups.parquet": {
+      "path": "model_submissions/pre_merge/legacy_foundation_blocks/v2_08_groups.parquet",
+      "md5": "e52e60c421e6a9f231ba07340a72f146",
+      "size_mb": 21.77
+    },
+    "x2_20nets_sF18_BU1_U1_test.parquet": {
+      "path": "model_submissions/pre_merge/legacy_foundation_blocks/x2_20nets_sF18_BU1_U1_test.parquet",
+      "md5": "666ed01aa4c41747e754064f26eff75c",
+      "size_mb": 33.25
+    },
+    "y_V6CB1ZS_test.parquet": {
+      "path": "model_submissions/pre_merge/legacy_foundation_blocks/y_V6CB1ZS_test.parquet",
+      "md5": "c0a511f1d421f1dfc0f8845c7b3e3360",
+      "size_mb": 25.11
+    },
+    "y_V6G6ZS_test.parquet": {
+      "path": "model_submissions/pre_merge/legacy_foundation_blocks/y_V6G6ZS_test.parquet",
+      "md5": "df5b6bba940accbc17d78d958b0049f5",
+      "size_mb": 25.4
+    },
+    "y_V6K16ZS_test.parquet": {
+      "path": "model_submissions/pre_merge/legacy_foundation_blocks/y_V6K16ZS_test.parquet",
+      "md5": "7cfff2f9185d4e2326b7a41489ab4817",
+      "size_mb": 25.4
+    },
+    "y_V6RS2ZS_test.parquet": {
+      "path": "model_submissions/pre_merge/legacy_foundation_blocks/y_V6RS2ZS_test.parquet",
+      "md5": "e2f422759e56ae4af509b61fb0740fa2",
+      "size_mb": 25.4
+    },
+    "y_V6U10ZS_test.parquet": {
+      "path": "model_submissions/pre_merge/legacy_foundation_blocks/y_V6U10ZS_test.parquet",
+      "md5": "727506a46ce84a513b541d4f8f45468b",
+      "size_mb": 25.39
+    },
+    "sasha_ALL11_3FAM_test.parquet": {
+      "path": "model_submissions/pre_merge/family_blends/sasha_ALL11_3FAM_test.parquet",
+      "md5": "af760fd2f132dde9e70722ede8874645",
+      "size_mb": 23.02
+    },
+    "sasha_ALL11_3FAM_val.parquet": {
+      "path": "model_submissions/pre_merge/family_blends/sasha_ALL11_3FAM_val.parquet",
+      "md5": "2a5ecc911eb694a73f2ca96c80d752cc",
+      "size_mb": 11.02
+    },
+    "sasha_ALL9_3FAM_test.parquet": {
+      "path": "model_submissions/pre_merge/family_blends/sasha_ALL9_3FAM_test.parquet",
+      "md5": "d17f366b5f02b3a5149c830bd7b09447",
+      "size_mb": 23.02
+    },
+    "sasha_ALL9_3FAM_val.parquet": {
+      "path": "model_submissions/pre_merge/family_blends/sasha_ALL9_3FAM_val.parquet",
+      "md5": "46ff1aa25508b2bdc29e4fbab8ef4327",
+      "size_mb": 11.02
+    },
+    "sasha_CUNET3_test.parquet": {
+      "path": "model_submissions/pre_merge/family_blends/sasha_CUNET3_test.parquet",
+      "md5": "e9e38d55f4311b9e9b5ba341f2e2faeb",
+      "size_mb": 23.02
+    },
+    "sasha_CUNET3_val.parquet": {
+      "path": "model_submissions/pre_merge/family_blends/sasha_CUNET3_val.parquet",
+      "md5": "707f168f9cfebc99523a837815bc70fa",
+      "size_mb": 11.02
+    },
+    "sasha_F_CUR_test.parquet": {
+      "path": "model_submissions/pre_merge/family_blends/sasha_F_CUR_test.parquet",
+      "md5": "c3ac3c7790c2f1c34cae856ac2836e43",
+      "size_mb": 23.02
+    },
+    "sasha_F_CUR_val.parquet": {
+      "path": "model_submissions/pre_merge/family_blends/sasha_F_CUR_val.parquet",
+      "md5": "155fbacf1dbb05a691a92d3531319164",
+      "size_mb": 11.02
+    },
+    "sasha_PARETO2_test.parquet": {
+      "path": "model_submissions/pre_merge/family_blends/sasha_PARETO2_test.parquet",
+      "md5": "6b45ef8999dc1b3f7af69523080695e8",
+      "size_mb": 23.02
+    },
+    "sasha_PARETO2_val.parquet": {
+      "path": "model_submissions/pre_merge/family_blends/sasha_PARETO2_val.parquet",
+      "md5": "340b24cc48f59b46d8092ba370e2da5e",
+      "size_mb": 11.02
+    },
+    "sasha_PE4_test.parquet": {
+      "path": "model_submissions/pre_merge/family_blends/sasha_PE4_test.parquet",
+      "md5": "800600419f6d9783f5b83c15c7400370",
+      "size_mb": 23.02
+    },
+    "sasha_PE4_val.parquet": {
+      "path": "model_submissions/pre_merge/family_blends/sasha_PE4_val.parquet",
+      "md5": "36f097c48fc6e74603311cc5d58ed54b",
+      "size_mb": 11.02
+    },
+    "sasha_PE5_2seed_test.parquet": {
+      "path": "model_submissions/pre_merge/family_blends/sasha_PE5_2seed_test.parquet",
+      "md5": "b1f986a0828b05e673d2684442b43e54",
+      "size_mb": 23.02
+    },
+    "sasha_PE5_2seed_val.parquet": {
+      "path": "model_submissions/pre_merge/family_blends/sasha_PE5_2seed_val.parquet",
+      "md5": "71223031d2f83c2cd4d1ba759f03dc28",
+      "size_mb": 11.02
+    },
+    "sasha_PE6_test.parquet": {
+      "path": "model_submissions/pre_merge/family_blends/sasha_PE6_test.parquet",
+      "md5": "6b3d7ebd603b13f4926b7f9d870efc45",
+      "size_mb": 23.02
+    },
+    "sasha_PE6_val.parquet": {
+      "path": "model_submissions/pre_merge/family_blends/sasha_PE6_val.parquet",
+      "md5": "2b015765682083abff3ce127cb05e23a",
+      "size_mb": 11.02
+    },
+    "sasha_SOLO_NEURAL_ALL11_test.parquet": {
+      "path": "model_submissions/pre_merge/family_blends/sasha_SOLO_NEURAL_ALL11_test.parquet",
+      "md5": "a05e7ea9903a5ed06ed113f8931f4a3d",
+      "size_mb": 23.02
+    },
+    "sasha_SOLO_NEURAL_ALL11_val.parquet": {
+      "path": "model_submissions/pre_merge/family_blends/sasha_SOLO_NEURAL_ALL11_val.parquet",
+      "md5": "b336175a1742aa9011f866d92273a570",
+      "size_mb": 11.02
+    },
+    "y_GEMINI_F7L1x3_test.parquet": {
+      "path": "model_submissions/pre_merge/family_blends/y_GEMINI_F7L1x3_test.parquet",
+      "md5": "7d5c9f692abb7ec9005ca0fdb7e646a0",
+      "size_mb": 34.56
+    },
+    "sasha_FULL_ALL11_w490_FINAL_test.parquet": {
+      "path": "model_submissions/pre_merge/full_solo_submissions/sasha_FULL_ALL11_w490_FINAL_test.parquet",
+      "md5": "b984966025c35ff751fed4d10c4fb2a1",
+      "size_mb": 15.29
+    },
+    "sasha_FULL_ALL11_w490_PRELEAK_test.parquet": {
+      "path": "model_submissions/pre_merge/full_solo_submissions/sasha_FULL_ALL11_w490_PRELEAK_test.parquet",
+      "md5": "e2a1bc305df1f73cbba88a771e62757c",
+      "size_mb": 33.27
+    },
+    "sasha_FULL_ALL9_w420_FINAL_0403468_test.parquet": {
+      "path": "model_submissions/pre_merge/full_solo_submissions/sasha_FULL_ALL9_w420_FINAL_0403468_test.parquet",
+      "md5": "08702a1ba661a3acae77fcb2b1e107f1",
+      "size_mb": 15.29
+    },
+    "sasha_FULL_ALL9_w420_PRELEAK_test.parquet": {
+      "path": "model_submissions/pre_merge/full_solo_submissions/sasha_FULL_ALL9_w420_PRELEAK_test.parquet",
+      "md5": "aa4b00f1ed84cd171ab9103622c7d3a0",
+      "size_mb": 33.28
+    },
+    "sasha_KFEAT59_5x_test.parquet": {
+      "path": "model_submissions/post_merge/family_blends/sasha_KFEAT59_5x_test.parquet",
+      "md5": "965ea7bfbe959fddbd4842035d282bc2",
+      "size_mb": 23.02
+    },
+    "sasha_KFEAT59_5x_val.parquet": {
+      "path": "model_submissions/post_merge/family_blends/sasha_KFEAT59_5x_val.parquet",
+      "md5": "747e5aa81ab706a4b44a5517efb14cfc",
+      "size_mb": 11.02
+    },
+    "sasha_KFEAT59_9x_test.parquet": {
+      "path": "model_submissions/post_merge/family_blends/sasha_KFEAT59_9x_test.parquet",
+      "md5": "2692d6b7ba8c13769e70196399f11825",
+      "size_mb": 23.02
+    },
+    "sasha_KFEAT59_9x_val.parquet": {
+      "path": "model_submissions/post_merge/family_blends/sasha_KFEAT59_9x_val.parquet",
+      "md5": "cf1f16d6ac36bcbd342f65f1b3477fbd",
+      "size_mb": 11.02
+    },
+    "sasha_KFEAT59_top6_test.parquet": {
+      "path": "model_submissions/post_merge/family_blends/sasha_KFEAT59_top6_test.parquet",
+      "md5": "47909f9f4e1edeb25c8dfda118b333d6",
+      "size_mb": 23.02
+    },
+    "sasha_KFEAT59_top6_val.parquet": {
+      "path": "model_submissions/post_merge/family_blends/sasha_KFEAT59_top6_val.parquet",
+      "md5": "e2cc82ea46bb32499c7da0cdc2ca987a",
+      "size_mb": 11.02
+    },
+    "sasha_KP_block_test.parquet": {
+      "path": "model_submissions/post_merge/family_blends/sasha_KP_block_test.parquet",
+      "md5": "7a7f2d7df20f264fed8be89991b9fbab",
+      "size_mb": 21.76
+    },
+    "sasha_KP_block_val.parquet": {
+      "path": "model_submissions/post_merge/family_blends/sasha_KP_block_val.parquet",
+      "md5": "1eab631e44c939fb150e054172405f72",
+      "size_mb": 10.42
+    },
+    "SUB2A_m1a_3auth_KP06_Nf045_c51b045_exactleak.parquet": {
+      "path": "model_submissions/post_merge/team_podium_submissions/SUB2A_m1a_3auth_KP06_Nf045_c51b045_exactleak.parquet",
+      "md5": "ff748150fd2c83edc3c89e3e7f15c34c",
+      "size_mb": 15.29
+    },
+    "SUB3_NO_XT_LPM15_PE5_exactleak.parquet": {
+      "path": "model_submissions/post_merge/team_podium_submissions/SUB3_NO_XT_LPM15_PE5_exactleak.parquet",
+      "md5": "a67603734b7f2d2d12542b256f066ef5",
+      "size_mb": 15.29
+    },
+    "m1a_3pil_c46_zp9_sA11.parquet": {
+      "path": "model_submissions/post_merge/team_podium_submissions/m1a_3pil_c46_zp9_sA11.parquet",
+      "md5": "9f738f030ae1bc590a0555d7e9300620",
+      "size_mb": 16.09
+    },
+    "y_GEMINI_V7N3_test.parquet": {
+      "path": "model_submissions/pre_merge/legacy_foundation_blocks/y_GEMINI_V7N3_test.parquet",
+      "md5": "266bead7a5bae33f8b09286955bbdbad",
+      "size_mb": 25.41
+    },
+    "y_GEMINI_V7N3_val.parquet": {
+      "path": "model_submissions/pre_merge/legacy_foundation_blocks/y_GEMINI_V7N3_val.parquet",
+      "md5": "7eac3760e8708b44c2e87623a786ffbf",
+      "size_mb": 12.62
+    }
+  },
+  "weights": {
+    "pe_v4_KFEAT59_d320_ld5_cd15_pb_hp_had_ep3_s2502": {
+      "path": "weights/post_merge/kfeat59_pairedge_v4/pe_v4_KFEAT59_d320_ld5_cd15_pb_hp_had_ep3_s2502/pre.pt",
+      "md5": "964de14e9f78c9f058028ceea10077af",
+      "size_mb": 55.32
+    },
+    "pe_v4_KFEAT59_d384_ld5_pb_hp_had_ep28_s2505": {
+      "path": "weights/post_merge/kfeat59_pairedge_v4/pe_v4_KFEAT59_d384_ld5_pb_hp_had_ep28_s2505/pre.pt",
+      "md5": "de590ad1915629eeecd61a728d2c5ccb",
+      "size_mb": 78.84
+    },
+    "pe_v4_KFEAT59_d384_ld5_pb_hp_had_ep28_s2506": {
+      "path": "weights/post_merge/kfeat59_pairedge_v4/pe_v4_KFEAT59_d384_ld5_pb_hp_had_ep28_s2506/pre.pt",
+      "md5": "5ab321fb9774318103ccde685b4de4b6",
+      "size_mb": 78.84
+    },
+    "pe_v4_KFEAT59_d384_ld5_pb_hp_had_ep3_s2501": {
+      "path": "weights/post_merge/kfeat59_pairedge_v4/pe_v4_KFEAT59_d384_ld5_pb_hp_had_ep3_s2501/pre.pt",
+      "md5": "0e6385ce7d47ed90b32a23d81fbfb338",
+      "size_mb": 78.84
+    },
+    "pe_v4_KFEAT59_d384_ld5_smlam_pb_hp_had_ep3_s2504": {
+      "path": "weights/post_merge/kfeat59_pairedge_v4/pe_v4_KFEAT59_d384_ld5_smlam_pb_hp_had_ep3_s2504/pre.pt",
+      "md5": "b7ab4d97ae0dc11afdaff1f03f81ed44",
+      "size_mb": 78.84
+    },
+    "pe_v4_KFEAT59_d384_ld6_pb_hp_had_ep28_s2509": {
+      "path": "weights/post_merge/kfeat59_pairedge_v4/pe_v4_KFEAT59_d384_ld6_pb_hp_had_ep28_s2509/pre.pt",
+      "md5": "e156f796c4d3bd06ac7685dcaa70f2b7",
+      "size_mb": 88.32
+    },
+    "pe_v4_KFEAT59_d448_ld5_pb_hp_had_ep28_s2508": {
+      "path": "weights/post_merge/kfeat59_pairedge_v4/pe_v4_KFEAT59_d448_ld5_pb_hp_had_ep28_s2508/pre.pt",
+      "md5": "27ef74c1403e3d3cd9ce4f22d755b67f",
+      "size_mb": 106.51
+    },
+    "pe_v4_KFEAT59_gru_d320_ld5_pb_hp_had_ep3_s2503": {
+      "path": "weights/post_merge/kfeat59_pairedge_v4/pe_v4_KFEAT59_gru_d320_ld5_pb_hp_had_ep3_s2503/pre.pt",
+      "md5": "2d95d4399165812628ba7206d61e7bf4",
+      "size_mb": 49.56
+    },
+    "pe_v4_KFEAT59_gru_d384_ld5_pb_hp_had_ep28_s2507": {
+      "path": "weights/post_merge/kfeat59_pairedge_v4/pe_v4_KFEAT59_gru_d384_ld5_pb_hp_had_ep28_s2507/pre.pt",
+      "md5": "9ce2d33b62d57e3374e4fb29be309c77",
+      "size_mb": 70.55
+    },
+    "cunet_dcn_d256_all315_pop6_cf18_had_s1904": {
+      "path": "weights/pre_merge/cunet_dcn/cunet_dcn_d256_all315_pop6_cf18_had_s1904/pre.pt",
+      "md5": "ac074e69e1e4549654486d8956112a42",
+      "size_mb": 56.89
+    },
+    "cunet_dcn_d320_all315_pop6_cf24_s1901": {
+      "path": "weights/pre_merge/cunet_dcn/cunet_dcn_d320_all315_pop6_cf24_s1901/pre.pt",
+      "md5": "270efcc274703891ed1c6950ab3a2573",
+      "size_mb": 86.28
+    },
+    "cunet_dcn_d384_all315_pop6_cf24_had_s1902": {
+      "path": "weights/pre_merge/cunet_dcn/cunet_dcn_d384_all315_pop6_cf24_had_s1902/pre.pt",
+      "md5": "e647cf3b2bda686f191e7b3f07bf13e4",
+      "size_mb": 126.07
+    },
+    "gemini_v6cf_cb2_s201": {
+      "path": "weights/pre_merge/f7e/gemini_v6cf_cb2_s201/pre.pt",
+      "md5": "48687005910637c93e3cca4de8ed8a75",
+      "size_mb": 29.43
+    },
+    "gemini_v6cf_cb2_s203": {
+      "path": "weights/pre_merge/f7e/gemini_v6cf_cb2_s203/pre.pt",
+      "md5": "9f1f803eefc91aec61e2478704641fb1",
+      "size_mb": 29.43
+    },
+    "gemini_v6cf_priv_d320_e3_s216": {
+      "path": "weights/pre_merge/f7e/gemini_v6cf_priv_d320_e3_s216/pre.pt",
+      "md5": "59222a97331fea254d68b69d128ade23",
+      "size_mb": 45.44
+    },
+    "gemini_v6cf_priv_d320_s213": {
+      "path": "weights/pre_merge/f7e/gemini_v6cf_priv_d320_s213/pre.pt",
+      "md5": "53383d7a301c30120a65c346e4d5955e",
+      "size_mb": 45.44
+    },
+    "gemini_v6cf_priv_d320_s215": {
+      "path": "weights/pre_merge/f7e/gemini_v6cf_priv_d320_s215/pre.pt",
+      "md5": "b26c7e7f4464baf0079587624935c970",
+      "size_mb": 45.44
+    },
+    "gemini_v6cf_priv_s202": {
+      "path": "weights/pre_merge/f7e/gemini_v6cf_priv_s202/pre.pt",
+      "md5": "0ba56bee6ad1a688963c067f39bac1f3",
+      "size_mb": 29.43
+    },
+    "gemini_v6cf_priv_s214": {
+      "path": "weights/pre_merge/f7e/gemini_v6cf_priv_s214/pre.pt",
+      "md5": "5b1161d62987e4cfa77de8007c4c00e7",
+      "size_mb": 29.43
+    },
+    "pareto_d256_all315_pop6_cf18_ep3_s2005": {
+      "path": "weights/pre_merge/pareto_flow/pareto_d256_all315_pop6_cf18_ep3_s2005/pre.pt",
+      "md5": "ef25bc4f3e1fb79b482c82c45115ec09",
+      "size_mb": 30.5
+    },
+    "pareto_d384_all315_pop6_cf24_had_s2002": {
+      "path": "weights/pre_merge/pareto_flow/pareto_d384_all315_pop6_cf24_had_s2002/pre.pt",
+      "md5": "dea0ac5ef01cdc81741d45636aa72ca2",
+      "size_mb": 69.7
+    },
+    "pe_v5_cb4_ld5_plr8_lsf4_etsim_d320_ep3_s1701": {
+      "path": "weights/pre_merge/pe5_pairedge_v5/pe_v5_cb4_ld5_plr8_lsf4_etsim_d320_ep3_s1701/pre.pt",
+      "md5": "a5dd69b1cbfd8742835f7478670cb2a0",
+      "size_mb": 54.98
+    },
+    "pe_v5_cb4_ld5_plr8_lsf4_etsim_d384_ep3_s1702": {
+      "path": "weights/pre_merge/pe5_pairedge_v5/pe_v5_cb4_ld5_plr8_lsf4_etsim_d384_ep3_s1702/pre.pt",
+      "md5": "ccf97e92290755d9c790573f957885a9",
+      "size_mb": 78.0
+    },
+    "pe_v4_d320_all315_pop6_cf24_ep3_s1605": {
+      "path": "weights/pre_merge/pe6_pairedge_v4/pe_v4_d320_all315_pop6_cf24_ep3_s1605/pre.pt",
+      "md5": "b1a8c347bd17f1e9421bba9e3626bafb",
+      "size_mb": 45.91
+    },
+    "pe_v4_d320_all315_pop6_cf24_s1601": {
+      "path": "weights/pre_merge/pe6_pairedge_v4/pe_v4_d320_all315_pop6_cf24_s1601/pre.pt",
+      "md5": "68226f2533d69f69e359c6e632bc18f3",
+      "size_mb": 45.91
+    },
+    "pe_v4_d320_all315_pop6_cf24_s1604": {
+      "path": "weights/pre_merge/pe6_pairedge_v4/pe_v4_d320_all315_pop6_cf24_s1604/pre.pt",
+      "md5": "643818bd4d20f29354e784930fcf95cb",
+      "size_mb": 45.91
+    },
+    "pe_v4_d384_all315_pop6_cf24_ep3_s1606": {
+      "path": "weights/pre_merge/pe6_pairedge_v4/pe_v4_d384_all315_pop6_cf24_ep3_s1606/pre.pt",
+      "md5": "83d930d8c9326bff4f89c7b1e474604c",
+      "size_mb": 65.59
+    },
+    "pe_v4_d384_all315_pop6_cf24_had_s1603": {
+      "path": "weights/pre_merge/pe6_pairedge_v4/pe_v4_d384_all315_pop6_cf24_had_s1603/pre.pt",
+      "md5": "99634d7fb9347012ceeb8013533bd000",
+      "size_mb": 67.95
+    },
+    "pe_v4_ld5_d320_all315_pop6_cf24_ep3_s1607": {
+      "path": "weights/pre_merge/pe6_pairedge_v4/pe_v4_ld5_d320_all315_pop6_cf24_ep3_s1607/pre.pt",
+      "md5": "54d2f468f3c1ce9e4c080dfe19348277",
+      "size_mb": 52.5
+    },
+    "gemini_v6cf_v2_s213_d320_d1113": {
+      "path": "weights/pre_merge/v2_d1113/gemini_v6cf_v2_s213_d320_d1113/pre.pt",
+      "md5": "ff31fa824834fce6752f65c17f6e136a",
+      "size_mb": 45.47
+    },
+    "gemini_v6cf_v2_s214_d1113": {
+      "path": "weights/pre_merge/v2_d1113/gemini_v6cf_v2_s214_d1113/pre.pt",
+      "md5": "cd2ff94fe6c3af335a2f3b482e453ead",
+      "size_mb": 29.45
+    },
+    "gemini_v6cf_v2_s215_d320_d1113": {
+      "path": "weights/pre_merge/v2_d1113/gemini_v6cf_v2_s215_d320_d1113/pre.pt",
+      "md5": "a62590d253bcf3a0c29860fdefa11fac",
+      "size_mb": 45.47
+    },
+    "gemini_v3_d320_pop6_cf24_s801": {
+      "path": "weights/pre_merge/v3_pop6_cf24/gemini_v3_d320_pop6_cf24_s801/pre.pt",
+      "md5": "fbb2615285a79529c4e465d4e023dd73",
+      "size_mb": 45.45
+    },
+    "gemini_v3_d320_pop6_cf24_tfeat_s803": {
+      "path": "weights/pre_merge/v3_pop6_cf24/gemini_v3_d320_pop6_cf24_tfeat_s803/pre.pt",
+      "md5": "b7f5a3454920ccd2bfe01a40f4bd405d",
+      "size_mb": 45.49
+    },
+    "gemini_v3_d384_pop6_cf24_s802": {
+      "path": "weights/pre_merge/v3_pop6_cf24/gemini_v3_d384_pop6_cf24_s802/pre.pt",
+      "md5": "f88bb32b97a396cd41141240befcb32c",
+      "size_mb": 64.93
+    },
+    "nn_nB2": {
+      "path": "weights/pre_merge/v7n3_transformers/nn_nB2/model_ema.pt",
+      "md5": "675c538ff53dff64b7130f58baa4ca08",
+      "size_mb": 18.86
+    },
+    "nn_nB3": {
+      "path": "weights/pre_merge/v7n3_transformers/nn_nB3/model_ema.pt",
+      "md5": "1e0ec469ced5c401a70371b40ea6ca7e",
+      "size_mb": 18.85
+    },
+    "nn_nL11": {
+      "path": "weights/pre_merge/v7n3_transformers/nn_nL11/model_ema.pt",
+      "md5": "ee9833061066bb02753d7152d76fabc8",
+      "size_mb": 9.49
+    },
+    "nn_nW1": {
+      "path": "weights/pre_merge/v7n3_transformers/nn_nW1/model_ema.pt",
+      "md5": "a5b3604b7d0953fde2aaa7375c35d307",
+      "size_mb": 9.49
+    },
+    "nn_nW1x": {
+      "path": "weights/pre_merge/v7n3_transformers/nn_nW1x/model_ema.pt",
+      "md5": "2aa894bdd6dde8f64affa0cf42167bb3",
+      "size_mb": 9.5
+    },
+    "nn_nW4": {
+      "path": "weights/pre_merge/v7n3_transformers/nn_nW4/model_ema.pt",
+      "md5": "5dd8f21beff8f920e5414ecc6f966f4f",
+      "size_mb": 9.5
+    },
+    "nn_nX1": {
+      "path": "weights/pre_merge/v7n3_transformers/nn_nX1/model_ema.pt",
+      "md5": "adcdbe4b53c18e575463fcd97046532a",
+      "size_mb": 9.49
+    }
+  }
+}

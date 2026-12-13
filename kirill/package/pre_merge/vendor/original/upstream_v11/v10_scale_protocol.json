@@ -1,0 +1,22 @@
+{
+  "source_sha256": "97a4a58ac28ef05bbe78e701ac9d2469234c5de649c721c8dbd02d8fddcc5132",
+  "selection_report_sha256": "45fc01732e7e2c58d27669d1c960abb278d50a712aabc44605713932b51ead6e",
+  "selection_deltas": {
+    "original_tune": 0.0018556832612298783,
+    "early_50_75": 0.0019266130444044105,
+    "early_75_100": 0.001893774223981625
+  },
+  "formula": "COMPLETE previouslyverifiedV9NNscore + alpha*(COMPLETEpureteacher31rawscore-feedmean_teacher). No V4/R, no rank transformation, no secondNN addition.",
+  "alpha": "Exactlyselectionformula:macrofeedmeanstd(frozenhistoricalH on fullvalINPUTS)/macrofeedmeanstd(pureteacher on fullvalINPUTS). Inputonly, NO labels, no fitting/weightgrid. Fullval now serves only as calibration TRAINinput domain. Oldholdoutlabels NOT read/evaluated.",
+  "test_NN_components_sha256": "36d19b8018309bef41dc5bd8196798ff419ef7e5d79bfe53ec56f284634280a8",
+  "fixed_fullval_NN_model_sha256": "24c90efc8d761e62cc6b31c96dd9dae06478bd456364fd79d8131bec26b8f8f1",
+  "pure_teacher_submission_sha256": "d52b5de504f4665016e98207ef3d75ed1bc22061ccb1592e45be77028387cd88",
+  "frozen_scale_reference_NN_sha256": "3c9afd00ae45e845dc97e0a9feb7d08963d844a7785b737bc8a11378d556bd5c",
+  "new_NN_training": false,
+  "new_tree_training": false,
+  "test_labels_read": false,
+  "old_holdout_labels_read": false,
+  "upload_authorized": false,
+  "caution": "Exploratory reused/adaptive selection after positive originalrawsumcontrol. Allconditionalintervalsinclude0; public/privategainunknown.",
+  "fullval_alpha": 2.0640996865098367
+}

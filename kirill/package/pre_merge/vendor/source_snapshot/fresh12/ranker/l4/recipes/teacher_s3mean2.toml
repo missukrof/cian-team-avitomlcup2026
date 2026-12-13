@@ -1,0 +1,9 @@
+# Б10 шаг 15: учитель четвёртого поколения учеников (student_gen4_noenc.toml) — среднее по ленте оценок train двух
+# учеников третьего поколения student_gen3_noenc.toml (сиды 981, 982). Пишется в [teachers] s3mean2 файла
+# l4/paths_l4.toml командой 05_build_teacher.py average; сумма группы — 05_build_teacher.py dump.
+
+name = "s3mean2"
+
+[[dumps]]
+file = "student_gen3_a"
+members = ["s3_noenc_s981", "s3_noenc_s982"]

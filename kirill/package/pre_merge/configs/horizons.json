@@ -1,0 +1,21 @@
+{
+ "horizons_hours": [
+  1,
+  3,
+  6,
+  12,
+  24,
+  48,
+  72
+ ],
+ "test_share": [
+  0.0484,
+  0.0536,
+  0.0645,
+  0.095,
+  0.2597,
+  0.2638,
+  0.215
+ ],
+ "source": "runs/fut2mix_m30c3_s0/result.json, key probs (first seven values); the eighth value is the share of the full-future version"
+}

@@ -1,0 +1,6 @@
+# e12kit: avito-ranker-v2 files match pre_merge/src/avito_ranker_v2.
+--- a/avito_ranker_v2/avito_ranker_v2/model.py
++++ b/avito_ranker_v2/avito_ranker_v2/model.py
+@@ -1 +1 @@
+-from __future__ import annotations
++from __future__ import annotations

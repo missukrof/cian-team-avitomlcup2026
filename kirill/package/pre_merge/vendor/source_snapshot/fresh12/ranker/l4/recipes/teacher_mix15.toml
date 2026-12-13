@@ -1,0 +1,28 @@
+# Б10 карточка 18: учитель пятого поколения b — те же 11 учеников, что в teacher_sall11.toml, и 4 сети учителя
+# teacher_noenc (951–954): учителя двух составов, как у ranker половина учеников от mean11 и половина от mean25.
+
+name = "mix15"
+
+[[dumps]]
+file = "student_noenc_a"
+members = ["s_noenc_s951", "s_noenc_s952", "s_noenc_s953", "s_noenc_s954"]
+
+[[dumps]]
+file = "student_gen2_a"
+members = ["s2_noenc_s971", "s2_noenc_s972"]
+
+[[dumps]]
+file = "student_gen3_a"
+members = ["s3_noenc_s981", "s3_noenc_s982"]
+
+[[dumps]]
+file = "student_gen4_a"
+members = ["s_noenc_s955", "s4_noenc_s991", "s4_noenc_s992"]
+
+[[dumps]]
+file = "teacher_noenc_a"
+members = ["t_noenc_s951", "t_noenc_s952"]
+
+[[dumps]]
+file = "teacher_noenc_b"
+members = ["t_noenc_s953", "t_noenc_s954"]

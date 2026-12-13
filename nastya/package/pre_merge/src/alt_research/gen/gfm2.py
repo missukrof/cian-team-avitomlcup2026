@@ -1,0 +1,671 @@
+import argparse, time, glob, math, json
+import numpy as np, polars as pl, torch, torch.nn as nn, torch.nn.functional as F
+from pathlib import Path
+
+ap = argparse.ArgumentParser()
+ap.add_argument('--mode', choices=['pretrain', 'rank'], default='rank')
+ap.add_argument('--out', required=True)
+ap.add_argument('--data', default=str(Path(__file__).resolve().parents[1] / 'data'))
+ap.add_argument('--file-stride', type=int, default=16)
+ap.add_argument('--file-offset', type=int, default=0)
+ap.add_argument('--d', type=int, default=192)
+ap.add_argument('--layers', type=int, default=4)
+ap.add_argument('--heads', type=int, default=4)
+ap.add_argument('--width', type=int, default=768)
+ap.add_argument('--blocks', type=int, default=2)
+ap.add_argument('--init', default='')
+ap.add_argument('--epochs', type=float, default=6)
+ap.add_argument('--batch', type=int, default=64)
+ap.add_argument('--lr', type=float, default=1e-3)
+ap.add_argument('--lr-backbone', type=float, default=0.0)
+ap.add_argument('--wd', type=float, default=0.02)
+ap.add_argument('--gen-aux', type=float, default=0.0)
+ap.add_argument('--order-w', type=float, default=0.5)
+ap.add_argument('--gen-feats', action='store_true')
+ap.add_argument('--pre-head', choices=['fm', 'sid', 'both'], default='fm')
+ap.add_argument('--sid', default='')
+ap.add_argument('--sid-drop', type=float, default=0.1)
+ap.add_argument('--no-test', action='store_true')
+ap.add_argument('--score-test', action='store_true')
+ap.add_argument('--max-minutes', type=float, default=0)
+ap.add_argument('--seed', type=int, default=0)
+a = ap.parse_args()
+OUT = Path(a.out)
+OUT.mkdir(parents=True, exist_ok=True)
+DATA = Path(a.data)
+L = 256
+NC = 32
+MMAX = 300
+rng = np.random.default_rng(a.seed)
+torch.manual_seed(a.seed)
+t00 = time.time()
+dev = torch.device('cuda')
+
+
+def P(*x):
+    s = ' '.join(str(v) for v in x)
+    print(s, flush=True)
+    open(OUT / 'log.txt', 'a').write(s + '\n')
+
+
+P('args', json.dumps(vars(a)))
+HC = ['history__item_id__embedding_idx', 'history__category_id', 'history__event_type', 'history__event_source']
+FC = ['f1', 'f2', 'f3', 'f4', 'f5']
+
+
+def read(files, part, off):
+    out = []
+    for f in files:
+        cols = (
+            ['feed_id', 'user_id', 'timestamp', 'user_embedding', 'item_id', 'item_id__embedding_idx', 'category_id']
+            + HC
+            + FC
+            + (['target'] if part != 'test' else [])
+            + (['pos'] if part == 'train' else [])
+        )
+        v = pl.read_parquet(f, columns=cols)
+        if part != 'train':
+            v = v.sort('feed_id')
+        n = v.height
+        H = v[HC[0]].list.len().to_numpy().astype(np.int64)
+        rows = np.repeat(np.arange(n), H)
+        o = np.r_[0, np.cumsum(H)[:-1]]
+        col = H[rows] - 1 - (np.arange(H.sum()) - o[rows])
+        d = {}
+        for c, k, dt, fill in zip(HC, ['h', 'hc', 'ht', 'hs'], [np.int32, np.int8, np.int8, np.int8], [-1, 0, 0, 0]):
+            arr = np.full((n, L), fill, dt)
+            arr[rows, col] = v[c].explode().drop_nulls().to_numpy()
+            d[k] = arr
+        d['h'] = np.where(d['h'] >= 0, d['h'] + off, -1).astype(np.int32)
+        d['H'] = H
+        d['M'] = v['item_id'].list.len().to_numpy().astype(np.int64)
+        ce = v['item_id__embedding_idx'].explode().to_numpy().astype(np.int64)
+        d['c'] = np.where(ce >= 0, ce + off, -1).astype(np.int32)
+        d['ccat'] = v['category_id'].explode().to_numpy().astype(np.int8)
+        d['cf'] = np.column_stack([v[c].explode().to_numpy() for c in FC]).astype(np.float16)
+        d['ct'] = v['target'].explode().to_numpy().astype(np.int8) if part != 'test' else np.zeros(len(ce), np.int8)
+        d['cp'] = v['pos'].explode().to_numpy().astype(np.int16) if part == 'train' else np.zeros(len(ce), np.int16)
+        d['ue'] = v['user_embedding'].explode().to_numpy().astype(np.int8).reshape(n, 128)
+        d['feed_id'] = v['feed_id'].to_numpy()
+        d['uid'] = v['user_id'].to_numpy()
+        d['ts'] = v['timestamp'].to_numpy()
+        d['item_id'] = v['item_id'].explode().to_numpy()
+        out.append(d)
+    return {k: np.concatenate([x[k] for x in out]) for k in out[0]}
+
+
+meta = {
+    p: json.loads((DATA / f'{p}/item_embeddings/data.meta').read_text())['shape'][0] for p in ['train', 'val', 'test']
+}
+offs = {'train': 0, 'val': meta['train'], 'test': meta['train'] + meta['val']}
+E = torch.empty((sum(meta.values()), 128), dtype=torch.int8, device=dev)
+for p in ['train', 'val', 'test']:
+    with open(DATA / f'{p}/item_embeddings/data.memmap', 'rb') as fh:
+        for s0 in range(0, meta[p], 4_000_000):
+            buf = np.frombuffer(fh.read(4_000_000 * 128), dtype=np.int8).reshape(-1, 128)
+            E[offs[p] + s0 : offs[p] + s0 + len(buf)] = torch.from_numpy(buf.copy()).to(dev)
+P('embedding table on GPU', tuple(E.shape), f'[{time.time() - t00:.0f}s]')
+SID = None
+KS = [int(k) for k in a.sid.split(',')] if a.sid else []
+if KS:
+    cache = OUT.parent / f'sid_{"_".join(map(str, KS))}.pt'
+    if cache.exists():
+        SID = torch.load(cache).to(dev)
+    else:
+        g = torch.Generator(device=dev).manual_seed(0)
+        X = E[torch.randint(0, len(E), (3_000_000,), device=dev, generator=g)].float() * (math.sqrt(128) / 256)
+        cents = []
+        for K in KS:
+            C = X[torch.randperm(len(X), device=dev, generator=g)[:K]].clone()
+            for _ in range(15):
+                idx = torch.cat(
+                    [(X[i : i + 131072] @ C.T - 0.5 * (C * C).sum(1)).argmax(1) for i in range(0, len(X), 131072)]
+                )
+                S = torch.zeros_like(C).index_add_(0, idx, X)
+                cn = torch.bincount(idx, minlength=K).float()
+                C = torch.where(cn[:, None] > 0, S / cn[:, None].clamp_min(1), C)
+            cents.append(C)
+            X = X - C[idx]
+        SID = torch.empty((len(E), len(KS)), dtype=torch.int16, device=dev)
+        for i in range(0, len(E), 131072):
+            x = E[i : i + 131072].float() * (math.sqrt(128) / 256)
+            for j, C in enumerate(cents):
+                idx = (x @ C.T - 0.5 * (C * C).sum(1)).argmax(1)
+                SID[i : i + 131072, j] = idx.to(torch.int16)
+                x = x - C[idx]
+        torch.save(SID.cpu(), cache)
+        del X, cents
+    P('semantic ids', KS, 'used codes level 1:', int(torch.unique(SID[::97, 0]).numel()), f'[{time.time() - t00:.0f}s]')
+trf = sorted(glob.glob(str(DATA / 'train/impressions/*.parquet')))[a.file_offset :: a.file_stride]
+parts = {'train': read(trf, 'train', 0), 'val': read([str(DATA / 'val/impressions/*.parquet')], 'val', offs['val'])}
+if not a.no_test:
+    parts['test'] = read([str(DATA / 'test/impressions/*.parquet')], 'test', offs['test'])
+names = list(parts)
+nfe = {p: len(parts[p]['H']) for p in names}
+f0 = {p: sum(nfe[q] for q in names[:i]) for i, p in enumerate(names)}
+A = {
+    k: np.concatenate([parts[p][k] for p in names])
+    for k in ['h', 'hc', 'ht', 'hs', 'H', 'M', 'c', 'ccat', 'cf', 'ct', 'cp', 'ue']
+}
+A['dom'] = np.concatenate([np.full(nfe[p], 0 if p == 'train' else 1) for p in names])
+A['coff'] = np.r_[0, np.cumsum(A['M'])[:-1]]
+N = len(A['H'])
+VAL = dict(
+    feed_id=parts['val']['feed_id'],
+    uid=parts['val']['uid'],
+    ts=parts['val']['ts'],
+    M=parts['val']['M'],
+    item_id=parts['val']['item_id'],
+)
+TEST = (
+    dict(feed_id=parts['test']['feed_id'], M=parts['test']['M'], item_id=parts['test']['item_id'])
+    if 'test' in parts
+    else None
+)
+P('feeds', nfe, 'candidates', len(A['c']), f'[{time.time() - t00:.0f}s]')
+del parts
+SC = math.sqrt(128) / 256
+
+
+def emb(ix):
+    ix = torch.from_numpy(np.asarray(ix, dtype=np.int64)).to(dev)
+    x = E[ix.clamp(min=0)].float() * SC
+    ok = ix >= 0
+    sc = None
+    if SID is not None:
+        sc = SID[ix.clamp(min=0)].long()
+        sc = torch.where(ok.unsqueeze(-1), sc, torch.tensor(KS, device=dev).expand_as(sc))
+    return x * ok.unsqueeze(-1), ok, sc
+
+
+def sid_sum(tabs, sc, train):
+    out = sum(t(sc[..., j]) for j, t in enumerate(tabs))
+    if train and a.sid_drop > 0:
+        out = out * (torch.rand(sc.shape[:-1], device=sc.device) >= a.sid_drop).unsqueeze(-1)
+    return out
+
+
+class Block(nn.Module):
+    def __init__(s, d, nh):
+        super().__init__()
+        s.n1 = nn.LayerNorm(d)
+        s.n2 = nn.LayerNorm(d)
+        s.qkv = nn.Linear(d, 3 * d)
+        s.o = nn.Linear(d, d)
+        s.ff = nn.Sequential(nn.Linear(d, 4 * d), nn.GELU(), nn.Linear(4 * d, d))
+        s.nh = nh
+
+    def forward(s, x, mask=None):
+        B, T, D = x.shape
+        q, k, v = s.qkv(s.n1(x)).view(B, T, 3, s.nh, D // s.nh).permute(2, 0, 3, 1, 4)
+        y = (
+            F.scaled_dot_product_attention(q, k, v, is_causal=True)
+            if mask is None
+            else F.scaled_dot_product_attention(q, k, v, attn_mask=mask[:, None, None, :])
+        )
+        x = x + s.o(y.transpose(1, 2).reshape(B, T, D))
+        return x + s.ff(s.n2(x))
+
+
+class Net(nn.Module):
+    def __init__(s, d, nl, nh, w):
+        super().__init__()
+        s.inp = nn.Linear(128, d)
+        s.noemb = nn.Parameter(torch.zeros(d))
+        s.cat = nn.Embedding(64, d)
+        s.typ = nn.Embedding(16, d)
+        s.src = nn.Embedding(32, d)
+        s.pos = nn.Embedding(L + 1, d)
+        s.bos = nn.Parameter(torch.zeros(d))
+        s.blocks = nn.ModuleList([Block(d, nh) for _ in range(nl)])
+        s.nf = nn.LayerNorm(d)
+        s.mt = nn.Embedding(16, d)
+        s.ms = nn.Embedding(32, d)
+        s.mexp = nn.Embedding(2, d)
+        s.sids = nn.ModuleList([nn.Embedding(K + 1, d) for K in KS])
+        for t in s.sids:
+            nn.init.normal_(t.weight, std=0.02)
+        s.anc = nn.ModuleList([nn.Linear(d, K) for K in KS])
+        s.ancin = nn.ModuleList([nn.Embedding(K + 1, d) for K in KS[:-1]])
+        s.tproj = nn.Linear(64, w)
+        s.xin = nn.Linear(128, w)
+        s.cin = nn.Linear(d, w)
+        s.res = nn.ModuleList(
+            [nn.Sequential(nn.LayerNorm(w), nn.Linear(w, w), nn.SiLU(), nn.Linear(w, w)) for _ in range(3)]
+        )
+        s.out = nn.Linear(w, 128)
+
+    def states(s, x, has, cat, typ, src, sc=None):
+        tok = (
+            torch.where(has.unsqueeze(-1), s.inp(x), s.noemb.expand(x.shape[0], x.shape[1], -1).to(x.dtype))
+            + s.cat(cat)
+            + s.typ(typ)
+            + s.src(src)
+        )
+        if sc is not None and len(s.sids):
+            tok = tok + sid_sum(s.sids, sc, s.training)
+        z = torch.cat([s.bos.expand(x.shape[0], 1, -1).to(tok.dtype), tok], 1) + s.pos.weight[None, : x.shape[1] + 1]
+        for b in s.blocks:
+            z = b(z)
+        return s.nf(z)
+
+    def sid_lp(s, cond, sc):
+        lp = 0.0
+        h = cond
+        for j, lin in enumerate(s.anc):
+            lp = lp + F.log_softmax(lin(h).float(), -1).gather(
+                -1, sc[..., j : j + 1].clamp(max=lin.out_features - 1)
+            ).squeeze(-1)
+            if j < len(s.ancin):
+                h = h + s.ancin[j](sc[..., j])
+        return lp
+
+    def vel(s, xt, t, cond):
+        fr = torch.exp(torch.arange(32, device=xt.device) * (-math.log(1000.0) / 31))
+        te = torch.cat([torch.sin(t[..., None] * 1000 * fr), torch.cos(t[..., None] * 1000 * fr)], -1)
+        hh = s.xin(xt) + s.tproj(te) + s.cin(cond)
+        for r in s.res:
+            hh = hh + r(hh)
+        return s.out(F.silu(hh))
+
+
+class Cross(nn.Module):
+    def __init__(s, d, nh):
+        super().__init__()
+        s.n1 = nn.LayerNorm(d)
+        s.nm = nn.LayerNorm(d)
+        s.n2 = nn.LayerNorm(d)
+        s.q = nn.Linear(d, d)
+        s.k = nn.Linear(d, d)
+        s.v = nn.Linear(d, d)
+        s.o = nn.Linear(d, d)
+        s.alpha = nn.Parameter(torch.full((nh,), 4.0))
+        s.ff = nn.Sequential(nn.Linear(d, 4 * d), nn.GELU(), nn.Linear(4 * d, d))
+        s.nh = nh
+
+    def forward(s, x, mem, mmask, prior):
+        B, M, D = x.shape
+        K = mem.shape[1]
+        h = s.nh
+        mm = s.nm(mem)
+        q = s.q(s.n1(x)).view(B, M, h, D // h).transpose(1, 2)
+        k = s.k(mm).view(B, K, h, D // h).transpose(1, 2)
+        v = s.v(mm).view(B, K, h, D // h).transpose(1, 2)
+        att = (q @ k.transpose(-1, -2)) / math.sqrt(D // h) + s.alpha.view(1, h, 1, 1).to(q.dtype) * prior[:, None].to(
+            q.dtype
+        )
+        att = att.masked_fill(~mmask[:, None, None, :], float('-inf')).softmax(-1)
+        x = x + s.o((att @ v).transpose(1, 2).reshape(B, M, D))
+        return x + s.ff(s.n2(x))
+
+
+ND = 28
+
+
+class Ranker(nn.Module):
+    def __init__(s, bb, d, nh, nblocks, gen_feats):
+        super().__init__()
+        s.bb = bb
+        s.gf = gen_feats
+        nd = ND + (6 if gen_feats else 0)
+        s.user = nn.Linear(128, d)
+        s.rec = nn.Embedding(L, d)
+        s.cand = nn.Linear(256, d)
+        s.ccat = nn.Embedding(64, d)
+        s.cmiss = nn.Parameter(torch.zeros(d))
+        s.dom = nn.Embedding(2, d)
+        s.dense = nn.Sequential(nn.Linear(nd, 2 * d), nn.GELU(), nn.Linear(2 * d, d))
+        s.cn = nn.LayerNorm(d)
+        s.csids = nn.ModuleList([nn.Embedding(K + 1, d) for K in KS])
+        for t in s.csids:
+            nn.init.normal_(t.weight, std=0.02)
+        s.cross = nn.ModuleList([Cross(d, nh) for _ in range(nblocks)])
+        s.sets = nn.ModuleList([Block(d, nh) for _ in range(nblocks)])
+        s.head = nn.Sequential(nn.LayerNorm(d), nn.Linear(d, d), nn.GELU(), nn.Linear(d, 1))
+        s.ohead = nn.Sequential(nn.LayerNorm(d), nn.Linear(d, d), nn.GELU(), nn.Linear(d, 1))
+        s.wide = nn.Linear(nd, 1)
+
+    def features(s, b):
+        m = b['cm']
+        mf = m.float()
+        cnt = mf.sum(1, keepdim=True)
+        f = b['cf']
+        mu = (f * mf[..., None]).sum(1, keepdim=True) / cnt[..., None]
+        sd = (((f - mu) ** 2 * mf[..., None]).sum(1, keepdim=True) / cnt[..., None]).sqrt().clamp_min(1e-4)
+        z = ((f - mu) / sd).clamp(-5, 5)
+        pr = f.masked_fill(~m[..., None], float('inf')).argsort(1).argsort(1).float() / (cnt[..., None] - 1).clamp_min(
+            1
+        )
+        cu = b['xc'] / math.sqrt(128)
+        hu = b['x'] / math.sqrt(128)
+        uu = b['xu'] / b['xu'].norm(dim=-1, keepdim=True).clamp_min(1e-3)
+        cosu = (cu * uu[:, None]).sum(-1)
+        cmu = (cosu * mf).sum(1, keepdim=True) / cnt
+        csd = (((cosu - cmu) ** 2 * mf).sum(1, keepdim=True) / cnt).sqrt().clamp_min(1e-4)
+        C = torch.einsum('bmd,bkd->bmk', cu, hu)
+        vk = b['hv'] & b['has']
+        K = C.shape[-1]
+
+        def mx(sel):
+            ok = (vk & sel)[:, None, :]
+            r = C.masked_fill(~ok, -2.0).max(-1).values
+            return torch.where(r < -1.5, torch.zeros_like(r), r)
+
+        ar = torch.arange(K, device=C.device)[None]
+        newest = ar >= (b['H'][:, None] - 16)
+        allk = torch.ones_like(vk)
+        top3 = C.masked_fill(~vk[:, None, :], -2.0).topk(min(3, K), -1).values
+        top3 = torch.where(top3 < -1.5, torch.zeros_like(top3), top3).mean(-1)
+        same = ((b['hc'][:, None, :] == b['cc'][:, :, None]) & b['hv'][:, None, :]).float().sum(-1)
+        Hf = b['H'].float()[:, None]
+        share = ((b['cc'][:, :, None] == b['cc'][:, None, :]) & m[:, None, :]).float().sum(-1) / cnt
+        cols = [
+            f,
+            z,
+            pr,
+            cosu[..., None],
+            ((cosu - cmu) / csd).clamp(-5, 5)[..., None],
+            mx(allk)[..., None],
+            top3[..., None],
+            mx(newest)[..., None],
+            mx(b['ht'] == 1)[..., None],
+            mx(b['ht'] >= 2)[..., None],
+            torch.log1p(same)[..., None],
+            (same / Hf.clamp_min(1))[..., None],
+            share[..., None],
+            cnt.log().expand_as(cosu)[..., None],
+            torch.log1p(Hf).expand_as(cosu)[..., None] / 5,
+            (~b['chas']).float()[..., None],
+        ]
+        return torch.cat(cols, -1), torch.cat([cosu[..., None], C * vk[:, None, :]], -1)
+
+    @torch.no_grad()
+    def genfeats(s, b, zf):
+        x0 = b['xc']
+        one = torch.ones(1, dtype=torch.long, device=x0.device)
+        eps = torch.randn(128, device=x0.device, generator=b['g'])
+        conds = [
+            zf + s.bb.mt(one) + s.bb.ms(one),
+            zf + s.bb.mt(one * 2) + s.bb.ms(one * 0),
+            zf + s.bb.mexp(one),
+            zf + s.bb.mexp(one * 0),
+        ]
+        out = []
+        for tv in (0.2, 0.5):
+            xt = tv * x0 + (1 - tv) * eps
+            t = torch.full(x0.shape[:2], tv, device=x0.device)
+            Ls = [
+                ((s.bb.vel(xt, t, c.float()[:, None].expand(-1, x0.shape[1], -1)) - (x0 - eps)) ** 2).mean(-1)
+                for c in conds
+            ]
+            out += [Ls[2] - Ls[0], Ls[2] - Ls[1], Ls[2] - Ls[3]]
+        o = torch.stack(out, -1)
+        mf = b['cm'].float()[..., None]
+        mu = (o * mf).sum(1, keepdim=True) / mf.sum(1, keepdim=True)
+        sd = (((o - mu) ** 2 * mf).sum(1, keepdim=True) / mf.sum(1, keepdim=True)).sqrt().clamp_min(1e-5)
+        return ((o - mu) / sd).clamp(-5, 5)
+
+    def forward(s, b, z):
+        Hh = b['H']
+        K = b['x'].shape[1]
+        zf = z[torch.arange(len(Hh), device=z.device), Hh]
+        with torch.autocast('cuda', enabled=False):
+            dense, prior = s.features(b)
+            if s.gf:
+                dense = torch.cat([dense, s.genfeats(b, zf.detach().float())], -1)
+        rec = (Hh[:, None] - 1 - torch.arange(K, device=z.device)[None]).clamp(0, L - 1)
+        mem = torch.cat([s.user(b['xu'])[:, None], z[:, 1 : K + 1] + s.rec(rec)], 1)
+        mmask = torch.cat([torch.ones_like(b['hv'][:, :1]), b['hv']], 1)
+        uu = b['xu'] / b['xu'].norm(dim=-1, keepdim=True).clamp_min(1e-3)
+        tok = (
+            s.cand(torch.cat([b['xc'], b['xc'] * uu[:, None]], -1))
+            + s.ccat(b['cc'])
+            + s.dense(dense)
+            + (~b['chas']).unsqueeze(-1) * s.cmiss
+            + s.dom(b['dom'])[:, None]
+        )
+        if b.get('csid') is not None and len(s.csids):
+            tok = tok + sid_sum(s.csids, b['csid'], s.training)
+        tok = s.cn(tok)
+        for cr, st in zip(s.cross, s.sets):
+            tok = cr(tok, mem, mmask, prior)
+            tok = st(tok, b['cm'])
+        with torch.autocast('cuda', enabled=False):
+            tf = tok.float()
+            return s.head(tf).squeeze(-1) + s.wide(dense).squeeze(-1), s.ohead(tf).squeeze(-1), zf
+
+
+bb = Net(a.d, a.layers, a.heads, a.width)
+if a.init:
+    sd = torch.load(a.init, map_location='cpu')['model']
+    sd = {k[3:]: v for k, v in sd.items() if k.startswith('bb.')} or sd
+    P('init backbone from', a.init, bb.load_state_dict(sd, strict=False))
+model = (Ranker(bb, a.d, a.heads, a.blocks, a.gen_feats) if a.mode == 'rank' else bb).to(dev)
+bb = bb.to(dev)
+P(
+    'params %.2f M (backbone %.2f M)'
+    % (sum(p.numel() for p in model.parameters()) / 1e6, sum(p.numel() for p in bb.parameters()) / 1e6)
+)
+
+
+def hist(ix):
+    Lb = max(int(A['H'][ix].max()), 1)
+    x, has, hsid = emb(A['h'][ix][:, :Lb])
+    cat, typ, src = (torch.from_numpy(A[k][ix][:, :Lb].astype(np.int64)).to(dev) for k in ('hc', 'ht', 'hs'))
+    Hh = torch.from_numpy(A['H'][ix]).to(dev)
+    return dict(
+        x=x, has=has, hc=cat, ht=typ, hs=src, H=Hh, hv=torch.arange(Lb, device=dev)[None] < Hh[:, None], hsid=hsid
+    )
+
+
+def cands(ix, b, g=None):
+    Mb = min(int(A['M'][ix].max()), MMAX)
+    ar = np.arange(Mb)[None]
+    m = ar < np.minimum(A['M'][ix], MMAX)[:, None]
+    idx = A['coff'][ix][:, None] + np.where(m, ar, 0)
+    xc, chas, csid = emb(A['c'][idx])
+    xu = torch.from_numpy(A['ue'][ix]).to(dev).float() * SC
+    b.update(
+        xc=xc,
+        chas=chas,
+        csid=csid,
+        cm=torch.from_numpy(m).to(dev),
+        cc=torch.from_numpy(A['ccat'][idx].astype(np.int64)).to(dev),
+        cf=torch.from_numpy(A['cf'][idx].astype(np.float32)).to(dev),
+        ct=torch.from_numpy((A['ct'][idx] * m).astype(np.float32)).to(dev),
+        cp=torch.from_numpy(A['cp'][idx].astype(np.float32)).to(dev),
+        xu=xu,
+        dom=torch.from_numpy(A['dom'][ix]).to(dev),
+        g=g,
+        idx=idx,
+    )
+    return b
+
+
+def fm(x0, cond):
+    t = torch.rand(x0.shape[:-1], device=dev)
+    e = torch.randn_like(x0)
+    xt = t[..., None] * x0 + (1 - t[..., None]) * e
+    return ((bb.vel(xt, t, cond).float() - (x0 - e)) ** 2).mean(-1)
+
+
+def gen_losses(b, z, ix):
+    valid = b['has'] & b['hv']
+    K = b['x'].shape[1]
+    ch = z[:, :K] + bb.mt(b['ht']) + bb.ms(b['hs'])
+    out = {}
+    ci = A['c'][A['coff'][ix][:, None] + (rng.random((len(ix), NC)) * A['M'][ix][:, None]).astype(np.int64)]
+    xe, he, se = emb(ci)
+    zf = z[torch.arange(len(ix), device=dev), b['H']]
+    ce = (zf + bb.mexp(torch.from_numpy(A['dom'][ix]).to(dev)))[:, None].expand(-1, NC, -1)
+    if a.pre_head in ('fm', 'both'):
+        out['hist'] = (fm(b['x'], ch) * valid).sum() / valid.sum().clamp_min(1)
+        out['exp'] = (fm(xe, ce) * he).sum() / he.sum().clamp_min(1)
+    if a.pre_head in ('sid', 'both'):
+        out['sid_h'] = -(bb.sid_lp(ch, b['hsid']) * valid).sum() / valid.sum().clamp_min(1)
+        out['sid_e'] = -(bb.sid_lp(ce, se) * he).sum() / he.sum().clamp_min(1)
+    return out
+
+
+def ac():
+    return torch.autocast('cuda', dtype=torch.bfloat16)
+
+
+def batches(pool, B):
+    perm = rng.permutation(pool)
+    out = []
+    for s0 in range(0, len(perm), B * 64):
+        ch = perm[s0 : s0 + B * 64]
+        ch = ch[np.argsort(A['M'][ch], kind='stable')]
+        out += [np.sort(ch[i : i + B]) for i in range(0, len(ch), B)]
+    return [out[i] for i in rng.permutation(len(out))]
+
+
+ntr = nfe['train']
+TR = np.arange(ntr)
+VA = np.arange(f0['val'], f0['val'] + nfe['val'])
+ALL = np.arange(N)
+
+vf = (
+    pl.DataFrame({'feed_id': VAL['feed_id'], 'uid': VAL['uid'], 'ts': VAL['ts']})
+    .with_row_index('r')
+    .sort('ts', 'feed_id')
+    .with_columns(((pl.col('uid') == 0) | (pl.col('feed_id') == pl.col('feed_id').last().over('uid'))).alias('keep'))
+    .sort('r')
+)
+vkeep = vf['keep'].to_numpy()
+vcode = np.repeat(np.arange(nfe['val']), VAL['M'])
+vc0 = int(A['coff'][f0['val']])
+vt = A['ct'][vc0 : vc0 + len(vcode)].astype(np.float64)
+vstart = np.r_[0, np.cumsum(VAL['M'])[:-1]]
+vnpos = np.bincount(vcode, vt, minlength=nfe['val']).astype(int)
+CS = np.r_[0, np.cumsum(1 / np.log2(np.arange(400) + 2))]
+
+
+def val_ndcg(s):
+    o = np.lexsort((np.random.default_rng(0).random(len(vcode)), -s, vcode))
+    r = np.arange(len(vcode)) - vstart[vcode[o]]
+    return float((np.bincount(vcode[o], vt[o] / np.log2(r + 2), minlength=nfe['val']) / CS[vnpos])[vkeep].mean())
+
+
+@torch.no_grad()
+def score(pool, ncand):
+    model.eval()
+    out = np.zeros(ncand, np.float32)
+    c0 = int(A['coff'][pool[0]])
+    order = pool[np.argsort(A['M'][pool], kind='stable')]
+    g = torch.Generator(device=dev).manual_seed(7)
+    for s0 in range(0, len(order), 128):
+        ix = np.sort(order[s0 : s0 + 128])
+        b = cands(ix, hist(ix), g)
+        b['dom'] = torch.ones_like(b['dom'])
+        with ac():
+            z = bb.states(b['x'], b['has'], b['hc'], b['ht'], b['hs'], b['hsid'])
+            sc, _, _ = model(b, z)
+        m = b['cm'].cpu().numpy()
+        out[(b['idx'] - c0)[m]] = sc.float().cpu().numpy()[m]
+    model.train()
+    return out
+
+
+pool = TR if a.mode == 'rank' else ALL
+B = a.batch
+steps_planned = int(a.epochs * len(pool) / B)
+new = [p for n_, p in model.named_parameters() if not n_.startswith('bb.')] if a.mode == 'rank' else []
+groups = [{'params': list(bb.parameters()), 'lr': a.lr_backbone or a.lr}] + (
+    [{'params': new, 'lr': a.lr}] if new else []
+)
+opt = torch.optim.AdamW(groups, weight_decay=a.wd, betas=(0.9, 0.98))
+base_lr = [g['lr'] for g in opt.param_groups]
+t0 = time.time()
+step = 0
+ema = {}
+queue = []
+ep = 0
+best = (0.0, -1)
+while step < steps_planned:
+    if not queue:
+        queue = batches(pool, B)
+        ep += 1
+        if a.mode == 'rank' and ep > 1:
+            sv = score(VA, len(vcode))
+            nd = val_ndcg(sv)
+            P(f'== epoch {ep - 1} done, step {step}: val NDCG {nd:.5f} [{(time.time() - t0) / 60:.1f} min]')
+    ix = queue.pop()
+    f = 0.5 * (1 + math.cos(math.pi * min(1, step / steps_planned))) * min(1, (step + 1) / 300)
+    for g_, bl in zip(opt.param_groups, base_lr):
+        g_['lr'] = bl * f
+    b = hist(ix)
+    logs = {}
+    with ac():
+        z = bb.states(b['x'], b['has'], b['hc'], b['ht'], b['hs'], b['hsid'])
+        loss = 0.0
+        if a.mode == 'rank':
+            cands(ix, b)
+            sc, oc, _ = model(b, z)
+            m = b['cm']
+            tp = b['ct'] / b['ct'].sum(1, keepdim=True).clamp_min(1)
+            lr_ = -(F.log_softmax(sc.masked_fill(~m, float('-inf')), -1).masked_fill(~m, 0) * tp).sum(1).mean()
+            loss = loss + lr_
+            logs['rank'] = lr_.item()
+            if a.order_w > 0:
+                op = F.softmax((-b['cp'] / 10).masked_fill(~m, float('-inf')), -1)
+                lo = -(F.log_softmax(oc.masked_fill(~m, float('-inf')), -1).masked_fill(~m, 0) * op).sum(1).mean()
+                loss = loss + a.order_w * lo
+                logs['order'] = lo.item()
+        if a.mode == 'pretrain' or a.gen_aux > 0:
+            for k_, v_ in gen_losses(b, z, ix).items():
+                loss = loss + (1.0 if a.mode == 'pretrain' else a.gen_aux) * (0.2 if k_.startswith('sid') else 1.0) * v_
+                logs[k_] = v_.item()
+    opt.zero_grad(set_to_none=True)
+    loss.backward()
+    nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+    opt.step()
+    step += 1
+    for k, v in logs.items():
+        ema[k] = v if k not in ema else 0.98 * ema[k] + 0.02 * v
+    if step % 200 == 0:
+        P(
+            f'step {step}/{steps_planned} '
+            + ' '.join(f'{k} {v:.4f}' for k, v in ema.items())
+            + f' {(time.time() - t0) / step:.3f}s/step mem {torch.cuda.max_memory_allocated() / 2**30:.1f}G'
+        )
+    if a.max_minutes and time.time() - t0 > a.max_minutes * 60:
+        break
+P(
+    f'trained {step} steps in {(time.time() - t0) / 60:.1f} min; peak GPU mem {torch.cuda.max_memory_allocated() / 2**30:.1f} GiB'
+)
+torch.save({'model': model.state_dict(), 'args': vars(a)}, OUT / 'ckpt.pt')
+if a.mode == 'pretrain' and KS and a.pre_head in ('sid', 'both'):
+    bb.eval()
+    zs = np.zeros((len(vcode), 2), np.float32)
+    order = VA[np.argsort(A['M'][VA], kind='stable')]
+    one = torch.ones(1, dtype=torch.long, device=dev)
+    with torch.no_grad():
+        for s0 in range(0, len(order), 128):
+            ix = np.sort(order[s0 : s0 + 128])
+            b = cands(ix, hist(ix))
+            Mb = b['xc'].shape[1]
+            with ac():
+                z = bb.states(b['x'], b['has'], b['hc'], b['ht'], b['hs'], b['hsid'])
+                zf = z[torch.arange(len(ix), device=dev), b['H']]
+                lc = bb.sid_lp((zf + bb.mt(one) + bb.ms(one))[:, None].expand(-1, Mb, -1), b['csid'])
+                le = bb.sid_lp((zf + bb.mexp(one))[:, None].expand(-1, Mb, -1), b['csid'])
+            m = b['cm'].cpu().numpy()
+            idx = (b['idx'] - vc0)[m]
+            zs[idx, 0] = lc.float().cpu().numpy()[m]
+            zs[idx, 1] = (lc - le).float().cpu().numpy()[m]
+    P(
+        f'ZERO-SHOT next-semantic-id head: click log-prob alone {val_ndcg(zs[:, 0]):.5f} | click - exposure {val_ndcg(zs[:, 1]):.5f}'
+    )
+if a.mode == 'rank':
+    sv = score(VA, len(vcode))
+    P(f'FINAL val NDCG {val_ndcg(sv):.5f}')
+    np.savez(OUT / 'val_scores.npz', feed_id=np.repeat(VAL['feed_id'], VAL['M']), item_id=VAL['item_id'], score=sv)
+    if a.score_test and TEST is not None:
+        TE = np.arange(f0['test'], f0['test'] + nfe['test'])
+        st = score(TE, int(TEST['M'].sum()))
+        np.savez(
+            OUT / 'test_scores.npz', feed_id=np.repeat(TEST['feed_id'], TEST['M']), item_id=TEST['item_id'], score=st
+        )
+P(f'done [{time.time() - t00:.0f}s total]')

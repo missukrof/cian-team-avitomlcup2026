@@ -1,0 +1,219 @@
+--- a/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p101_k_vs_g6_agreement.py
++++ b/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p101_k_vs_g6_agreement.py
+@@ -3,7 +3,7 @@
+ Если сети K на public ведут себя иначе, чем на val (ниже корреляция с G6 при том же горизонте), — это сдвиг входа, а не шум val.
+ Мера: средняя по лентам корреляция Пирсона средних z двух наборов. Корзины горизонта — как в p100 (квартили tte_h покрытых лент val). python p101_k_vs_g6_agreement.py"""
+ import os, numpy as np
+-P = lambda *a: print(*a, flush=True); R = "$SASHA_STORE/avito_cup_v6/runs"; D = os.path.expanduser("./cup3/data"); X = "./tmp/v6_kek/x2"
++P = lambda *a: print(*a, flush=True); R = os.path.expandvars("$SASHA_STORE/avito_cup_v6/runs"); D = os.path.expanduser("./cup3/data"); X = "./tmp/v6_kek/x2"
+ K16 = ("v6k_x2_pd045_drop00_s74 v6k_x2_pd045_drop00_s75 v6k_x2_pd045_drop00_s71 v6k_x2_ssl_pd045_drop00_s74 v6k_x2_pd045_drop00_s72 v6k_x2_pd045_drop00_s73 v6k_x2_pd045_drop00_s76 "
+        "v6k_x2_pd045_drop00_h_s77 v6k_x2_pd045_drop00_h_s78 v6k_x2_ssl_pd045_drop00_s75 v6k_x2_ssl_pd045_drop00_h_s81 v6k_x2_ssl_pd045_drop00_h_s82 v6k_x2_ssl_pd045_drop00_h_s83 "
+        "v6k_x2_cat5_pd045_drop00_h_s84 v6k_x2_ld4_pd045_drop00_h_s84 v6k_x2_pop14_pd045_drop00_h_s92").split()
+--- a/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p104_fwd.py
++++ b/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p104_fwd.py
+@@ -11,7 +11,7 @@
+ python p104_fwd.py [сеть ...]"""
+ import sys, os, glob, time, numpy as np
+ t0 = time.time(); P = lambda *a: print(*a, flush=True)
+-RUNS = "$SASHA_STORE/avito_cup_v6/runs"; D = os.path.expanduser("./cup3/data/train"); LO = 2550000; NH = 600000; B3 = 1789592448
++RUNS = os.path.expandvars("$SASHA_STORE/avito_cup_v6/runs"); D = os.path.expanduser("./cup3/data/train"); LO = 2550000; NH = 600000; B3 = 1789592448
+ names = sys.argv[1:] or sorted(os.path.basename(os.path.dirname(f)) for f in glob.glob(f"{RUNS}/v6l_fw_*/hold.npy") + glob.glob(f"{RUNS}/arch_fw_*/hold.npy"))      # arch_fw_* — сети соседней сессии в той же схеме
+ cl_all = np.load(f"{D}/c_len.npy").astype(np.int64); off_all = np.concatenate([[0], np.cumsum(cl_all)]); ts_all = np.load(f"{D}/ts.npy").astype(np.int64)
+ a = int(off_all[LO]); b = int(off_all[LO + NH]); nrows = b - a; nf = NH
+--- a/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p107_stale_cost.py
++++ b/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p107_stale_cost.py
+@@ -6,7 +6,7 @@
+ python p107_stale_cost.py"""
+ import os, glob, time, numpy as np
+ t0 = time.time(); P = lambda *a: print(*a, flush=True)
+-RUNS = "$SASHA_STORE/avito_cup_v6/runs"; D = os.path.expanduser("./cup3/data/train"); LO = 3000000; NH = 150000; FLO = 2550000; B3 = 1789592448
++RUNS = os.path.expandvars("$SASHA_STORE/avito_cup_v6/runs"); D = os.path.expanduser("./cup3/data/train"); LO = 3000000; NH = 150000; FLO = 2550000; B3 = 1789592448
+ cl_all = np.load(f"{D}/c_len.npy").astype(np.int64); off_all = np.concatenate([[0], np.cumsum(cl_all)]); ts_all = np.load(f"{D}/ts.npy").astype(np.int64)
+ a, b = int(off_all[LO]), int(off_all[LO + NH]); nrows = b - a; fa = int(off_all[FLO]); cl = cl_all[LO:LO + NH]; off = np.concatenate([[0], np.cumsum(cl)]); fid = np.repeat(np.arange(NH), cl); ts = ts_all[LO:LO + NH]
+ y = np.asarray(np.load(f"{D}/c_y.npy", mmap_mode="r")[a:b]).astype(np.float64)
+--- a/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p108_nox2_recipe.py
++++ b/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p108_nox2_recipe.py
+@@ -4,7 +4,7 @@
+ python p108_nox2_recipe.py <сеть> [<сеть> ...]"""
+ import os, sys, time, numpy as np
+ t0 = time.time(); P = lambda *a: print(*a, flush=True)
+-RUNS = "$SASHA_STORE/avito_cup_v6/runs"; D = os.path.expanduser("./cup3/data/train"); LO = 3000000; NH = 150000
++RUNS = os.path.expandvars("$SASHA_STORE/avito_cup_v6/runs"); D = os.path.expanduser("./cup3/data/train"); LO = 3000000; NH = 150000
+ cl_all = np.load(f"{D}/c_len.npy").astype(np.int64); off_all = np.concatenate([[0], np.cumsum(cl_all)]); ts = np.load(f"{D}/ts.npy").astype(np.int64)[LO:LO + NH]
+ a, b = int(off_all[LO]), int(off_all[LO + NH]); nrows = b - a; cl = cl_all[LO:LO + NH]; off = np.concatenate([[0], np.cumsum(cl)]); fid = np.repeat(np.arange(NH), cl)
+ y = np.asarray(np.load(f"{D}/c_y.npy", mmap_mode="r")[a:b]).astype(np.float64); fsum = lambda v: np.add.reduceat(v, off[:-1])
+--- a/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p110_recipe_family.py
++++ b/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p110_recipe_family.py
+@@ -8,7 +8,7 @@
+ python p110_recipe_family.py [рецепт ...]      (без аргументов — все честные рецепты с X2: без pop14, d384, xd*, le3, pd03)"""
+ import sys, os, glob, re, time, itertools, numpy as np
+ t0 = time.time(); P = lambda *a: print(*a, flush=True)
+-RUNS = "$SASHA_STORE/avito_cup_v6/runs"; D = os.path.expanduser("./cup3/data/train"); LO = 3000000
++RUNS = os.path.expandvars("$SASHA_STORE/avito_cup_v6/runs"); D = os.path.expanduser("./cup3/data/train"); LO = 3000000
+ cl_all = np.load(f"{D}/c_len.npy").astype(np.int64); off_all = np.concatenate([[0], np.cumsum(cl_all)]); ts_all = np.load(f"{D}/ts.npy").astype(np.int64)
+ a = int(off_all[LO]); hi = LO + 150000; b = int(off_all[hi]); nrows = b - a; nf = hi - LO
+ cl = cl_all[LO:hi]; off = np.concatenate([[0], np.cumsum(cl)]); fid = np.repeat(np.arange(nf), cl); ts = ts_all[LO:hi]
+--- a/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p111_eleventh.py
++++ b/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p111_eleventh.py
+@@ -6,7 +6,7 @@
+ python p111_eleventh.py"""
+ import sys, os, glob, re, time, itertools, numpy as np
+ t0 = time.time(); P = lambda *a: print(*a, flush=True)
+-RUNS = "$SASHA_STORE/avito_cup_v6/runs"; D = os.path.expanduser("./cup3/data/train"); LO = 3000000
++RUNS = os.path.expandvars("$SASHA_STORE/avito_cup_v6/runs"); D = os.path.expanduser("./cup3/data/train"); LO = 3000000
+ cl_all = np.load(f"{D}/c_len.npy").astype(np.int64); off_all = np.concatenate([[0], np.cumsum(cl_all)]); ts_all = np.load(f"{D}/ts.npy").astype(np.int64)
+ a = int(off_all[LO]); hi = LO + 150000; b = int(off_all[hi]); nrows = b - a; nf = hi - LO
+ cl = cl_all[LO:hi]; off = np.concatenate([[0], np.cumsum(cl)]); fid = np.repeat(np.arange(nf), cl); ts = ts_all[LO:hi]
+--- a/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p114_fwd_third.py
++++ b/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p114_fwd_third.py
+@@ -6,7 +6,7 @@
+ python p114_fwd_third.py"""
+ import sys, os, glob, time, numpy as np
+ t0 = time.time(); P = lambda *a: print(*a, flush=True)
+-RUNS = "$SASHA_STORE/avito_cup_v6/runs"; D = os.path.expanduser("./cup3/data/train"); LO = 2550000; NH = 600000; B3 = 1789592448
++RUNS = os.path.expandvars("$SASHA_STORE/avito_cup_v6/runs"); D = os.path.expanduser("./cup3/data/train"); LO = 2550000; NH = 600000; B3 = 1789592448
+ names = sys.argv[1:] or sorted(os.path.basename(os.path.dirname(f)) for f in glob.glob(f"{RUNS}/v6l_fw_*/hold.npy") + glob.glob(f"{RUNS}/arch_fw_*/hold.npy"))      # arch_fw_* — сети соседней сессии в той же схеме
+ cl_all = np.load(f"{D}/c_len.npy").astype(np.int64); off_all = np.concatenate([[0], np.cumsum(cl_all)]); ts_all = np.load(f"{D}/ts.npy").astype(np.int64)
+ a = int(off_all[LO]); b = int(off_all[LO + NH]); nrows = b - a; nf = NH
+--- a/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p116_val_solo.py
++++ b/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p116_val_solo.py
+@@ -4,7 +4,7 @@
+ Столбцы: весь val | 22.09 | 24.09 | покрытие < 20 % | покрытие >= 20 %. Разности ×1e-4 ± ошибка (парная, по лентам).
+ python p116_val_solo.py <опорная сеть или несколько через запятую> <сеть> [<сеть> ...]      (имена — каталоги runs/ на шаре с val_zs.npy)"""
+ import sys, os, numpy as np
+-P = lambda *a: print(*a, flush=True); RUNS = "$SASHA_STORE/avito_cup_v6/runs"; D = os.path.expanduser("./cup3/data/val")
++P = lambda *a: print(*a, flush=True); RUNS = os.path.expandvars("$SASHA_STORE/avito_cup_v6/runs"); D = os.path.expanduser("./cup3/data/val")
+ cl = np.load(f"{D}/c_len.npy").astype(np.int64); off = np.concatenate([[0], np.cumsum(cl)]); nf = len(cl); nrows = int(off[-1]); fid = np.repeat(np.arange(nf), cl); ts = np.load(f"{D}/ts.npy").astype(np.int64)
+ y = np.load(f"{D}/c_y.npy").astype(np.float64); cov = np.asarray(np.load("./tmp/v6_kek/x2/val_x2_i8.npy", mmap_mode="r")[:, 36]) > 0
+ fsum = lambda v: np.add.reduceat(v, off[:-1]); fc = fsum(cov.astype(np.float64)) / cl; day = (ts + 10800) // 86400; d0 = int(day.min())
+--- a/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p118_blend_how.py
++++ b/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p118_blend_how.py
+@@ -6,7 +6,7 @@
+ python p118_blend_how.py"""
+ import sys, os, glob, re, time, itertools, numpy as np
+ t0 = time.time(); P = lambda *a: print(*a, flush=True)
+-RUNS = "$SASHA_STORE/avito_cup_v6/runs"; D = os.path.expanduser("./cup3/data/train"); LO = 3000000
++RUNS = os.path.expandvars("$SASHA_STORE/avito_cup_v6/runs"); D = os.path.expanduser("./cup3/data/train"); LO = 3000000
+ cl_all = np.load(f"{D}/c_len.npy").astype(np.int64); off_all = np.concatenate([[0], np.cumsum(cl_all)]); ts_all = np.load(f"{D}/ts.npy").astype(np.int64)
+ a = int(off_all[LO]); hi = LO + 150000; b = int(off_all[hi]); nrows = b - a; nf = hi - LO
+ cl = cl_all[LO:hi]; off = np.concatenate([[0], np.cumsum(cl)]); fid = np.repeat(np.arange(nf), cl); ts = ts_all[LO:hi]
+--- a/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p121_hist_shift.py
++++ b/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p121_hist_shift.py
+@@ -4,7 +4,7 @@
+ могло бы помочь — и проверять его можно той же перевзвешенной метрикой.
+ python p121_hist_shift.py <сеть с hold.npy и val_zs.npy> [<сеть> ...]"""
+ import sys, os, numpy as np
+-P = lambda *a: print(*a, flush=True); D = os.path.expanduser("./cup3/data"); RUNS = "$SASHA_STORE/avito_cup_v6/runs"; LO, HI = 3000000, 3150000
++P = lambda *a: print(*a, flush=True); D = os.path.expanduser("./cup3/data"); RUNS = os.path.expandvars("$SASHA_STORE/avito_cup_v6/runs"); LO, HI = 3000000, 3150000
+ B = [0, 1, 5, 20, 60, 150, 256, 100000]; NM = ["0", "1–4", "5–19", "20–59", "60–149", "150–255", "256"]
+ def hist(h): return np.array([((h >= a) & (h < b)).mean() for a, b in zip(B[:-1], B[1:])])
+ ht = np.load(f"{D}/train/h_len.npy").astype(np.int64); hv = np.load(f"{D}/val/h_len.npy").astype(np.int64); hs = np.load(f"{D}/test/h_len.npy").astype(np.int64); tst = np.load(f"{D}/test/ts.npy").astype(np.int64)
+--- a/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p144_x2_density.py
++++ b/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p144_x2_density.py
+@@ -2,7 +2,7 @@
+ Покрытые строки (covered) и среднее log1p(n_fut), n_past1d, n_0_30m по корзинам tte_h. Вопрос: занижена ли плотность в val так же, как в test (тогда val судит сети,
+ обученные на прореженном входе), и насколько train плотнее. train — первые ~29 млн строк (части 00–01, блок дней 1–4) и последние 2 части (блок дней 11–13)."""
+ import json, os, numpy as np
+-X = os.path.expanduser("$SASHA_STORE/avito_cup_v6/x2"); st = json.load(open(f"{X}/stats.json")); C = st["cols"]; mu = np.array(st["mu"]); sd = np.array(st["sd"])
++X = os.path.expanduser(os.path.expandvars("$SASHA_STORE/avito_cup_v6/x2")); st = json.load(open(f"{X}/stats.json")); C = st["cols"]; mu = np.array(st["mu"]); sd = np.array(st["sd"])
+ print("столбцов", len(C), "| счётчики log1p:", st["counts_log1p"]); print("mu/sd заданы для", len(mu), "столбцов")
+ def raw(x, c):
+     i = C.index(c); z = x[:, i].astype(np.float32) / 25.0; return z * sd[i] + mu[i] if i < len(mu) else z
+--- a/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p22_val_vs_public.py
++++ b/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p22_val_vs_public.py
+@@ -3,7 +3,7 @@
+ import sys, os
+ src = open("./tmp/v6_kek/src/p8_stack_add.py").read().split("B0 = score(0.0, 1.75)")[0]
+ exec(src)
+-R_ = "$SASHA_STORE/avito_cup_v6/runs"
++R_ = os.path.expandvars("$SASHA_STORE/avito_cup_v6/runs")
+ fam = lambda names, suf="val_oof": ldz(",".join(f"{R_}/{n}/{suf}.npy" for n in names.split()))
+ SSL = "v6_e4pop_ssl_s71 v6_e4pop_ssl_s72 v6_e4pop_sslw1_s71 v6_e4pop_ssl_pd045_s71 v6_pop_ssl_s71 v6_e4pop_ssl_ep6_s71"
+ NOS = "v6_e4pop_s71 v6_e4pop_s72 v6g_abl_pop_s71 v6g_pop_s72 v6g_pop_s73 v6g_pop_pd045_s71"
+--- a/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p33_state_ranks.py
++++ b/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p33_state_ranks.py
+@@ -5,7 +5,7 @@
+ import numpy as np
+ src = open("./tmp/v6_kek/src/p8_stack_add.py").read().split("B0 = score(0.0, 1.75)")[0]
+ exec(src)
+-R6 = "$SASHA_STORE/avito_cup_v6/runs"; D = "$SASHA_STORE/avito_cup_v6/pop"
++R6 = os.path.expandvars("$SASHA_STORE/avito_cup_v6/runs"); D = os.path.expandvars("$SASHA_STORE/avito_cup_v6/pop")
+ S6 = "v6_e4pop_ssl_s71 v6_e4pop_ssl_s72 v6_e4pop_sslw1_s71 v6_e4pop_ssl_pd045_s71 v6_pop_ssl_s71 v6_e4pop_ssl_ep6_s71".split()
+ add = 1.6 * ldz(",".join(f"{R6}/{n}/val_zs.npy" for n in S6))
+ k = 1.75 * fstd(V, mixA + add)[nr].mean() / sd0
+--- a/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p81_hold.py
++++ b/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p81_hold.py
+@@ -9,7 +9,7 @@
+ import sys, os, time, numpy as np
+ t0 = time.time(); P = lambda *a: print(*a, flush=True)
+ args = sys.argv[1:]; sep = args.index("--") if "--" in args else len(args); KX = args[:sep]; K0 = args[sep + 1:]
+-RUNS = os.environ.get("RUNS", "$SASHA_STORE/avito_cup_v6/runs"); D = os.path.expanduser("./cup3/data/train"); LO = 3000000
++RUNS = os.environ.get("RUNS", os.path.expandvars("$SASHA_STORE/avito_cup_v6/runs")); D = os.path.expanduser("./cup3/data/train"); LO = 3000000
+ have = lambda n: os.path.exists(f"{RUNS}/{n}/hold.npy")
+ P("нет hold.npy у:", " ".join(n for n in KX + K0 if not have(n)) or "—"); KX = [n for n in KX if have(n)]; K0 = [n for n in K0 if have(n)]
+ assert KX or K0, "нет ни одной сети с hold.npy"
+--- a/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p89_gbdt_hold.py
++++ b/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p89_gbdt_hold.py
+@@ -9,7 +9,7 @@
+ import lightgbm as lgb
+ t0 = time.time(); P = lambda *a: print(*a, f"[{time.time() - t0:.0f} с]", flush=True)
+ args = sys.argv[1:]; sep = args.index("--") if "--" in args else len(args); BASE = args[:sep]; CMP = args[sep + 1:]
+-RUNS = "$SASHA_STORE/avito_cup_v6/runs"; D = os.path.expanduser("./cup3/data/train"); LO = 3000000; NT = int(os.environ.get("NT", "32")); NF = int(os.environ.get("FOLDS", "5"))
++RUNS = os.path.expandvars("$SASHA_STORE/avito_cup_v6/runs"); D = os.path.expanduser("./cup3/data/train"); LO = 3000000; NT = int(os.environ.get("NT", "32")); NF = int(os.environ.get("FOLDS", "5"))
+ cl_all = np.load(f"{D}/c_len.npy").astype(np.int64); off_all = np.concatenate([[0], np.cumsum(cl_all)])
+ S = {n: np.load(f"{RUNS}/{n}/hold.npy").astype(np.float64).ravel() for n in BASE + CMP}; nrows = len(S[BASE[0]])
+ a = int(off_all[LO]); hi = int(np.searchsorted(off_all, a + nrows)); assert off_all[hi] - a == nrows; b = a + nrows; nf = hi - LO
+--- a/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p92_hold_time.py
++++ b/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p92_hold_time.py
+@@ -7,7 +7,7 @@
+ import sys, os, time, numpy as np
+ t0 = time.time(); P = lambda *a: print(*a, flush=True)
+ args = sys.argv[1:]; sep = args.index("--"); KX = args[:sep]; K0 = args[sep + 1:]
+-RUNS = "$SASHA_STORE/avito_cup_v6/runs"; D = os.path.expanduser("./cup3/data/train"); LO = 3000000
++RUNS = os.path.expandvars("$SASHA_STORE/avito_cup_v6/runs"); D = os.path.expanduser("./cup3/data/train"); LO = 3000000
+ cl_all = np.load(f"{D}/c_len.npy").astype(np.int64); off_all = np.concatenate([[0], np.cumsum(cl_all)]); ts_all = np.load(f"{D}/ts.npy").astype(np.int64)
+ S = {n: np.load(f"{RUNS}/{n}/hold.npy").astype(np.float64).ravel() for n in KX + K0}; nrows = len(next(iter(S.values())))
+ a = int(off_all[LO]); hi = int(np.searchsorted(off_all, a + nrows)); assert off_all[hi] - a == nrows; b = a + nrows; nf = hi - LO
+--- a/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p93_recipes.py
++++ b/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p93_recipes.py
+@@ -6,7 +6,7 @@
+ python p93_recipes.py [сеть ...]      (без аргументов — все найденные)"""
+ import sys, os, glob, time, numpy as np
+ t0 = time.time(); P = lambda *a: print(*a, flush=True)
+-RUNS = "$SASHA_STORE/avito_cup_v6/runs"; D = os.path.expanduser("./cup3/data/train"); LO = 3000000
++RUNS = os.path.expandvars("$SASHA_STORE/avito_cup_v6/runs"); D = os.path.expanduser("./cup3/data/train"); LO = 3000000
+ REF = ["v6k_x2_pd045_drop00_h_s77", "v6k_x2_pd045_drop00_h_s78"]
+ names = sys.argv[1:] or sorted(os.path.basename(os.path.dirname(f)) for f in glob.glob(f"{RUNS}/*/hold.npy"))
+ cl_all = np.load(f"{D}/c_len.npy").astype(np.int64); off_all = np.concatenate([[0], np.cumsum(cl_all)]); ts_all = np.load(f"{D}/ts.npy").astype(np.int64)
+--- a/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p98_pop14_by_day.py
++++ b/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p98_pop14_by_day.py
+@@ -6,7 +6,7 @@
+ python p98_pop14_by_day.py [сеть ...]   — дополнительные сети с hold.npy получают свою строку"""
+ import os, sys, time, numpy as np
+ t0 = time.time(); P = lambda *a: print(*a, flush=True)
+-RUNS = "$SASHA_STORE/avito_cup_v6/runs"; D = os.path.expanduser("./cup3/data/train"); LO = 3000000; HI = LO + 150000
++RUNS = os.path.expandvars("$SASHA_STORE/avito_cup_v6/runs"); D = os.path.expanduser("./cup3/data/train"); LO = 3000000; HI = LO + 150000
+ REF = ["v6k_x2_pd045_drop00_h_s77", "v6k_x2_pd045_drop00_h_s78", "v6k_x2_pd045_drop00_h_s84"]
+ TST = {"pop14 s92": ["v6k_x2_pop14_pd045_drop00_h_s92"], "cat5pop14 s94": ["v6k_x2_cat5pop14_pd045_drop00_h_s94"],
+        "cat5 (s84, s85)": ["v6k_x2_cat5_pd045_drop00_h_s84", "v6k_x2_cat5_pd045_drop00_h_s85"],
+--- a/package/pre_merge/src/train_v7/export_cf_parquet.py
++++ b/package/pre_merge/src/train_v7/export_cf_parquet.py
+@@ -5,7 +5,7 @@
+ import pyarrow as pa, pyarrow.parquet as pq
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ from common import *
+-S = os.path.expanduser("$SASHA_STORE/avito_cup_v7/feat_cf/parquet"); os.makedirs(S, exist_ok=True)
++S = os.path.expanduser(os.path.expandvars("$SASHA_STORE/avito_cup_v7/feat_cf/parquet")); os.makedirs(S, exist_ok=True)
+ names = ["s_all", "n_all", "s100", "n100", "s_f20", "n_f20", "s_f5", "n_f5", "ss_all", "ss_f20", "ss_f5", "ldf", "seen", "own", "lbase", "mx_all", "mx_f20", "nl_all"]
+ 
+ 
+--- a/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p33_state_ranks.py
++++ b/november_foundation/code_v2_v6_v7/avito_cup_v6/src/p33_state_ranks.py
+@@ -3,6 +3,7 @@
+ (перцентиль места в ленте, 0 — верх) и NDCG лент, где клик в этом состоянии.
+ python p33_state_ranks.py"""
+ import numpy as np
++import os
+ src = open("./tmp/v6_kek/src/p8_stack_add.py").read().split("B0 = score(0.0, 1.75)")[0]
+ exec(src)
+ R6 = os.path.expandvars("$SASHA_STORE/avito_cup_v6/runs"); D = os.path.expandvars("$SASHA_STORE/avito_cup_v6/pop")

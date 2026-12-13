@@ -1,0 +1,23 @@
+{
+  "tag": "hstu_rf_s83",
+  "arch": "hstu_rf",
+  "d": 384,
+  "seed": 83,
+  "steps": 195072,
+  "best_step": 190000,
+  "metrics": {
+    "val": 0.381663,
+    "val_k4": 0.381787,
+    "val_k7": 0.38146,
+    "val_k7_x2off": 0.381821
+  },
+  "elapsed_sec": 22669.8,
+  "exports": {
+    "val": "<drive>/avito_s10_v2/run_hstu_rf_s83/out/hstu_rf_s83_val.parquet",
+    "val_k4": "<drive>/avito_s10_v2/run_hstu_rf_s83/out/hstu_rf_s83_val_k4.parquet",
+    "val_k7": "<drive>/avito_s10_v2/run_hstu_rf_s83/out/hstu_rf_s83_val_k7.parquet",
+    "val_k7_x2off": "<drive>/avito_s10_v2/run_hstu_rf_s83/out/hstu_rf_s83_val_k7_x2off.parquet",
+    "test": "<drive>/avito_s10_v2/run_hstu_rf_s83/out/hstu_rf_s83_test.parquet",
+    "test_x2off": "<drive>/avito_s10_v2/run_hstu_rf_s83/out/hstu_rf_s83_test_x2off.parquet"
+  }
+}

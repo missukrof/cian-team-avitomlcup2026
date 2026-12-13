@@ -1,0 +1,22 @@
+{
+  "tag": "tdft_joint_v2_s84",
+  "arch": "joint_v2",
+  "d": 384,
+  "base_metrics": {
+    "val_k4": 0.395222,
+    "val_k7": 0.39576,
+    "val_k7_x2off": 0.395612
+  },
+  "tdft_metrics": {
+    "val": 0.399066,
+    "val_k4": 0.398898,
+    "val_k7": 0.398699,
+    "val_k7_x2off": 0.398095
+  },
+  "delta": {
+    "val_k4": 0.003676,
+    "val_k7": 0.002939,
+    "val_k7_x2off": 0.002483
+  },
+  "elapsed_sec": 5211.4
+}

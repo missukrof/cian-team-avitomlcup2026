@@ -1,0 +1,59 @@
+paths:
+  data_root: ../files/competition
+  artifacts: artifacts_v1_full_neg40
+  template: ../files/sample_submission.parquet
+
+features:
+  version: v1
+  half_life: 32.0
+  n_event_types: 11
+
+sample:
+  train_files: 512
+  max_negatives: 40
+  seed: 2026
+  stream: true
+
+validation:
+  val_b_from_day: 20720
+  es_fraction: 0.2
+  seed: 7
+
+lgbm:
+  objective: lambdarank
+  metric: ndcg
+  eval_at: [300]
+  learning_rate: 0.08
+  num_leaves: 63
+  min_data_in_leaf: 200
+  feature_fraction: 0.8
+  bagging_fraction: 0.8
+  bagging_freq: 1
+  lambda_l2: 5.0
+  lambdarank_truncation_level: 300
+  num_threads: 16
+  verbose: -1
+  seed: 42
+  num_rounds: 2000
+  early_stopping_rounds: 100
+
+pos_fill_values: [0, 10, 30, 60, 100]
+pos_rel_fill_values: [0.0, 0.1, 0.25, 0.5, 0.75]
+
+nn:
+  out_dir: artifacts_nn_full_neg40
+  max_len: 64
+  n_bins: 128
+  seed: 0
+  device: cuda
+  train:
+    batch_feeds: 256
+    lr: 0.002
+    epochs: 2
+    eval_every: 1000
+    amp: auto
+    prefetch: 4
+    score_batch_feeds: 128 # scoring batches (early stopping, val/test scores)
+    num_emb: linear
+    num_bins: 32
+    num_dim: 16

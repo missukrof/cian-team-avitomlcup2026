@@ -1,0 +1,59 @@
+{
+ "run": "pre1_mask",
+ "script": "overnight2p.py",
+ "env": {},
+ "config": {
+  "arch": "unified",
+  "d": 384,
+  "heads": 8,
+  "layers": 6,
+  "dropout": 0.1,
+  "stats": true,
+  "head": "dcn",
+  "attn_dropout": 0.0,
+  "mlm": 0.3,
+  "nce": 1.0,
+  "span": 0.5,
+  "run": "pre1_mask",
+  "init": "",
+  "rank_w": 0.0,
+  "resume": true,
+  "cycles": 1,
+  "peak": 0.0003,
+  "peak_decay": 0.7,
+  "warmup": 500,
+  "micro": 64,
+  "accum": 2,
+  "maxc": 384,
+  "workers": 4,
+  "bce": 0.1,
+  "ckpt_every": 1500,
+  "eval_every": 6000,
+  "max_bad": 50,
+  "seed": 201,
+  "amp": "bf16",
+  "smoke": false,
+  "cycle_steps": 15000,
+  "train_stats": "c_stats_lag.npy",
+  "train_from_day": 0.0,
+  "local_only": true,
+  "ssl_extra": "val,test",
+  "ssl_every": 2
+ },
+ "parent": null,
+ "reference": {
+  "snapshots": [],
+  "eval": [
+   {
+    "step": 6000,
+    "val_all": 0.304059,
+    "val_early": 0.307081,
+    "val_late": 0.301045
+   }
+  ],
+  "restarts": 0,
+  "steps_per_cycle": 15000,
+  "params": 12755570
+ },
+ "finetunes": {}
+}

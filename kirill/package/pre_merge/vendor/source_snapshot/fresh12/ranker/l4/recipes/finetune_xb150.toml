@@ -1,0 +1,20 @@
+# Б10 карточка 19 (28.11): база ученика почти стоит (lr 1e-5 вместо 5e-5), ветка свежих входов учится с тем же lr, что в
+# x30 (множитель 150, 1.5e-3). Остальное как в code/configs/recipes/finetune.toml.
+
+file_tag = "xb150"
+
+n_folds = 5
+seeds = 3
+
+learning_rate = 1e-5
+extras_learning_rate_multiplier = 150.0
+weight_decay = 0.02
+gradient_clip = 1.0
+
+epochs = 4
+warmup_steps = 30
+ema_decay = 0.99
+ema_start_epoch = 0.5
+
+max_feeds = 128
+max_candidates = 8192

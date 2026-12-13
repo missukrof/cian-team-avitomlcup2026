@@ -1,0 +1,29 @@
+ARGS --name l1_f7_s216_ep070 --stage x2 --ckpt ./weights/pre_merge/f7e/gemini_v6cf_priv_d320_e3_s216/pre.pt --out ./runs_pre_merge/runs_lever1 --arch xdec --d 320 --heads 8 --le 2 --ld 4 --ff 4 --drop 0.0 --hcap 256 --loss sm --bias 1 --xfeat 1 --cbias 2 --imlp 2 --lsim 4 --lsf 2 --tfeat 0 --aux_w 5.0 --aux_kind list --aux_cat 5.0 --ssl_w 0.5 --prand_path ./data/p_random_fixed.npy --pop 14 --pop_drop 0.60 --x2 27 --x2_dir ./data/x2_clean_27 --x2_drop 0.35 --cf 18 --cf_dir ./data/cf24 --cf_drop 0.25 --x2_epochs 0.70 --x2_lr 1e-4 --x2_mult 3.0 --x2_warm 200 --bs 256 --tok 110000 --wd 0.05 --ema 0.999 --eval_every 0 --data_dev cpu --seed 1109
+data val 14423 (late 6880) test 28595 0s
+CF: cols 18, dir ./data/cf24, cf_drop 0.25
+params 11.347875 M
+expanded cf.0.weight (320, 114) -> (320, 130) (pop 6->14 zero-init)
+ARGS --name l1_f7_s216_ep070 --stage x2 --ckpt ./weights/pre_merge/f7e/gemini_v6cf_priv_d320_e3_s216/pre.pt --out ./runs_pre_merge/runs_lever1 --arch xdec --d 320 --heads 8 --le 2 --ld 4 --ff 4 --drop 0.0 --hcap 256 --loss sm --bias 1 --xfeat 1 --cbias 2 --imlp 2 --lsim 4 --lsf 2 --tfeat 0 --aux_w 5.0 --aux_kind list --aux_cat 5.0 --ssl_w 0.5 --prand_path ./data/p_random_fixed.npy --pop 14 --pop_drop 0.60 --x2 47 --x2_dir ./data/x2_ext_47 --x2_drop 0.35 --cf 18 --cf_dir ./data/cf24 --cf_drop 0.25 --x2_epochs 0.70 --x2_lr 1e-4 --x2_mult 3.0 --x2_warm 200 --bs 256 --tok 110000 --wd 0.05 --ema 0.999 --eval_every 0 --data_dev cpu --seed 1109
+data val 14423 (late 6880) test 28595 0s
+CF: cols 18, dir ./data/cf24, cf_drop 0.25
+params 11.354275 M
+expanded cf.0.weight (320, 114) -> (320, 130) (pop 6->14 zero-init)
+expanded x2in.0.weight (320, 37) -> (320, 47) (x2+fnew10 zero-init)
+загружено ./weights/pre_merge/f7e/gemini_v6cf_priv_d320_e3_s216/pre.pt | новых параметров: [] | лишних в файле: 0
+до доучивания (zero-init check, должно совпасть с исходной сетью): zs val all 0.40279 late 0.40260
+Loaded p_random_fixed: mean=0.0943
+train: лент для доучивания 758764 из 3151208, столбцов X2 47, полный файл признаков: False; контроль с нулевыми X2: False 19s
+множители lr групп: [(1.0, 11193536), (1.0, 42659), (3.0, 118080)]
+  step 200/2172 loss 31.3530 aux 3.6298 cat 1.6455 ssl 2.8782 lr 9.79e-05 pk=17.0G 22s eta 3.6m
+  step 400/2172 loss 32.6810 aux 3.8139 cat 1.6870 ssl 2.8957 lr 9.19e-05 pk=17.6G 44s eta 3.3m
+  step 600/2172 loss 31.8980 aux 3.6962 cat 1.6800 ssl 2.9226 lr 8.24e-05 pk=17.6G 66s eta 2.9m
+  step 800/2172 loss 32.3523 aux 3.7727 cat 1.6672 ssl 2.8754 lr 7.02e-05 pk=17.6G 87s eta 2.5m
+  step 1000/2172 loss 29.8366 aux 3.4195 cat 1.6104 ssl 2.8834 lr 5.63e-05 pk=17.6G 108s eta 2.1m
+  step 1200/2172 loss 33.5846 aux 3.9265 cat 1.7336 ssl 2.9043 lr 4.19e-05 pk=17.6G 130s eta 1.8m
+  step 1400/2172 loss 34.2897 aux 4.0157 cat 1.7674 ssl 2.9221 lr 2.81e-05 pk=17.6G 152s eta 1.4m
+  step 1600/2172 loss 30.0455 aux 3.4498 cat 1.6089 ssl 2.9055 lr 1.62e-05 pk=17.6G 173s eta 1.0m
+  step 1800/2172 loss 30.6949 aux 3.5401 cat 1.6332 ssl 2.9120 lr 7.10e-06 pk=17.6G 194s eta 0.7m
+  step 2000/2172 loss 32.9222 aux 3.8467 cat 1.6922 ssl 2.9049 lr 1.56e-06 pk=17.6G 215s eta 0.3m
+  step 2172/2172 loss 31.9349 aux 3.6978 cat 1.6870 ssl 2.8917 lr 5.23e-11 pk=17.6G 234s eta 0.0m
+ZS {"zs_all": 0.40230045693313865, "zs_late": 0.40303059333374097, "zs_early": 0.40163449664729167, "base_all": 0.402792410194839, "base_late": 0.40260102382718044} | покрытых строк val 0.3898; корр. с исходной сетью: все 0.9929, покрытые 0.9911
+DONE {"zs_all": 0.40230045693313865, "zs_late": 0.40303059333374097, "zs_early": 0.40163449664729167, "base_all": 0.402792410194839, "base_late": 0.40260102382718044} 4.5m

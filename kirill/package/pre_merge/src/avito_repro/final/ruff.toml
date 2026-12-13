@@ -1,0 +1,63 @@
+# The final blend follows the team standard (cian-lint): 120 characters, single quotes, typed functions.
+line-length = 120
+target-version = "py310"
+
+[lint]
+select = [
+    "F",
+    "E",
+    "W",
+    "I",
+    "N",
+    "UP",
+    "YTT",
+    "ANN",
+    "B",
+    "C4",
+    "DTZ",
+    "T10",
+    "ISC",
+    "ICN",
+    "LOG",
+    "G",
+    "PIE",
+    "T20",
+    "PT",
+    "PYI",
+    "Q",
+    "RSE",
+    "RET",
+    "SIM",
+    "TID",
+    "PTH",
+    "TD",
+    "PGH",
+    "PL",
+    "TRY",
+    "RUF",
+]
+ignore = [
+    "ANN401",
+    "B905",
+    "ISC001",
+    "SIM108",
+    "PLR0913",
+    "PLR2004",
+    "TRY003",
+    "RUF001",
+    "RUF002",
+    "RUF003",
+    "RET504",
+    "RUF100",  # PLC0415 of the lazy imports is a preview rule in the pinned ruff 0.11, so its noqa looks unused
+]
+
+[lint.flake8-quotes]
+inline-quotes = "single"
+
+[lint.isort]
+combine-as-imports = true
+lines-after-imports = 2
+no-lines-before = ["local-folder"]
+
+[format]
+quote-style = "single"

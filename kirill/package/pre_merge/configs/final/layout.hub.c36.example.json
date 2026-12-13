@@ -1,0 +1,26 @@
+{
+ "run_roots": [
+  "work/fresh11_1124/runs",
+  "work/fresh10_1123/runs",
+  "work/fresh9_1122/runs",
+  "work/fresh7_1120/runs",
+  "work/fresh6_1120/runs",
+  "work/fresh5_1118/runs",
+  "work/fresh4_1118/runs",
+  "work/fresh3_1117/runs",
+  "work/fresh2_1117/runs",
+  "work/fresh_1113/runs"
+ ],
+ "fresh_data": "work/fresh_1113/data",
+ "sample_submission": "work/avito_jupyter_bundle/work/data/competition/sample_submission.parquet",
+ "anchor": "work/fresh12_1126/repo_c36/out_anchor/a6_new4d_g125.parquet",
+ "future_anchor": "work/fresh12_1126/repo_b6/out_anchor/a6_new4d.parquet",
+ "override_base": "work/fresh2_1117/subs",
+ "f5corr_models": "work/fresh12_1126/agy",
+ "pool_scores": "work/fresh12_1126/hv_scores",
+ "ranker_flat": "work/fresh12_1126/ranker/artifacts/data/flat/test",
+ "ranker_predictions": "work/fresh12_1126/agy/fresh_k3c3_sync/runs/predictions",
+ "python_path": [
+  "work/fresh_1113/pylib"
+ ]
+}

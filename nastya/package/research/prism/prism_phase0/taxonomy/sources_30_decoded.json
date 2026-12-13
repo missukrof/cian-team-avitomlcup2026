@@ -1,0 +1,612 @@
+{
+  "1": {
+    "role": "primary_search_or_recs_feed",
+    "empirical": {
+      "count": 219251107,
+      "share_pct": 61.938,
+      "top_types": [
+        [
+          1,
+          0.876
+        ],
+        [
+          4,
+          0.102
+        ],
+        [
+          7,
+          0.022
+        ]
+      ]
+    }
+  },
+  "2": {
+    "role": "secondary_recs_or_search",
+    "empirical": {
+      "count": 92979765,
+      "share_pct": 26.266,
+      "top_types": [
+        [
+          1,
+          0.807
+        ],
+        [
+          4,
+          0.127
+        ],
+        [
+          7,
+          0.066
+        ]
+      ]
+    }
+  },
+  "3": {
+    "role": "favorites_or_contact_surface",
+    "empirical": {
+      "count": 12995105,
+      "share_pct": 3.671,
+      "top_types": [
+        [
+          4,
+          0.595
+        ],
+        [
+          7,
+          0.333
+        ],
+        [
+          1,
+          0.072
+        ]
+      ]
+    }
+  },
+  "4": {
+    "role": "auxiliary_discovery_surface",
+    "empirical": {
+      "count": 11184133,
+      "share_pct": 3.159,
+      "top_types": [
+        [
+          1,
+          0.844
+        ],
+        [
+          4,
+          0.109
+        ],
+        [
+          7,
+          0.048
+        ]
+      ]
+    }
+  },
+  "5": {
+    "role": "auxiliary_discovery_surface",
+    "empirical": {
+      "count": 5799314,
+      "share_pct": 1.638,
+      "top_types": [
+        [
+          1,
+          0.78
+        ],
+        [
+          4,
+          0.127
+        ],
+        [
+          7,
+          0.093
+        ]
+      ]
+    }
+  },
+  "6": {
+    "role": "auxiliary_discovery_surface",
+    "empirical": {
+      "count": 4609383,
+      "share_pct": 1.302,
+      "top_types": [
+        [
+          1,
+          0.865
+        ],
+        [
+          4,
+          0.107
+        ],
+        [
+          7,
+          0.028
+        ]
+      ]
+    }
+  },
+  "7": {
+    "role": "auxiliary_discovery_surface",
+    "empirical": {
+      "count": 4385964,
+      "share_pct": 1.239,
+      "top_types": [
+        [
+          1,
+          0.581
+        ],
+        [
+          4,
+          0.347
+        ],
+        [
+          7,
+          0.072
+        ]
+      ]
+    }
+  },
+  "8": {
+    "role": "long_tail_surface",
+    "empirical": {
+      "count": 870108,
+      "share_pct": 0.246,
+      "top_types": [
+        [
+          1,
+          0.669
+        ],
+        [
+          4,
+          0.216
+        ],
+        [
+          7,
+          0.115
+        ]
+      ]
+    }
+  },
+  "9": {
+    "role": "long_tail_surface",
+    "empirical": {
+      "count": 544216,
+      "share_pct": 0.154,
+      "top_types": [
+        [
+          1,
+          0.809
+        ],
+        [
+          4,
+          0.132
+        ],
+        [
+          7,
+          0.059
+        ]
+      ]
+    }
+  },
+  "10": {
+    "role": "long_tail_surface",
+    "empirical": {
+      "count": 480831,
+      "share_pct": 0.136,
+      "top_types": [
+        [
+          1,
+          0.642
+        ],
+        [
+          4,
+          0.234
+        ],
+        [
+          7,
+          0.124
+        ]
+      ]
+    }
+  },
+  "11": {
+    "role": "long_tail_surface",
+    "empirical": {
+      "count": 364222,
+      "share_pct": 0.103,
+      "top_types": [
+        [
+          1,
+          0.826
+        ],
+        [
+          4,
+          0.135
+        ],
+        [
+          7,
+          0.04
+        ]
+      ]
+    }
+  },
+  "12": {
+    "role": "long_tail_surface",
+    "empirical": {
+      "count": 256022,
+      "share_pct": 0.072,
+      "top_types": [
+        [
+          1,
+          0.864
+        ],
+        [
+          4,
+          0.105
+        ],
+        [
+          7,
+          0.031
+        ]
+      ]
+    }
+  },
+  "13": {
+    "role": "long_tail_surface",
+    "empirical": {
+      "count": 110596,
+      "share_pct": 0.031,
+      "top_types": [
+        [
+          4,
+          0.514
+        ],
+        [
+          7,
+          0.301
+        ],
+        [
+          1,
+          0.186
+        ]
+      ]
+    }
+  },
+  "14": {
+    "role": "long_tail_surface",
+    "empirical": {
+      "count": 34536,
+      "share_pct": 0.01,
+      "top_types": [
+        [
+          1,
+          0.755
+        ],
+        [
+          7,
+          0.142
+        ],
+        [
+          4,
+          0.103
+        ]
+      ]
+    }
+  },
+  "15": {
+    "role": "long_tail_surface",
+    "empirical": {
+      "count": 33996,
+      "share_pct": 0.01,
+      "top_types": [
+        [
+          1,
+          0.495
+        ],
+        [
+          4,
+          0.468
+        ],
+        [
+          7,
+          0.037
+        ]
+      ]
+    }
+  },
+  "16": {
+    "role": "long_tail_surface",
+    "empirical": {
+      "count": 27506,
+      "share_pct": 0.008,
+      "top_types": [
+        [
+          1,
+          0.919
+        ],
+        [
+          7,
+          0.081
+        ]
+      ]
+    }
+  },
+  "17": {
+    "role": "long_tail_surface",
+    "empirical": {
+      "count": 20169,
+      "share_pct": 0.006,
+      "top_types": [
+        [
+          4,
+          0.972
+        ],
+        [
+          1,
+          0.028
+        ]
+      ]
+    }
+  },
+  "18": {
+    "role": "long_tail_surface",
+    "empirical": {
+      "count": 18754,
+      "share_pct": 0.005,
+      "top_types": [
+        [
+          1,
+          0.803
+        ],
+        [
+          4,
+          0.11
+        ],
+        [
+          7,
+          0.087
+        ]
+      ]
+    }
+  },
+  "19": {
+    "role": "long_tail_surface",
+    "empirical": {
+      "count": 6886,
+      "share_pct": 0.002,
+      "top_types": [
+        [
+          1,
+          0.733
+        ],
+        [
+          4,
+          0.249
+        ],
+        [
+          7,
+          0.018
+        ]
+      ]
+    }
+  },
+  "20": {
+    "role": "long_tail_surface",
+    "empirical": {
+      "count": 4500,
+      "share_pct": 0.001,
+      "top_types": [
+        [
+          1,
+          0.921
+        ],
+        [
+          4,
+          0.069
+        ],
+        [
+          7,
+          0.01
+        ]
+      ]
+    }
+  },
+  "21": {
+    "role": "long_tail_surface",
+    "empirical": {
+      "count": 4030,
+      "share_pct": 0.001,
+      "top_types": [
+        [
+          1,
+          0.552
+        ],
+        [
+          7,
+          0.371
+        ],
+        [
+          4,
+          0.076
+        ]
+      ]
+    }
+  },
+  "22": {
+    "role": "long_tail_surface",
+    "empirical": {
+      "count": 2384,
+      "share_pct": 0.001,
+      "top_types": [
+        [
+          1,
+          0.82
+        ],
+        [
+          4,
+          0.138
+        ],
+        [
+          7,
+          0.042
+        ]
+      ]
+    }
+  },
+  "23": {
+    "role": "long_tail_surface",
+    "empirical": {
+      "count": 1670,
+      "share_pct": 0.0,
+      "top_types": [
+        [
+          1,
+          0.538
+        ],
+        [
+          7,
+          0.462
+        ]
+      ]
+    }
+  },
+  "24": {
+    "role": "long_tail_surface",
+    "empirical": {
+      "count": 563,
+      "share_pct": 0.0,
+      "top_types": [
+        [
+          1,
+          0.602
+        ],
+        [
+          4,
+          0.353
+        ],
+        [
+          7,
+          0.044
+        ]
+      ]
+    }
+  },
+  "25": {
+    "role": "long_tail_surface",
+    "empirical": {
+      "count": 520,
+      "share_pct": 0.0,
+      "top_types": [
+        [
+          4,
+          0.733
+        ],
+        [
+          7,
+          0.144
+        ],
+        [
+          1,
+          0.123
+        ]
+      ]
+    }
+  },
+  "26": {
+    "role": "long_tail_surface",
+    "empirical": {
+      "count": 242,
+      "share_pct": 0.0,
+      "top_types": [
+        [
+          4,
+          0.488
+        ],
+        [
+          1,
+          0.302
+        ],
+        [
+          7,
+          0.211
+        ]
+      ]
+    }
+  },
+  "27": {
+    "role": "long_tail_surface",
+    "empirical": {
+      "count": 87,
+      "share_pct": 0.0,
+      "top_types": [
+        [
+          4,
+          0.598
+        ],
+        [
+          7,
+          0.253
+        ],
+        [
+          1,
+          0.149
+        ]
+      ]
+    }
+  },
+  "28": {
+    "role": "long_tail_surface",
+    "empirical": {
+      "count": 65,
+      "share_pct": 0.0,
+      "top_types": [
+        [
+          1,
+          0.738
+        ],
+        [
+          4,
+          0.231
+        ],
+        [
+          7,
+          0.031
+        ]
+      ]
+    }
+  },
+  "29": {
+    "role": "long_tail_surface",
+    "empirical": {
+      "count": 58,
+      "share_pct": 0.0,
+      "top_types": [
+        [
+          4,
+          0.534
+        ],
+        [
+          7,
+          0.448
+        ],
+        [
+          1,
+          0.017
+        ]
+      ]
+    }
+  },
+  "30": {
+    "role": "long_tail_surface",
+    "empirical": {
+      "count": 1,
+      "share_pct": 0.0,
+      "top_types": [
+        [
+          7,
+          1.0
+        ]
+      ]
+    }
+  }
+}

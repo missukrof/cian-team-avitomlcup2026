@@ -1,0 +1,23 @@
+{
+  "tag": "joint_v2_s82",
+  "arch": "joint_v2",
+  "d": 384,
+  "seed": 82,
+  "steps": 0,
+  "best_step": 0,
+  "metrics": {
+    "val": 0.39399,
+    "val_k4": 0.393679,
+    "val_k7": 0.393595,
+    "val_k7_x2off": 0.394013
+  },
+  "elapsed_sec": 1593.4,
+  "exports": {
+    "val": "<workdir>/run_joint_v2_s82/out/joint_v2_s82_val.parquet",
+    "val_k4": "<workdir>/run_joint_v2_s82/out/joint_v2_s82_val_k4.parquet",
+    "val_k7": "<workdir>/run_joint_v2_s82/out/joint_v2_s82_val_k7.parquet",
+    "val_k7_x2off": "<workdir>/run_joint_v2_s82/out/joint_v2_s82_val_k7_x2off.parquet",
+    "test": "<workdir>/run_joint_v2_s82/out/joint_v2_s82_test.parquet",
+    "test_x2off": "<workdir>/run_joint_v2_s82/out/joint_v2_s82_test_x2off.parquet"
+  }
+}

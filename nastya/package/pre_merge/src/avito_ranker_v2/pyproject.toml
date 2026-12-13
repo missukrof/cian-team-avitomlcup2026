@@ -1,0 +1,28 @@
+[project]
+name = "avito-ranker-v2"
+version = "0.1.0"
+description = "Avito feed ranking, team «N K»: independent IRS ranker (full-history similarity geometry, target attention with a cosine prior, set context, listwise loss)"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "polars==1.14.0",
+    "numpy==1.26.4",
+    "torch>=2.4",    # on a GPU server install the CUDA build first (README «Установка»)
+    "click>=8.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+llm = ["transformers==4.57.3"]   # LLM ranker on avibe (llm.py): Qwen3, custom 4D attention masks through SDPA
+
+[project.scripts]
+avito-ranker-v2 = "avito_ranker_v2.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["avito_ranker_v2*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

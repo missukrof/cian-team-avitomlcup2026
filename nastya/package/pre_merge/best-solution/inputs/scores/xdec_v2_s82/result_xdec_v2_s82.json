@@ -1,0 +1,23 @@
+{
+  "tag": "xdec_v2_s82",
+  "arch": "xdec_v2",
+  "d": 384,
+  "seed": 82,
+  "steps": 195072,
+  "best_step": 70000,
+  "metrics": {
+    "val": 0.391667,
+    "val_k4": 0.391297,
+    "val_k7": 0.390954,
+    "val_k7_x2off": 0.390656
+  },
+  "elapsed_sec": 33877.1,
+  "exports": {
+    "val": "<workdir>/run_xdec_v2_s82/out/xdec_v2_s82_val.parquet",
+    "val_k4": "<workdir>/run_xdec_v2_s82/out/xdec_v2_s82_val_k4.parquet",
+    "val_k7": "<workdir>/run_xdec_v2_s82/out/xdec_v2_s82_val_k7.parquet",
+    "val_k7_x2off": "<workdir>/run_xdec_v2_s82/out/xdec_v2_s82_val_k7_x2off.parquet",
+    "test": "<workdir>/run_xdec_v2_s82/out/xdec_v2_s82_test.parquet",
+    "test_x2off": "<workdir>/run_xdec_v2_s82/out/xdec_v2_s82_test_x2off.parquet"
+  }
+}

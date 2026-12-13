@@ -1,0 +1,9 @@
+# Separate Linux/CUDA training environment; clean installation is not yet certified.
+--extra-index-url https://download.pytorch.org/whl/cu124
+torch==2.6.0+cu124
+numpy==1.26.4
+pyarrow==15.0.2
+polars==2.0.0
+lightgbm==4.7.0
+scipy==1.15.3
+threadpoolctl==3.7.0

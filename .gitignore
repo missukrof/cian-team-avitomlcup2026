@@ -1,0 +1,94 @@
+# Code and documentation only. Model weights, predictions, competition data and run outputs live in the artifact store
+# (README.md, section "Артефакты") and are never committed.
+
+# ---- weights / checkpoints / arrays
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.safetensors
+*.pkl
+*.pickle
+*.joblib
+*.npy
+*.npz
+*.h5
+*.hdf5
+*.onnx
+*.cbm
+*.lgb
+
+# ---- data / predictions
+*.parquet
+*.feather
+*.arrow
+*.orc
+*.csv.gz
+*.tsv.gz
+*.xlsx
+*.xls
+*.db
+*.sqlite
+
+# ---- archives
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.gz
+*.xz
+*.zst
+*.7z
+*.rar
+
+# ---- logs / run outputs (folders are matched only at the repository root or by their fixed names)
+*.log
+*.out
+*.err
+*.nohup
+nohup.out
+/_repro_out/
+_repro_verified_out/
+_view/
+_home/
+wandb/
+tensorboard/
+
+# ---- caches / environments / notebooks checkpoints
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+.env
+.env.*
+*.egg-info/
+
+# ---- editors / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# ---- secrets / credentials (never add them)
+*.token
+.jh_token
+*credentials*
+*.pem
+*.key
+id_rsa*
+
+# ---- binary docs / media
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.mp4

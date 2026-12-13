@@ -1,0 +1,49 @@
+ARGS --name gemini_v6cf_v2_s213_d320_d1113 --stage x2 --ckpt ./weights/pre_merge/f7e/gemini_v6cf_priv_d320_s213/pre.pt --out ./runs_pre_merge/runs_v2 --arch xdec --d 320 --heads 8 --le 2 --ld 4 --ff 4 --drop 0.0 --hcap 256 --loss sm --bias 1 --xfeat 1 --cbias 2 --imlp 2 --lsim 4 --lsf 2 --aux_w 5.0 --aux_cat 5.0 --ssl_w 0.5 --pop 14 --pop_drop 0.60 --x2 37 --x2_dir ./data/x2_37 --x2_drop 0.35 --cf 24 --cf_dir ./data/cf24 --cf_drop 0.25 --x2_epochs 2 --x2_lr 1e-4 --x2_mult 3.0 --x2_warm 300 --bs 256 --tok 100000 --wd 0.05 --ema 0.999 --eval_every 1500 --data_dev cpu --fp16 1 --seed 502
+data val 14423 (late 6880) test 28595 4s
+CF: cols 24, dir ./data/cf24, cf_drop 0.25
+params 11.352995 M
+expanded cf.0.weight (320, 114) -> (320, 130) (pop 6->14 zero-init)
+expanded cfin.0.weight (320, 18) -> (320, 24) (cf+istat zero-init)
+загружено ./weights/pre_merge/f7e/gemini_v6cf_priv_d320_s213/pre.pt | новых параметров: [] | лишних в файле: 0
+до доучивания (zero-init check, должно совпасть с исходной сетью): zs val all 0.40365 late 0.40395
+train: лент для доучивания 758764 из 3151208, столбцов X2 37, полный файл признаков: True; контроль с нулевыми X2: False 322s
+множители lr групп: [(1.0, 11195456), (1.0, 42659), (3.0, 114880)]
+  step 200/6454 loss 14.9774 aux 0.6624 cat 1.4896 ssl 2.7474 lr 6.65e-05 126s eta 65.8m
+  step 400/6454 loss 17.0580 aux 0.6562 cat 1.7245 ssl 2.8189 lr 9.91e-05 250s eta 63.1m
+  step 600/6454 loss 17.0627 aux 0.6538 cat 1.7225 ssl 2.7868 lr 9.79e-05 376s eta 61.1m
+  step 800/6454 loss 17.4305 aux 0.6535 cat 1.7587 ssl 2.8354 lr 9.63e-05 502s eta 59.1m
+  step 1000/6454 loss 16.8828 aux 0.6520 cat 1.7070 ssl 2.8269 lr 9.42e-05 624s eta 56.7m
+  step 1200/6454 loss 15.7679 aux 0.6516 cat 1.5824 ssl 2.8206 lr 9.17e-05 746s eta 54.4m
+  step 1400/6454 loss 17.2280 aux 0.6527 cat 1.7416 ssl 2.8218 lr 8.88e-05 871s eta 52.4m
+EVAL step 1500 zs val all 0.4033 late 0.4039 early 0.4028 [21.5m]
+  step 1600/6454 loss 16.9682 aux 0.6529 cat 1.7173 ssl 2.8125 lr 8.56e-05 1025s eta 51.8m
+  step 1800/6454 loss 16.8691 aux 0.6525 cat 1.7106 ssl 2.7910 lr 8.20e-05 1150s eta 49.5m
+  step 2000/6454 loss 17.5478 aux 0.6523 cat 1.7749 ssl 2.8382 lr 7.81e-05 1269s eta 47.1m
+  step 2200/6454 loss 16.5091 aux 0.6497 cat 1.6742 ssl 2.8183 lr 7.40e-05 1390s eta 44.8m
+  step 2400/6454 loss 16.8467 aux 0.6540 cat 1.7067 ssl 2.7953 lr 6.96e-05 1515s eta 42.6m
+  step 2600/6454 loss 16.5154 aux 0.6540 cat 1.6653 ssl 2.7831 lr 6.50e-05 1640s eta 40.5m
+  step 2800/6454 loss 17.1677 aux 0.6524 cat 1.7368 ssl 2.8215 lr 6.03e-05 1765s eta 38.4m
+  step 3000/6454 loss 16.2386 aux 0.6505 cat 1.6375 ssl 2.7914 lr 5.55e-05 1889s eta 36.3m
+EVAL step 3000 zs val all 0.4043 late 0.4037 early 0.4047 [37.5m]
+  step 3200/6454 loss 16.4931 aux 0.6519 cat 1.6603 ssl 2.7976 lr 5.07e-05 2045s eta 34.7m
+  step 3400/6454 loss 16.4359 aux 0.6505 cat 1.6616 ssl 2.8102 lr 4.58e-05 2161s eta 32.3m
+  step 3600/6454 loss 15.8473 aux 0.6476 cat 1.5959 ssl 2.8130 lr 4.10e-05 2280s eta 30.1m
+  step 3800/6454 loss 16.3012 aux 0.6495 cat 1.6528 ssl 2.8098 lr 3.63e-05 2399s eta 27.9m
+  step 4000/6454 loss 16.9295 aux 0.6502 cat 1.7202 ssl 2.8050 lr 3.16e-05 2519s eta 25.8m
+  step 4200/6454 loss 16.5351 aux 0.6511 cat 1.6728 ssl 2.7960 lr 2.72e-05 2640s eta 23.6m
+  step 4400/6454 loss 17.1221 aux 0.6512 cat 1.7340 ssl 2.8107 lr 2.30e-05 2767s eta 21.5m
+EVAL step 4500 zs val all 0.4021 late 0.4018 early 0.4023 [53.1m]
+  step 4600/6454 loss 16.8476 aux 0.6511 cat 1.7076 ssl 2.8305 lr 1.90e-05 2925s eta 19.6m
+  step 4800/6454 loss 17.3988 aux 0.6516 cat 1.7792 ssl 2.7737 lr 1.54e-05 3046s eta 17.5m
+  step 5000/6454 loss 16.2287 aux 0.6526 cat 1.6419 ssl 2.7974 lr 1.20e-05 3170s eta 15.4m
+  step 5200/6454 loss 16.5469 aux 0.6512 cat 1.6762 ssl 2.8038 lr 9.04e-06 3292s eta 13.2m
+  step 5400/6454 loss 16.4917 aux 0.6511 cat 1.6707 ssl 2.7952 lr 6.45e-06 3413s eta 11.1m
+  step 5600/6454 loss 16.5342 aux 0.6503 cat 1.6707 ssl 2.7858 lr 4.27e-06 3535s eta 9.0m
+  step 5800/6454 loss 17.1225 aux 0.6503 cat 1.7424 ssl 2.8006 lr 2.52e-06 3665s eta 6.9m
+  step 6000/6454 loss 16.3023 aux 0.6489 cat 1.6457 ssl 2.8152 lr 1.22e-06 3782s eta 4.8m
+EVAL step 6000 zs val all 0.4013 late 0.4008 early 0.4018 [69.0m]
+  step 6200/6454 loss 16.4414 aux 0.6500 cat 1.6605 ssl 2.7878 lr 3.85e-07 3934s eta 2.7m
+  step 6400/6454 loss 16.4354 aux 0.6479 cat 1.6583 ssl 2.7968 lr 1.79e-08 4059s eta 0.6m
+  step 6454/6454 loss 16.3603 aux 0.6479 cat 1.6536 ssl 2.8227 lr 5.92e-12 4091s eta 0.0m
+ZS {"zs_all": 0.4011581286592459, "zs_late": 0.40073470976351117, "zs_early": 0.40154433070122586, "base_all": 0.40365182678313494, "base_late": 0.4039470647778646} | покрытых строк val 0.1042; корр. с исходной сетью: все 0.9770, покрытые 0.9801
+DONE {"zs_all": 0.4011581286592459, "zs_late": 0.40073470976351117, "zs_early": 0.40154433070122586, "base_all": 0.40365182678313494, "base_late": 0.4039470647778646} 75.4m

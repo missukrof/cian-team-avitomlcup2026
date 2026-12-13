@@ -1,0 +1,557 @@
+{
+ "schema_version": 1,
+ "format": "unified_team_package_avito_cup2026",
+ "owner": "participant",
+ "solo_best_public_lb": 0.39924180995091135,
+ "solo_best_file": "final6_anonlink.parquet / final6_v2_record_verified.parquet",
+ "team_podium_private_lb": {
+  "rank": 3,
+  "public": 0.4048761767731622,
+  "private": 0.4035904159,
+  "file": "SUB3_NO_XT_LPM15_PE5_exactleak.parquet",
+  "block": "N_final weight 0.045 (+0.039 in LogProbMix)"
+ },
+ "full_solo_submissions": {
+  "model_submissions/pre_merge/full_solo_submissions/cand_probe_family_pool_2026_11_20.parquet": {
+   "date": "2026-11-20",
+   "public_lb": 0.3941049562874248,
+   "md5": "02f1febd26bad9264e869b642273e863",
+   "size_mb": 16.55,
+   "note": "#83"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/cand_83_c_short_2026_11_20.parquet": {
+   "date": "2026-11-20",
+   "public_lb": 0.39438929577647863,
+   "md5": "ebca0b7373a7a6a69f7c8a88b69ab024",
+   "size_mb": 16.55,
+   "note": "#84"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/cand_84_short_free_f3_2026_11_20.parquet": {
+   "date": "2026-11-20",
+   "public_lb": 0.39434966651328285,
+   "md5": "f3a537cea6c775e1bf61faa4ef247d0a",
+   "size_mb": 16.55,
+   "note": "#85"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/cand_84_combo_k3_2026_11_20.parquet": {
+   "date": "2026-11-20",
+   "public_lb": 0.39451530289606374,
+   "md5": "42f1a027203fc1e0226c36cf3a18098b",
+   "size_mb": 16.55,
+   "note": "#86"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/cand_86_lib2_2026_11_20.parquet": {
+   "date": "2026-11-20",
+   "public_lb": 0.3944412372994401,
+   "md5": "b7fc6b35b739bd1a1a4adbe302de46a8",
+   "size_mb": 16.55,
+   "note": "#87"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/cand_lib3_v0_2026_11_21.parquet": {
+   "date": "2026-11-21",
+   "public_lb": 0.3949537330209946,
+   "md5": "da2c47e0502bbb368b15b31dc476550c",
+   "size_mb": 16.55,
+   "note": "#88"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/cand_lib4_j1_2026_11_21.parquet": {
+   "date": "2026-11-21",
+   "public_lb": 0.3949699857675585,
+   "md5": "c66d0eb00f5707356e2d5ec2bea305f0",
+   "size_mb": 16.55,
+   "note": "#89"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/cand_probe0_m7_2026_11_21.parquet": {
+   "date": "2026-11-21",
+   "public_lb": 0.3945226247626191,
+   "md5": "8c7114c0fee5e9e60013b78c6a5eef2e",
+   "size_mb": 16.55,
+   "note": "#90"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/cand_zf0_h50_2026_11_22.parquet": {
+   "date": "2026-11-22",
+   "public_lb": 0.3954215093780952,
+   "md5": "6a1ce4550874b5e2b02897ad0e7478b4",
+   "size_mb": 16.55,
+   "note": "#91"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/cand_probe1_q3_2026_11_22.parquet": {
+   "date": "2026-11-22",
+   "public_lb": 0.3964217662289032,
+   "md5": "724f1be3f7ef697afb0746a8d4f06e20",
+   "size_mb": 16.55,
+   "note": "#92"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/cand_zf4_mdro_2026_11_22.parquet": {
+   "date": "2026-11-22",
+   "public_lb": 0.39619165226282377,
+   "md5": "849456ece76086e657c63be447762fb7",
+   "size_mb": 16.55,
+   "note": "#93"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/cand_zf5_fgj_2026_11_23.parquet": {
+   "date": "2026-11-23",
+   "public_lb": 0.39623130589240674,
+   "md5": "cf399b286a67182ec413bffc5d7f4c85",
+   "size_mb": 16.55,
+   "note": "#94"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/cand_zf4_pe9j_2026_11_24.parquet": {
+   "date": "2026-11-24",
+   "public_lb": 0.39677243602803525,
+   "md5": "e4e3f2295b21d3a81dbf5780c1fc09ad",
+   "size_mb": 16.55,
+   "note": "#95"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/cand_zf4_d75_2026_11_24.parquet": {
+   "date": "2026-11-24",
+   "public_lb": 0.39693556999290025,
+   "md5": "4a009901596da8a3d8d8464be5f2093e",
+   "size_mb": 16.55,
+   "note": "#96 = ensemble #96, input b96 of the stacker"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/cand_zf18_lwar1em1_2026_11_24.parquet": {
+   "date": "2026-11-24",
+   "public_lb": 0.39691841598113875,
+   "md5": "c9ad3acc74074f76440364feb981c329",
+   "size_mb": 16.55,
+   "note": "#97"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/cand_zf17pp_MAat75_2026_11_24.parquet": {
+   "date": "2026-11-24",
+   "public_lb": 0.3971223032132272,
+   "md5": "0c2357b781bbc0e0ba43af50be64ec98",
+   "size_mb": 16.55,
+   "note": "#98 (Public probe)"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/cand_zfv_FOat75_2026_11_25.parquet": {
+   "date": "2026-11-25",
+   "public_lb": 0.3969433269361348,
+   "md5": "62c6626bd12cebac8dafd8bc96e967f5",
+   "size_mb": 16.55,
+   "note": "#99 (Public probe)"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/alt03_base96_cohist.parquet": {
+   "date": "2026-11-24",
+   "public_lb": 0.39668277590827483,
+   "md5": "ff979ec6f22452e8c10620cdb9bb5e0d",
+   "size_mb": 15.29,
+   "note": "alt03"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/alt04_base96_f5t2.parquet": {
+   "date": "2026-11-25",
+   "public_lb": 0.3973205566343832,
+   "md5": "3fd73492087290276eca336132019a3d",
+   "size_mb": 15.29,
+   "note": "alt04"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/alt08_base96_f5pos_avg_domclick_valclick.parquet": {
+   "date": "2026-11-25",
+   "public_lb": 0.3969827709484665,
+   "md5": "70449de45badf120b6258dd02c061278",
+   "size_mb": 15.29,
+   "note": "alt08"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/alt05_base96_f5pos.parquet": {
+   "date": "2026-11-25",
+   "public_lb": 0.3974112932560294,
+   "md5": "f769f1a0c729039d7f029148c402b59b",
+   "size_mb": 15.29,
+   "note": "alt05"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/cand_alt05_fmt_2026_11_26.parquet": {
+   "date": "2026-11-26",
+   "public_lb": 0.3972917207435488,
+   "md5": "664ca1e3b7b911bbb33fff05018658c5",
+   "size_mb": 16.55,
+   "note": "alt05 + FM-T"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/cand_alt05_ed10_2026_11_26.parquet": {
+   "date": "2026-11-26",
+   "public_lb": 0.3970822981790063,
+   "md5": "00f992a55dc3f4215a859afa1e58e47a",
+   "size_mb": 16.55,
+   "note": "alt05 + edits layer"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/alt09_alt05_e10j05.parquet": {
+   "date": "2026-11-26",
+   "public_lb": 0.3977086230443216,
+   "md5": "e380e7d324928131c712df2d4508174f",
+   "size_mb": 15.29,
+   "note": "alt09"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/alt10_alt09_e11jlong20.parquet": {
+   "date": "2026-11-26",
+   "public_lb": 0.39790992508660195,
+   "md5": "75672b22cd6f16e4455c3cb470df82ae",
+   "size_mb": 15.29,
+   "note": "alt10 (base of final4 / final6)"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/alt11_alt10_skipmem075.parquet": {
+   "date": "2026-11-27",
+   "public_lb": 0.3978571385044698,
+   "md5": "2b97118ea476ba106bf46ac27620b199",
+   "size_mb": 15.29,
+   "note": "alt11"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/alt12_alt10_lnpool4_g02.parquet": {
+   "date": "2026-11-27",
+   "public_lb": 0.39786401756907736,
+   "md5": "df96cff8ea10d11d24028a574ee7b0f5",
+   "size_mb": 15.29,
+   "note": "alt12"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/alt13_alt10_ma75pub.parquet": {
+   "date": "2026-11-28",
+   "public_lb": 0.3975926911562999,
+   "md5": "da68f6b868b61c54b4599395bd85fbb5",
+   "size_mb": 15.29,
+   "note": "alt13 (Public probe)"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/alt14_alt10_segbest.parquet": {
+   "date": "2026-11-28",
+   "public_lb": 0.39775755237423194,
+   "md5": "c74728981569042e5e996b21c7bf9fe5",
+   "size_mb": 15.29,
+   "note": "alt14"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/alt15_alt10_lnall6_w03.parquet": {
+   "date": "2026-11-28",
+   "public_lb": 0.39757111719915034,
+   "md5": "fa0048550c97c2c039559862dab7cee4",
+   "size_mb": 15.29,
+   "note": "alt15"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/alt16_alt10_e11xadj02.parquet": {
+   "date": "2026-11-30",
+   "public_lb": 0.3978918734685527,
+   "md5": "a2ef7bb0d1ab04f7292191be35b373f4",
+   "size_mb": 15.29,
+   "note": "alt16 (Public probe of X2)"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/final2_private_shield.parquet": {
+   "date": "2026-12-02",
+   "public_lb": 0.3978553401319251,
+   "md5": "cb88e1e25c59b75f7385e9a34e3d8630",
+   "size_mb": 21.76,
+   "note": "recipe 6 Private-Shield"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/final3_seg_alt9_ln_r1.parquet": {
+   "date": "2026-12-02",
+   "public_lb": 0.3976232215354555,
+   "md5": "5b0d1b780c43212ccf9daa915191303a",
+   "size_mb": 21.78,
+   "note": "seg_v2_ln_only"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/final4_alt10_r1_verified.parquet": {
+   "date": "2026-12-02",
+   "public_lb": 0.3984516613048593,
+   "md5": "18ba60c585681d6407b9ef7288327881",
+   "size_mb": 21.76,
+   "note": "final4 = alt10 + segment-weighted r1_joint"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/final5_v2_prelim.parquet": {
+   "date": "2026-12-04",
+   "public_lb": 0.39795097232350995,
+   "md5": "bdd02d5ae62901a9936cae7e3e79b317",
+   "size_mb": 26.86,
+   "note": "preliminary v2 blend (no build code kept)"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/final6_v2_record_verified.parquet": {
+   "date": "2026-12-04",
+   "public_lb": 0.39924180995091135,
+   "md5": "7ec64208e9c32e7cf15abe34f8da93b1",
+   "size_mb": 21.75,
+   "note": "final6 stacker (best solo)"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/final7_v3_record_verified.parquet": {
+   "date": "2026-12-04",
+   "public_lb": 0.39901056576905986,
+   "md5": "991c4477baec2517e9e599bd3761d212",
+   "size_mb": 21.76,
+   "note": "final7"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/final6_sp_dedup_verified.parquet": {
+   "date": "2026-12-04",
+   "public_lb": 0.3989133776123589,
+   "md5": "308b3b5e885e6cbf7897e0b530c64290",
+   "size_mb": 21.76,
+   "note": "final6 + near-dup dedup"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/final8_bag_coh_skm.parquet": {
+   "date": "2026-12-05",
+   "public_lb": 0.3990203086985185,
+   "md5": "53745561f406db568bb7607405dbb0a7",
+   "size_mb": 21.74,
+   "note": "final8 bag of stackers"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/final6_anonlink.parquet": {
+   "date": "2026-12-05",
+   "public_lb": 0.39924180995091135,
+   "md5": "57b2a81ce1949290ef684878c95c6f2a",
+   "size_mb": 15.3,
+   "note": "final6 + anonlink (best Public)"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/final10_dec6_champion_verified.parquet": {
+   "date": "2026-12-06",
+   "public_lb": 0.3992025604877439,
+   "md5": "24c294752da0fbded91c3f6f3345b8ce",
+   "size_mb": 21.76,
+   "note": "final6 + EASE layers"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/final67_clean_x2off_anonlink.parquet": {
+   "date": "2026-12-06",
+   "public_lb": 0.3988865052944884,
+   "md5": "17f0c6c684325543a1b7fa0e244f2f4f",
+   "size_mb": 15.3,
+   "note": "clean 5-seed stacker"
+  },
+  "model_submissions/pre_merge/full_solo_submissions/dec6_mid_ease_sp.parquet": {
+   "date": "2026-12-06",
+   "public_lb": 0.3988408341690311,
+   "md5": "af58fb3630d9e1be4b65d0432fa590b8",
+   "size_mb": 21.75,
+   "note": "EASE + pack dedup + final8 mid"
+  }
+ },
+ "team_delivery": {
+  "model_submissions/post_merge/team_delivery/b96_fm_test.parquet": {
+   "md5": "24d9876ce88f3864cb1366287ab76d0a",
+   "size_mb": 21.52
+  },
+  "model_submissions/post_merge/team_delivery/b96_fm_val.parquet": {
+   "md5": "427372ba368f92a1b55ab866c6376c13",
+   "size_mb": 10.15
+  },
+  "model_submissions/post_merge/team_delivery/b96_s_test.parquet": {
+   "md5": "b6d7a5edaf3b4ba1e9a85723877003af",
+   "size_mb": 21.74
+  },
+  "model_submissions/post_merge/team_delivery/b96_s_val.parquet": {
+   "md5": "13de10a1b5129cd5f50979c70eb78d6d",
+   "size_mb": 10.41
+  },
+  "model_submissions/post_merge/team_delivery/b96_zform_test.parquet": {
+   "md5": "51d231075eac55b8a353d39cdc50eed3",
+   "size_mb": 20.81
+  },
+  "model_submissions/post_merge/team_delivery/b96_zform_val.parquet": {
+   "md5": "d2b3e74cce9149d959beb89b7fd0cd4f",
+   "size_mb": 10.09
+  },
+  "model_submissions/post_merge/team_delivery/b96_zm5_test.parquet": {
+   "md5": "42c66426620f4e4d34d4f62854172074",
+   "size_mb": 21.75
+  },
+  "model_submissions/post_merge/team_delivery/b96_zm5_val.parquet": {
+   "md5": "ddae5ec313eb7cfc60cc96b09a6e8639",
+   "size_mb": 10.42
+  },
+  "model_submissions/post_merge/team_delivery/b96_zm6_test.parquet": {
+   "md5": "0976dbd078b7f9b7dbb1adc1934ecb77",
+   "size_mb": 21.75
+  },
+  "model_submissions/post_merge/team_delivery/b96_zm6_val.parquet": {
+   "md5": "b96caa375c6e076abc64285af6c1c0f5",
+   "size_mb": 10.41
+  },
+  "model_submissions/post_merge/team_delivery/delta_test.parquet": {
+   "md5": "7df63f45429ec79d925df1dcb8608007",
+   "size_mb": 21.78
+  },
+  "model_submissions/post_merge/team_delivery/delta_val.parquet": {
+   "md5": "8716642a5e3601cfca2b51ba98b193e3",
+   "size_mb": 10.41
+  },
+  "model_submissions/post_merge/team_delivery/e10j80_test.parquet": {
+   "md5": "17aaafd07e772966f92691dec66c240b",
+   "size_mb": 21.43
+  },
+  "model_submissions/post_merge/team_delivery/e10j80_val.parquet": {
+   "md5": "811183c0b66e7f187e6780d7e54d3f89",
+   "size_mb": 10.26
+  },
+  "model_submissions/post_merge/team_delivery/e11j82_test.parquet": {
+   "md5": "1daba572312db33714b3a45129a611a1",
+   "size_mb": 21.76
+  },
+  "model_submissions/post_merge/team_delivery/e11j82_val.parquet": {
+   "md5": "29efc17da742f7c93a97af15e049b4df",
+   "size_mb": 10.42
+  },
+  "model_submissions/post_merge/team_delivery/e5_ns_T1_test.parquet": {
+   "md5": "c12cb6ab9aa45c9163f31cd258139f80",
+   "size_mb": 21.71
+  },
+  "model_submissions/post_merge/team_delivery/e5_ns_T1_val.parquet": {
+   "md5": "c25d33b98720035f2315fce17ef0c0d8",
+   "size_mb": 10.4
+  },
+  "model_submissions/post_merge/team_delivery/f5t2_test.parquet": {
+   "md5": "d398be02d4c59b25395763edfeff5c6e",
+   "size_mb": 13.79
+  },
+  "model_submissions/post_merge/team_delivery/f5t2_val.parquet": {
+   "md5": "002b149269bfb1a41ceed052f17a1899",
+   "size_mb": 6.13
+  },
+  "model_submissions/post_merge/team_delivery/final4_test.parquet": {
+   "md5": "cbeb53f0c935f1dae46f0c1d95b83a19",
+   "size_mb": 21.74
+  },
+  "model_submissions/post_merge/team_delivery/final4_val.parquet": {
+   "md5": "a955321b8dcecc587c6753e2d7256d1e",
+   "size_mb": 10.41
+  },
+  "model_submissions/post_merge/team_delivery/final6_submitted_test.parquet": {
+   "md5": "184a852e71bf71b134da8ae84ac9a226",
+   "size_mb": 21.73
+  },
+  "model_submissions/post_merge/team_delivery/final_test.parquet": {
+   "md5": "176845827170a6b3590ab39a7708f92a",
+   "size_mb": 21.73
+  },
+  "model_submissions/post_merge/team_delivery/final_val.parquet": {
+   "md5": "6213375568ea345a41cf679d37cc7e89",
+   "size_mb": 10.41
+  },
+  "model_submissions/post_merge/team_delivery/hstu_rf_s82_test.parquet": {
+   "md5": "dccde6c2ca71ee2b3221132a3a8d2178",
+   "size_mb": 19.94
+  },
+  "model_submissions/post_merge/team_delivery/hstu_rf_s82_val.parquet": {
+   "md5": "721337e8944a7f378afeda734ebcb85a",
+   "size_mb": 9.55
+  },
+  "model_submissions/post_merge/team_delivery/hstu_rf_s83_test.parquet": {
+   "md5": "cbef86d2b7b64810c746f3313f8a8f2b",
+   "size_mb": 19.95
+  },
+  "model_submissions/post_merge/team_delivery/hstu_rf_s83_val.parquet": {
+   "md5": "f3debda2932bea0c2e965b44abfd6a21",
+   "size_mb": 9.56
+  },
+  "model_submissions/post_merge/team_delivery/joint_v2_s82_test.parquet": {
+   "md5": "d4af2e6c3743ec17fd23a8b9de7ae5ec",
+   "size_mb": 19.63
+  },
+  "model_submissions/post_merge/team_delivery/joint_v2_s82_val.parquet": {
+   "md5": "a4279b090ecdc5a3cd4a74d61508d1f3",
+   "size_mb": 9.4
+  },
+  "model_submissions/post_merge/team_delivery/joint_v2_s83_test.parquet": {
+   "md5": "c5945f4a7acb3d88e33ddd6616c63ace",
+   "size_mb": 20.47
+  },
+  "model_submissions/post_merge/team_delivery/joint_v2_s83_val.parquet": {
+   "md5": "c819adfd496e0951c55921f7e5d16638",
+   "size_mb": 9.8
+  },
+  "model_submissions/post_merge/team_delivery/ln_all6_test.parquet": {
+   "md5": "f6d4582d445670b4aa3f177895960019",
+   "size_mb": 21.75
+  },
+  "model_submissions/post_merge/team_delivery/ln_all6_val.parquet": {
+   "md5": "f54808e0209a85b9221ff4a8a7aa4389",
+   "size_mb": 10.41
+  },
+  "model_submissions/post_merge/team_delivery/r1_joint_s82_test.parquet": {
+   "md5": "0949b92c57dd316e53964a82b4a56ef6",
+   "size_mb": 20.67
+  },
+  "model_submissions/post_merge/team_delivery/r1_joint_s82_val.parquet": {
+   "md5": "557d618a0bf049840780e918ea4f8992",
+   "size_mb": 9.9
+  },
+  "model_submissions/post_merge/team_delivery/r1_xdec_s82_test.parquet": {
+   "md5": "eadeccf0de6726baa3392502509d4e7b",
+   "size_mb": 20.31
+  },
+  "model_submissions/post_merge/team_delivery/r1_xdec_s82_val.parquet": {
+   "md5": "1fb517e8e19ef6b99fee8c8d44f46e56",
+   "size_mb": 9.73
+  },
+  "model_submissions/post_merge/team_delivery/r2_cf_full_s82_test.parquet": {
+   "md5": "110736a051253e06229a55568d3a39a6",
+   "size_mb": 20.78
+  },
+  "model_submissions/post_merge/team_delivery/r2_cf_full_s82_val.parquet": {
+   "md5": "f4125fffc7378968b1507835c5d0211d",
+   "size_mb": 9.95
+  },
+  "model_submissions/post_merge/team_delivery/r3_debiased_s82_test.parquet": {
+   "md5": "9c22ac46120eea064994cb430d8ce0b6",
+   "size_mb": 21.72
+  },
+  "model_submissions/post_merge/team_delivery/r3_debiased_s82_val.parquet": {
+   "md5": "a059bd2417be914a64f0f15c46edb916",
+   "size_mb": 10.4
+  },
+  "model_submissions/post_merge/team_delivery/rule_anonlink_test.parquet": {
+   "md5": "e37c57acbb002eb7c50d0f52b34b82a0",
+   "size_mb": 11.04
+  },
+  "model_submissions/post_merge/team_delivery/rule_anonlink_val.parquet": {
+   "md5": "71ed0295f5558e2de1486978d5bb68ad",
+   "size_mb": 5.29
+  },
+  "model_submissions/post_merge/team_delivery/rule_anonlink_valh_val.parquet": {
+   "md5": "71ed0295f5558e2de1486978d5bb68ad",
+   "size_mb": 5.29
+  },
+  "model_submissions/post_merge/team_delivery/xdec_v2_s82_test.parquet": {
+   "md5": "29f1b1f265762803c9a8f34d8fe430eb",
+   "size_mb": 20.2
+  },
+  "model_submissions/post_merge/team_delivery/xdec_v2_s82_val.parquet": {
+   "md5": "ce93a4bf239c2e5f178e171d5f0a7c83",
+   "size_mb": 9.67
+  }
+ },
+ "key_blocks": {
+  "pre_merge/best-solution/inputs/scores/b96parts/b96parts_test.parquet": {
+   "md5": "8c3eb566bfd3f9e3ead818a5b64b16dc",
+   "size_mb": 119.62
+  },
+  "pre_merge/best-solution/inputs/scores/b96parts/b96parts_val.parquet": {
+   "md5": "36ea9324407b389ead757d8f93b487fc",
+   "size_mb": 56.51
+  },
+  "pre_merge/best-solution/reference/final6_submitted.parquet": {
+   "md5": "7ec64208e9c32e7cf15abe34f8da93b1",
+   "size_mb": 21.75
+  },
+  "pre_merge/best-solution/reference/final6_anonlink_submitted.parquet": {
+   "md5": "57b2a81ce1949290ef684878c95c6f2a",
+   "size_mb": 15.3
+  },
+  "pre_merge/main_branch/alt_interface/base96_test.parquet": {
+   "md5": "3b5f6660bffbfa72fa3584aa46e990bd",
+   "size_mb": 20.83
+  },
+  "pre_merge/main_branch/alt_interface/base96_val.parquet": {
+   "md5": "39f4a149ec648a14d43bff5bdb00745c",
+   "size_mb": 9.98
+  },
+  "pre_merge/main_branch/hack/submissions/cand_lib4_j1_2026_11_21.parquet": {
+   "md5": "c66d0eb00f5707356e2d5ec2bea305f0",
+   "size_mb": 16.55
+  },
+  "pre_merge/main_branch/hack/avito-ranker/artifacts/future_model/fm_test.parquet": {
+   "md5": "2a124fd8ed05b558a61857502c5f40ae",
+   "size_mb": 56.16
+  },
+  "research/prism/prism_phase0/bundle/prism_phase0_70d_test.npy": {
+   "md5": "15a8b5593df076593bdc7abce7a36eba",
+   "size_mb": 813.35
+  },
+  "research/monetization_prodassess/final_2026-12-08/data/x_t_test.parquet": {
+   "md5": "a940d4f3da78db52757eafce35d3b4d2",
+   "size_mb": 36.6
+  },
+  "research/monetization_prodassess/final_2026-12-08/X1_m1a_prodassess.parquet": {
+   "md5": "3ade24ba90006b40fef8c807c2915271",
+   "size_mb": 21.42
+  }
+ }
+}

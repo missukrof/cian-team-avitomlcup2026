@@ -1,0 +1,17 @@
+{
+ "run_roots": [
+  "work/fresh5_1118/runs",
+  "work/fresh4_1118/runs",
+  "work/fresh3_1117/runs",
+  "work/fresh2_1117/runs",
+  "work/fresh_1113/runs"
+ ],
+ "fresh_data": "work/fresh_1113/data",
+ "f5corr_model": "work/fresh_1113/data/f5corr_model.txt",
+ "override_base": "work/fresh2_1117/subs",
+ "anchor": "work/fresh5_1118/repo_check/out/u49_s42_h49w6.parquet",
+ "sample_submission": "work/avito_jupyter_bundle/work/data/competition/sample_submission.parquet",
+ "python_path": [
+  "work/fresh_1113/pylib"
+ ]
+}

@@ -1,0 +1,5 @@
+4ed742523d96fadc3eb0abe89ec605a3  gpu2_cupw_code.tar.gz
+86e26f980e3edbe22e14ccc22cc06371  kek_code.tar.gz
+b9b2ce60c74fd1f8d1bf463e6d7b8347  kek_covis_1111_code.tar.gz
+4ab4a04bb84d2585556ad622b64fcc6b  mac_code.tar.gz
+37feee3adacf6ea2320d6a1c2545d6d3  mac_scratch_scripts.tar.gz

@@ -1,0 +1,412 @@
+{
+  "cf/cf_names.json": {
+    "bytes": 223
+  },
+  "cf/test_cf.npy": {
+    "bytes": 197526936,
+    "shape": [
+      2904806,
+      17
+    ],
+    "dtype": "float32"
+  },
+  "cf/test_cf_k3.npy": {
+    "bytes": 197526936,
+    "shape": [
+      2904806,
+      17
+    ],
+    "dtype": "float32"
+  },
+  "cf/train_cf.npy": {
+    "bytes": 7895866880,
+    "shape": [
+      246745836,
+      16
+    ],
+    "dtype": "float16"
+  },
+  "cf/val_cf.npy": {
+    "bytes": 94518156,
+    "shape": [
+      1389971,
+      17
+    ],
+    "dtype": "float32"
+  },
+  "cf/val_cf_k3.npy": {
+    "bytes": 94518156,
+    "shape": [
+      1389971,
+      17
+    ],
+    "dtype": "float32"
+  },
+  "covis2/test_covis2.npy": {
+    "bytes": 46477024,
+    "shape": [
+      2904806,
+      8
+    ],
+    "dtype": "float16"
+  },
+  "covis2/test_covis2_k3.npy": {
+    "bytes": 46477024,
+    "shape": [
+      2904806,
+      8
+    ],
+    "dtype": "float16"
+  },
+  "covis2/train_covis2.npy": {
+    "bytes": 3947933504,
+    "shape": [
+      246745836,
+      8
+    ],
+    "dtype": "float16"
+  },
+  "covis2/val_covis2.npy": {
+    "bytes": 22239664,
+    "shape": [
+      1389971,
+      8
+    ],
+    "dtype": "float16"
+  },
+  "covis2/val_covis2_k3.npy": {
+    "bytes": 22239664,
+    "shape": [
+      1389971,
+      8
+    ],
+    "dtype": "float16"
+  },
+  "f5w/test_f5w.npy": {
+    "bytes": 127811592,
+    "shape": [
+      2904806,
+      22
+    ],
+    "dtype": "float16"
+  },
+  "f5w/test_f5w_4d.npy": {
+    "bytes": 127811592,
+    "shape": [
+      2904806,
+      22
+    ],
+    "dtype": "float16"
+  },
+  "f5w/train_f5wt.npy": {
+    "bytes": 10856816912,
+    "shape": [
+      246745836,
+      22
+    ],
+    "dtype": "float16"
+  },
+  "f5w/train_f5wt_world.npy": {
+    "bytes": 12604960,
+    "shape": [
+      3151208
+    ],
+    "dtype": "int32"
+  },
+  "f5w/val_f5w.npy": {
+    "bytes": 61158852,
+    "shape": [
+      1389971,
+      22
+    ],
+    "dtype": "float16"
+  },
+  "f5w/val_f5w_4d.npy": {
+    "bytes": 61158852,
+    "shape": [
+      1389971,
+      22
+    ],
+    "dtype": "float16"
+  },
+  "f5w/val_f5w_hmatch.npy": {
+    "bytes": 61158852,
+    "shape": [
+      1389971,
+      22
+    ],
+    "dtype": "float16"
+  },
+  "hpop/test_hpop.npy": {
+    "bytes": 4973234,
+    "shape": [
+      4973106
+    ],
+    "dtype": "uint8"
+  },
+  "hpop/train_hpop.npy": {
+    "bytes": 583586506,
+    "shape": [
+      583586378
+    ],
+    "dtype": "uint8"
+  },
+  "hpop/val_hpop.npy": {
+    "bytes": 2499675,
+    "shape": [
+      2499547
+    ],
+    "dtype": "uint8"
+  },
+  "ist2c/test_ist2_k3.npy": {
+    "bytes": 34857800,
+    "shape": [
+      2904806,
+      6
+    ],
+    "dtype": "float16"
+  },
+  "ist2c/test_ist2c.npy": {
+    "bytes": 34857800,
+    "shape": [
+      2904806,
+      6
+    ],
+    "dtype": "float16"
+  },
+  "ist2c/train_ist2c.npy": {
+    "bytes": 2960950160,
+    "shape": [
+      246745836,
+      6
+    ],
+    "dtype": "float16"
+  },
+  "ist2c/val_ist2_k3.npy": {
+    "bytes": 16679780,
+    "shape": [
+      1389971,
+      6
+    ],
+    "dtype": "float16"
+  },
+  "ist2c/val_ist2c.npy": {
+    "bytes": 16679780,
+    "shape": [
+      1389971,
+      6
+    ],
+    "dtype": "float16"
+  },
+  "keys/test/H.npy": {
+    "bytes": 114508,
+    "shape": [
+      28595
+    ],
+    "dtype": "int32"
+  },
+  "keys/test/M.npy": {
+    "bytes": 114508,
+    "shape": [
+      28595
+    ],
+    "dtype": "int32"
+  },
+  "keys/test/c_item_id.npy": {
+    "bytes": 11619352,
+    "shape": [
+      2904806
+    ],
+    "dtype": "int32"
+  },
+  "keys/test/feed_id.npy": {
+    "bytes": 114508,
+    "shape": [
+      28595
+    ],
+    "dtype": "int32"
+  },
+  "keys/test/ts.npy": {
+    "bytes": 114508,
+    "shape": [
+      28595
+    ],
+    "dtype": "int32"
+  },
+  "keys/train/H.npy": {
+    "bytes": 12604960,
+    "shape": [
+      3151208
+    ],
+    "dtype": "int32"
+  },
+  "keys/train/M.npy": {
+    "bytes": 12604960,
+    "shape": [
+      3151208
+    ],
+    "dtype": "int32"
+  },
+  "keys/train/c_item_id.npy": {
+    "bytes": 986983472,
+    "shape": [
+      246745836
+    ],
+    "dtype": "int32"
+  },
+  "keys/train/feed_id.npy": {
+    "bytes": 12604960,
+    "shape": [
+      3151208
+    ],
+    "dtype": "int32"
+  },
+  "keys/train/ts.npy": {
+    "bytes": 12604960,
+    "shape": [
+      3151208
+    ],
+    "dtype": "int32"
+  },
+  "keys/val/H.npy": {
+    "bytes": 57820,
+    "shape": [
+      14423
+    ],
+    "dtype": "int32"
+  },
+  "keys/val/M.npy": {
+    "bytes": 57820,
+    "shape": [
+      14423
+    ],
+    "dtype": "int32"
+  },
+  "keys/val/c_item_id.npy": {
+    "bytes": 5560012,
+    "shape": [
+      1389971
+    ],
+    "dtype": "int32"
+  },
+  "keys/val/feed_id.npy": {
+    "bytes": 57820,
+    "shape": [
+      14423
+    ],
+    "dtype": "int32"
+  },
+  "keys/val/ts.npy": {
+    "bytes": 57820,
+    "shape": [
+      14423
+    ],
+    "dtype": "int32"
+  },
+  "zero_p9_v33/prev2_names.json": {
+    "bytes": 213
+  },
+  "zero_p9_v33/test_ab_counts_AB.npy": {
+    "bytes": 139430816,
+    "shape": [
+      2904806,
+      24
+    ],
+    "dtype": "float16"
+  },
+  "zero_p9_v33/test_classic41_k3.npy": {
+    "bytes": 238194220,
+    "shape": [
+      2904806,
+      41
+    ],
+    "dtype": "float16"
+  },
+  "zero_p9_v33/test_multigap.npy": {
+    "bytes": 17428964,
+    "shape": [
+      2904806,
+      3
+    ],
+    "dtype": "float16"
+  },
+  "zero_p9_v33/test_prev2t.npy": {
+    "bytes": 81334696,
+    "shape": [
+      2904806,
+      14
+    ],
+    "dtype": "float16"
+  },
+  "zero_p9_v33/train_ab_counts.npy": {
+    "bytes": 11843800256,
+    "shape": [
+      246745836,
+      24
+    ],
+    "dtype": "float16"
+  },
+  "zero_p9_v33/train_multigap.npy": {
+    "bytes": 1480475144,
+    "shape": [
+      246745836,
+      3
+    ],
+    "dtype": "float16"
+  },
+  "zero_p9_v33/train_prandom_fixed.npy": {
+    "bytes": 12604960,
+    "shape": [
+      3151208
+    ],
+    "dtype": "float32"
+  },
+  "zero_p9_v33/train_prev2t.npy": {
+    "bytes": 6908883536,
+    "shape": [
+      246745836,
+      14
+    ],
+    "dtype": "float16"
+  },
+  "zero_p9_v33/val_ab_counts_AB.npy": {
+    "bytes": 66718736,
+    "shape": [
+      1389971,
+      24
+    ],
+    "dtype": "float16"
+  },
+  "zero_p9_v33/val_classic41_k1.npy": {
+    "bytes": 113977750,
+    "shape": [
+      1389971,
+      41
+    ],
+    "dtype": "float16"
+  },
+  "zero_p9_v33/val_classic41_k3.npy": {
+    "bytes": 113977750,
+    "shape": [
+      1389971,
+      41
+    ],
+    "dtype": "float16"
+  },
+  "zero_p9_v33/val_multigap.npy": {
+    "bytes": 8339954,
+    "shape": [
+      1389971,
+      3
+    ],
+    "dtype": "float16"
+  },
+  "zero_p9_v33/val_prev2t.npy": {
+    "bytes": 38919316,
+    "shape": [
+      1389971,
+      14
+    ],
+    "dtype": "float16"
+  }
+}

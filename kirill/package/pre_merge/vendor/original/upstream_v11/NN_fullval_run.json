@@ -1,0 +1,64 @@
+{
+  "protocol": {
+    "source_sha256": "45ca2a4a90c4ba5e06455cedd8266bfc7d7351380beb5e7b49bde73d076db7ed",
+    "selection_report_sha256": "49f97dc4db0301b2571414855adb2d43cb3f419298ecc1ee63389d69b11dcd0a",
+    "initial_H_sha256": "3c9afd00ae45e845dc97e0a9feb7d08963d844a7785b737bc8a11378d556bd5c",
+    "initial_Set5_sha256": "9f2f6f6796d9cf47927167d6d9e373cf7380103b0d83a405a5a629d417610d7c",
+    "V4_sha256": "520b862b0d172bd5dfee3ee5113b10def09ecf421ccbb25a1c66bd9687f08c51",
+    "historical_NN_training": "FixedSet5 trained5fullpasses/all512shards/all246745836rows; H module then1fullhistoricalpass. Uses neither failedpositionexperiment nor failedsequencepretextmodel.",
+    "refit": "All14423randomizedvalfeeds/1389971actualcandidaterows,2fixedepochs,micro32splitofsame128bucketstream,seed42/lr1e-4/wd1e-4. Base+Htrainable,base.eval behavior identical to validated recipe.",
+    "holdout_contract": "Previouslyusedholdout nowtrainingONLY after fixedregimechoice; no holdout/validation score or checkpoint selection.",
+    "ensemble": "Onefixed50/50sumofwithinfeedaverageranks of COMPLETE NN and COMPLETE V4; primaryties refinedbyV4rank via primary*(4*n)+V4rank. V4score contains historicalteacher+prioronce, NNcontainsSetbase+Honce. No arithmeticdouble residual add orweightgrid.",
+    "caution": "Allselectionfolds reused/adaptive. ConditionalCI not search-corrected, public/private gain unknown; smalloriginaltune gain. Numericalcontrolthreshold and continuationgate implementation corrections are recorded in selectionreport lineage.",
+    "training_budget_seconds": 300,
+    "test_labels_read": false,
+    "upload_authorized": false
+  },
+  "training_curve": [
+    {
+      "epoch": 1,
+      "train_rows": 1389971,
+      "train_feeds": 14423,
+      "optimizer_steps": 451,
+      "overall_training_BCE": 0.07266099211782116,
+      "seconds": 13.000651359092444
+    },
+    {
+      "epoch": 2,
+      "train_rows": 1389971,
+      "train_feeds": 14423,
+      "optimizer_steps": 451,
+      "overall_training_BCE": 0.07243598742347862,
+      "seconds": 25.008736510993913
+    }
+  ],
+  "training_seconds": 25.270870133070275,
+  "total_seconds": 59.36461638100445,
+  "submission_validation": {
+    "file": "work/avito_jupyter_bundle/runs_next/gpu_micro32_finalize_v1/submission_nn_micro32_rankblend.parquet",
+    "sha256": "cb9dfab56fe9ff44eb31d5081e8c4709f53df71a250dc07c9c06b9ef5817ed86",
+    "rows": 2904806,
+    "feeds": 28595,
+    "schema": {
+      "feed_id": "Int32",
+      "item_id": "Int32",
+      "score": "Float32"
+    },
+    "exact_reference_keys_unique_finite": true,
+    "reference_file": "work/avito_jupyter_bundle/work/data/competition/sample_submission.parquet",
+    "actual_weight_checks": {
+      "actual_weight_candidate_permutation_max_error": 1.430511474609375e-06,
+      "dummy_target_exact_invariance": true,
+      "FP32_inference": true
+    },
+    "max_fullval_timestamp": 1790283648,
+    "min_test_timestamp": 1790370048,
+    "baseline_sha256": "520b862b0d172bd5dfee3ee5113b10def09ecf421ccbb25a1c66bd9687f08c51",
+    "fixed_rank_blend_of_two_complete_models": true,
+    "top1_changed_feeds_vs_V4": 13942,
+    "test_labels_read": false,
+    "uploaded": false,
+    "upload_permission_required": true
+  },
+  "holdout_evaluated": false
+}

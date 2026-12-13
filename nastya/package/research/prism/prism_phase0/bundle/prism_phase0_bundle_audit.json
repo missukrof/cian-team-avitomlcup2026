@@ -1,0 +1,147 @@
+{
+  "bundle_val_shape": [
+    1389971,
+    70
+  ],
+  "bundle_test_shape": [
+    2904806,
+    70
+  ],
+  "lgb_5fold_ablation": {
+    "0_base_f5_cat_raw128": {
+      "ndcg": 0.33977,
+      "wf_auc": 0.6602,
+      "wcat_auc_ALL": 0.60166,
+      "wcat_auc_COLD_train": 0.63627,
+      "wcat_auc_COLD_zero_any_hist": 0.63608,
+      "wf_auc_nohist_cat_rows": 0.63232
+    },
+    "1_base_plus_M1_disentangle": {
+      "ndcg": 0.36043,
+      "wf_auc": 0.67614,
+      "wcat_auc_ALL": 0.62148,
+      "wcat_auc_COLD_train": 0.65475,
+      "wcat_auc_COLD_zero_any_hist": 0.65748,
+      "wf_auc_nohist_cat_rows": 0.65576
+    },
+    "2_base_plus_M1_M3_avibe": {
+      "ndcg": 0.36035,
+      "wf_auc": 0.67588,
+      "wcat_auc_ALL": 0.61935,
+      "wcat_auc_COLD_train": 0.65691,
+      "wcat_auc_COLD_zero_any_hist": 0.65873,
+      "wf_auc_nohist_cat_rows": 0.66289
+    },
+    "3_full_PRISM_M1_M3_M4": {
+      "ndcg": 0.36365,
+      "wf_auc": 0.68313,
+      "wcat_auc_ALL": 0.62991,
+      "wcat_auc_COLD_train": 0.65877,
+      "wcat_auc_COLD_zero_any_hist": 0.65824,
+      "wf_auc_nohist_cat_rows": 0.67259
+    }
+  },
+  "top25_feature_gain_full": [
+    [
+      "pure_hist_max",
+      5688.0
+    ],
+    [
+      "bb_log1p_graph_cnt",
+      4333.5
+    ],
+    [
+      "pure_hist_samecat_max",
+      4305.7
+    ],
+    [
+      "f5",
+      4095.0
+    ],
+    [
+      "bb_u_aud_cos_catz",
+      3989.5
+    ],
+    [
+      "pure_uemb_cos",
+      3802.8
+    ],
+    [
+      "f3",
+      3602.6
+    ],
+    [
+      "pure_hist_max_catz",
+      3488.6
+    ],
+    [
+      "pure_hist_top3",
+      2412.9
+    ],
+    [
+      "pure_samecat_max_cos",
+      2104.3
+    ],
+    [
+      "pure_hist_decay",
+      2085.5
+    ],
+    [
+      "f1",
+      2082.8
+    ],
+    [
+      "raw128_hist_max",
+      2073.9
+    ],
+    [
+      "bb_knn_sim1",
+      2052.0
+    ],
+    [
+      "f4",
+      2015.2
+    ],
+    [
+      "reg_feed_home_cos_catz",
+      1840.4
+    ],
+    [
+      "pure_hist_samecat_decay",
+      1838.1
+    ],
+    [
+      "bb_q_ctr_knn",
+      1720.2
+    ],
+    [
+      "pure_cand_mean_cos",
+      1675.2
+    ],
+    [
+      "bb_knn_sim_mean",
+      1657.3
+    ],
+    [
+      "avibe_Tb_feed_z",
+      1633.5
+    ],
+    [
+      "avibe_Ecos_decay",
+      1569.7
+    ],
+    [
+      "bb_ind_hist_max_catz",
+      1551.2
+    ],
+    [
+      "pure_hist_deep_max",
+      1550.1
+    ],
+    [
+      "dim6_raw",
+      1482.8
+    ]
+  ],
+  "elapsed_sec": 134.1
+}

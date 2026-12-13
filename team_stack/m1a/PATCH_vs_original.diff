@@ -1,0 +1,22 @@
+1c1
+< import hashlib, json, time
+---
+> import hashlib, json, os, time
+10,13c10,13
+< RAW = Path('$AVITO_RAW')
+< HO = Path('$SHARED/sasha/avito_cup_gemini/stack/handoff_1206')
+< C51 = Path('$WORK/fresh12_1126/share_c51b')
+< SUB = Path('$WORK/fresh12_1126/agy/subs')
+---
+> RAW = Path(os.environ['AVITO_RAW'])  # [repo] was $AVITO_RAW
+> HO = Path(os.environ['M1A_VIEW']) / 'handoff_1206'  # [repo] was $SHARED/sasha/avito_cup_gemini/stack/handoff_1206
+> C51 = Path(os.environ['M1A_VIEW']) / 'share_c51b'  # [repo] was $WORK/fresh12_1126/share_c51b
+> SUB = Path(os.environ['M1A_VIEW']) / 'agy_subs'  # [repo] was $WORK/fresh12_1126/agy/subs
+205c205
+< tr_it = pq.read_table('$SHARED/sasha/avito_cup/FREEZE_1112/b5_inputs/out/train_items.parquet')['item_id'].to_numpy().astype(np.int64)
+---
+> tr_it = pq.read_table(Path(os.environ['M1A_VIEW']) / 'train_items.parquet')['item_id'].to_numpy().astype(np.int64)  # [repo] was $SHARED/sasha/avito_cup/FREEZE_1112/b5_inputs/out/train_items.parquet
+261c261
+< out_dir = Path('$WORK/fresh12_1126/agy/subs')
+---
+> out_dir = Path(os.environ['M1A_OUT'])  # [repo] was $WORK/fresh12_1126/agy/subs

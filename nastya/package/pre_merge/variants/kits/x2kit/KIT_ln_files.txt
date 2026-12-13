@@ -1,0 +1,21 @@
+# files of ln in kit x2kit (relative to ln/)
+X2_DESIGN.md
+__init__.py
+cluster.py
+data.py
+dump_feats.py
+feats.py
+fullstats.py
+mkweights.py
+model.py
+optim.py
+train.py
+x2.py
+x2_check.py
+x2_deliver.py
+x2_judge.py
+x2_layer.py
+tests/conftest.py
+tests/golden_default.json
+tests/test_ln.py
+tests/test_x2.py

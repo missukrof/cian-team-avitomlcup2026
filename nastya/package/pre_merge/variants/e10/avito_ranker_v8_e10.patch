@@ -1,0 +1,2501 @@
+diff -ruN -x __pycache__ a/avito_ranker_v8/domain.py b/avito_ranker_v8/domain.py
+--- a/avito_ranker_v8/domain.py
++++ /dev/null
+@@ -1,350 +0,0 @@
+-from __future__ import annotations
+-
+-import argparse
+-import json
+-from types import SimpleNamespace
+-
+-import numpy as np
+-import polars as pl
+-import torch
+-from torch import nn
+-from torch.nn import functional as F
+-
+-from avito_ranker_v2 import common as C
+-
+-
+-MASS_Q = (56.0, 64.0, 62.0, 64.0, 62.0)
+-MASS_ZERO = (1, 4)
+-N_MASS = 2 * len(MASS_Q) + len(MASS_ZERO)
+-FLOOR_TOL, CEIL_TOL = 1e-4, 3e-4
+-X_SRC = 31
+-LEN_BANDS = (10, 20, 40, 80, 120, 160)
+-
+-
+-def mass_flags(xc: torch.Tensor, valid: torch.Tensor) -> torch.Tensor:
+-    """xc [B, M, >= 5] (raw f1-f5 first) -> [B, M, N_MASS] float32: per feature «at the floor», «at the ceiling», then «exact 0»
+-    of f2 and f5; 0 on padding"""
+-    f = xc[..., :5].float()
+-    q = f.new_tensor(MASS_Q)
+-    floor = ((f - 1 / q).abs() < FLOOR_TOL).float()
+-    ceil = (f > 1 - 1 / q - CEIL_TOL).float()
+-    zero = (f[..., list(MASS_ZERO)].abs() < 1e-6).float()
+-    return torch.cat([floor, ceil, zero], dim=-1) * valid.unsqueeze(-1).float()
+-
+-
+-class DataCond(nn.Module):
+-    """The zero-initialised data inputs of one contour (E4 / JX): at the start the contour is the function of the arm without them.
+-    domain  dom [B] in [0, 1] = P(the feed is test-domain); + dom * v_u on the user token, + dom * v_c on every candidate's
+-            feature token (which also enters the scoring head);
+-    mass    the mass-point flags of f1-f5 through a zero linear map into the feature token;
+-    xcand   K extra per-candidate columns (b["xk"]) through a small MLP with a zero output layer (own RNG stream);
+-    xhist   recovered history events: their own recency table (index lmax + j) and a «recovered» vector, both zero at the start."""
+-
+-    def __init__(self, d: int, *, domain: bool = False, mass: bool = False, xcand: int = 0, xhist: int = 0):
+-        super().__init__()
+-        self.dom_u = nn.Parameter(torch.zeros(d)) if domain else None
+-        self.dom_c = nn.Parameter(torch.zeros(d)) if domain else None
+-
+-        self.mass = nn.Parameter(torch.zeros(d, N_MASS)) if mass else None
+-        self.xcand = None
+-        if xcand:
+-            with torch.random.fork_rng(devices=[]):
+-                torch.manual_seed(32452843 + int(xcand))
+-                self.xcand = nn.Sequential(nn.Linear(int(xcand), 64), nn.GELU(), nn.Linear(64, d))
+-            nn.init.zeros_(self.xcand[2].weight)
+-            nn.init.zeros_(self.xcand[2].bias)
+-        self.x_rec = self.x_tok = None
+-        if xhist:
+-            self.x_rec = nn.Parameter(torch.zeros(int(xhist), d))
+-            self.x_tok = nn.Parameter(torch.zeros(d))
+-
+-    @staticmethod
+-    def _dom(b: dict) -> torch.Tensor:
+-        if 'dom' not in b:
+-            raise ValueError('a model with the domain input needs batches from a store opened with domain=')
+-        return b['dom'].float().clamp(0, 1)
+-
+-    def cand_add(self, b: dict):
+-        """[B, M, d] added to the candidates' feature token (None if nothing is on)"""
+-        valid, out = b['c_valid'], None
+-        if self.mass is not None:
+-            out = F.linear(mass_flags(b['xc'], valid), self.mass)
+-        if self.dom_c is not None:
+-            term = self._dom(b)[:, None, None] * self.dom_c
+-            out = term if out is None else out + term
+-        if self.xcand is not None:
+-            if 'xk' not in b:
+-                raise ValueError('a model with extra candidate columns needs batches from a store opened with xcand=')
+-            term = self.xcand(b['xk'].float())
+-            out = term if out is None else out + term
+-        if out is not None and out.dim() == 3 and out.shape[1] == 1:
+-            out = out.expand(-1, valid.shape[1], -1)
+-        return out
+-
+-    def user_add(self, b: dict):
+-        """[B, d] added to the user token (None without the domain input)"""
+-        return self._dom(b)[:, None] * self.dom_u if self.dom_u is not None else None
+-
+-    def positions(self, b: dict, rec: torch.Tensor):
+-        """recency vectors of the history slots [B, L, d] when the batch carries recovered events, else None (the caller's table)"""
+-        if self.x_rec is None or 'h_pos' not in b:
+-            return None
+-        table = torch.cat([rec, self.x_rec.to(rec.dtype)], dim=0)
+-        return table[b['h_pos']] + b['h_x'].unsqueeze(-1).to(table.dtype) * self.x_tok
+-
+-
+-def cond_kwargs(cfg: dict, content: bool = False) -> dict:
+-    """DataCond switches of a contour's cfg (the content contour never reads the extra candidate columns)"""
+-    return {
+-        'domain': bool(cfg.get('domain')),
+-        'mass': bool(cfg.get('mass_flags')),
+-        'xcand': 0 if content else int(cfg.get('xcand') or 0),
+-        'xhist': int(cfg.get('xhist') or 0),
+-    }
+-
+-
+-def plan_view(st):
+-    """what the batch planner reads of a store (n, L, M); with recovered events the history length is the extended one, so the
+-    token budget of a batch counts them. Without them: the store itself (the old plan, bit for bit)."""
+-    extra = getattr(st, 'X', None)
+-    if extra is None:
+-        return st
+-    return SimpleNamespace(n=st.n, L=st.L + extra, M=st.M)
+-
+-
+-def load_hold(path, name: str, st) -> np.ndarray:
+-    """hold_<name>.npy of a train store: True = the feed is never trained on"""
+-    hold = np.load(path / f'hold_{name}.npy')
+-    if hold.dtype != np.bool_ or hold.shape != (st.n,):
+-        raise ValueError(f'{path}: hold_{name} must hold one boolean per feed')
+-    return hold
+-
+-
+-def cool_plan(
+-    plan: list,
+-    stores: list,
+-    holds,
+-    share: float,
+-    dose: float,
+-    dom_min: float,
+-    budget: int,
+-    max_b: int,
+-    seed: int,
+-    planner,
+-) -> tuple[int, list, int]:
+-    """Cool-down of the batch plan [(store, feeds, epoch)]: the last `share` of the steps; each of them is replaced with
+-    probability `dose` by a batch of test-domain feeds only (dom >= dom_min, never a hold-out feed), planned under the same token
+-    budget. Own RNG stream: the rest of the plan and the number of steps do not change. -> (first cool-down step, 1-based; the
+-    plan; replaced batches)"""
+-    total = len(plan)
+-    first = total - int(round(total * share)) + 1
+-    if dose <= 0 or first > total:
+-        return first, plan, 0
+-    rng = np.random.default_rng([int(seed), 7907])
+-    queue = []
+-    for i, st in enumerate(stores):
+-        dom = getattr(st, 'dom', None)
+-        if dom is None:
+-            raise ValueError('the cool-down dose needs train stores opened with domain=')
+-        keep = dom >= dom_min
+-        if holds is not None:
+-            keep &= ~holds[i]
+-        pool = np.flatnonzero(keep)
+-        if len(pool):
+-            queue += [(i, bb) for bb in planner(plan_view(st), budget, rng, feeds=pool, max_b=max_b)]
+-    if not queue:
+-        raise ValueError(f'no train feed with dom >= {dom_min}: the cool-down dose has nothing to draw')
+-    queue = [queue[k] for k in rng.permutation(len(queue))]
+-    out, n, epoch = list(plan), 0, plan[-1][2]
+-    for s in range(first - 1, total):
+-        if rng.random() < dose:
+-            i, bb = queue[n % len(queue)]
+-            out[s] = (i, bb, epoch)
+-            n += 1
+-    return first, out, n
+-
+-
+-def band_weights(m: np.ndarray, ref_m: np.ndarray) -> np.ndarray:
+-    """per-feed weights that give the feeds `m` (lengths) the length-band shares of the reference lengths `ref_m`; mean 1"""
+-    edges = np.asarray(LEN_BANDS)
+-    band, ref = np.digitize(m, edges, right=True), np.digitize(ref_m, edges, right=True)
+-    own = np.bincount(band, minlength=len(edges) + 1) / max(len(m), 1)
+-    want = np.bincount(ref, minlength=len(edges) + 1) / max(len(ref_m), 1)
+-    w = (want / np.maximum(own, 1e-12))[band]
+-    return w / w.mean() if w.sum() > 0 else np.ones(len(m))
+-
+-
+-def hold_metrics(frames: list, ref_m=None) -> dict:
+-    """NDCG (official form: FP32 scores, full depth, pessimistic ties) of hold-out score frames (feed_id, score, target) over the
+-    feeds with a click: plain mean and the mean re-weighted to the reference feed-length composition (the test's)"""
+-    if not frames:
+-        return {'hold': None, 'hold_feeds': 0}
+-    df = pl.concat(frames) if len(frames) > 1 else frames[0]
+-    feed = df['feed_id'].to_numpy().astype(np.int64)
+-    order = np.argsort(feed, kind='stable')
+-    feed, score, tgt = feed[order], df['score'].to_numpy()[order], df['target'].to_numpy()[order]
+-    ndcg = C.ndcg_per_feed(feed, score, tgt, pessimistic=True, full_depth=True)
+-    starts = np.r_[0, np.flatnonzero(np.diff(feed)) + 1]
+-    m = np.diff(np.r_[starts, len(feed)])
+-    use = np.add.reduceat(tgt.astype(np.int64), starts) > 0
+-    if not use.any():
+-        return {'hold': None, 'hold_feeds': 0}
+-    out = {'hold': round(float(ndcg[use].mean()), 5), 'hold_feeds': int(use.sum())}
+-    if ref_m is not None and len(ref_m):
+-        out['hold_w'] = round(float(np.average(ndcg[use], weights=band_weights(m[use], np.asarray(ref_m)))), 5)
+-    return out
+-
+-
+-def reference_lengths():
+-    """feed lengths of the test store (val if there is no test store): the composition the hold-out reading is re-weighted to"""
+-    for split in ('test', 'val'):
+-        p = C.STORE / split / 'feeds.npz'
+-        if p.exists():
+-            with np.load(p) as f:
+-                return np.diff(f['c_off'])
+-    return None
+-
+-
+-def column_for(feed_ids: np.ndarray, table: pl.DataFrame, col: str) -> tuple[np.ndarray, int]:
+-    """table[col] per feed id in the given order (NaN where the feed is absent) -> (float32 values, number missing)"""
+-    q = pl.DataFrame({'feed_id': np.asarray(feed_ids).astype(np.int64), '_i': np.arange(len(feed_ids))})
+-    j = q.join(
+-        table.select(pl.col('feed_id').cast(pl.Int64), pl.col(col).cast(pl.Float32).alias('v')),
+-        on='feed_id',
+-        how='left',
+-    ).sort('_i')
+-    v = j['v'].to_numpy().astype(np.float32)
+-    return v, int(np.isnan(v).sum())
+-
+-
+-def feed_hash(feed_ids: np.ndarray, seed: int) -> np.ndarray:
+-    """deterministic pseudo-random key of a feed (the hold-out is the eligible feeds with the smallest keys)"""
+-    h = (np.asarray(feed_ids).astype(np.uint64) + np.uint64(seed) * np.uint64(0x9E3779B97F4A7C15)) * np.uint64(
+-        0xBF58476D1CE4E5B9
+-    )
+-    h ^= h >> np.uint64(31)
+-    return (h * np.uint64(0x94D049BB133111EB)) >> np.uint64(11)
+-
+-
+-def build(
+-    name: str,
+-    table: pl.DataFrame,
+-    col: str,
+-    stores: list,
+-    *,
+-    order_col=None,
+-    order_name=None,
+-    holdout: int = 0,
+-    hold_min: float = 0.9,
+-    hold_name=None,
+-    hold_min_m: int = 5,
+-    seed: int = 0,
+-    max_missing: float = 0.001,
+-    log=print,
+-) -> dict:
+-    """dom_<name>.npy (+ order_w_<order_name>.npy = 1 - table[order_col], + hold_<hold_name>.npy) in every train store"""
+-    if table['feed_id'].n_unique() != table.height:
+-        raise ValueError('duplicate feed ids in the table')
+-    per, cand = {}, []
+-    for s in stores:
+-        with np.load(C.STORE / s / 'feeds.npz') as fe, np.load(C.STORE / s / 'cand.npz') as c:
+-            feed_id, c_off, tgt = fe['feed_id'], fe['c_off'], c['tgt']
+-        dom, missing = column_for(feed_id, table, col)
+-        if missing > max_missing * len(dom):
+-            raise ValueError(f'{s}: {missing} of {len(dom)} feeds are not in the table - wrong table?')
+-        dom = np.nan_to_num(dom, nan=0.0)
+-        if dom.min() < 0 or dom.max() > 1:
+-            raise ValueError(f'{col} must lie in [0, 1]')
+-        np.save(C.STORE / s / f'dom_{name}.npy', dom)
+-        info = {
+-            'feeds': len(dom),
+-            'missing': missing,
+-            'mean': round(float(dom.mean()), 5),
+-            'share_above_0.5': round(float((dom > 0.5).mean()), 5),
+-        }
+-        if order_col:
+-            p, miss_p = column_for(feed_id, table, order_col)
+-            w = (1 - np.nan_to_num(p, nan=0.0)).clip(0, 1).astype(np.float32)
+-            np.save(C.STORE / s / f'order_w_{order_name}.npy', w)
+-            info.update(order_missing=miss_p, mean_order_w=round(float(w.mean()), 5))
+-        if holdout:
+-            m = np.diff(c_off)
+-            npos = np.add.reduceat(tgt.astype(np.int64), c_off[:-1]) if len(tgt) else np.zeros(len(m), np.int64)
+-            ok = np.flatnonzero((dom >= hold_min) & (npos > 0) & (m >= hold_min_m))
+-            cand.append((s, ok, feed_hash(feed_id[ok], seed), m))
+-        per[s] = info
+-        log(f'{s}: dom_{name}.npy {info}')
+-    meta = {'name': name, 'column': col, 'stores': per}
+-    if holdout:
+-        keys = np.concatenate([k for _, _, k, _ in cand]) if cand else np.zeros(0, np.uint64)
+-        if len(keys) < holdout:
+-            raise ValueError(
+-                f'only {len(keys)} eligible feeds (dom >= {hold_min}, a click, M >= {hold_min_m}) for a hold-out of {holdout}'
+-            )
+-        cut = np.partition(keys, holdout - 1)[holdout - 1]
+-        lengths = []
+-        for s, ok, k, m in cand:
+-            hold = np.zeros(len(m), np.bool_)
+-            hold[ok[k <= cut]] = True
+-            np.save(C.STORE / s / f'hold_{hold_name}.npy', hold)
+-            lengths.append(m[hold])
+-        lengths = np.concatenate(lengths)
+-        ref = reference_lengths()
+-        edges = np.asarray(LEN_BANDS)
+-        share = lambda x: (
+-            (np.bincount(np.digitize(x, edges, right=True), minlength=len(edges) + 1) / max(len(x), 1))
+-            .round(4)
+-            .tolist()
+-        )
+-        meta['holdout'] = {
+-            'name': hold_name,
+-            'feeds': int(len(lengths)),
+-            'eligible': int(len(keys)),
+-            'min_dom': hold_min,
+-            'seed': seed,
+-            'bands': list(LEN_BANDS),
+-            'band_share': share(lengths),
+-            'reference_band_share': share(ref) if ref is not None else None,
+-        }
+-        log(
+-            f'hold-out hold_{hold_name}.npy: {len(lengths)} of {len(keys)} eligible feeds; length bands {meta["holdout"]["band_share"]} '
+-            f'(reference {meta["holdout"]["reference_band_share"]})'
+-        )
+-    (C.STORE / f'domain_{name}.json').write_text(json.dumps(meta, indent=1))
+-    return meta
+-
+-
+-def main(argv=None) -> None:
+-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+-    ap.add_argument('name')
+-    ap.add_argument('table')
+-    ap.add_argument('--col', default='pc', help='column with P(test domain) in [0, 1]')
+-    ap.add_argument('--order_col', default=None, help='column with P(random display order); order weight = 1 - it')
+-    ap.add_argument('--order_name', default='det1')
+-    ap.add_argument('--holdout', type=int, default=0, help='feeds of the hold-out (0 = none)')
+-    ap.add_argument('--hold_min', type=float, default=0.9)
+-    ap.add_argument('--hold_name', default='h30')
+-    ap.add_argument('--seed', type=int, default=0)
+-    ap.add_argument('--train', action='append', default=None)
+-    ap.add_argument('--max_missing', type=float, default=0.001)
+-    a = ap.parse_args(argv)
+-    cols = ['feed_id', a.col] + ([a.order_col] if a.order_col and a.order_col != a.col else [])
+-    stores = a.train or [f'train_{i}_{i + 32}' for i in range(0, 512, 32)]
+-    build(
+-        a.name,
+-        pl.read_parquet(a.table, columns=cols),
+-        a.col,
+-        stores,
+-        order_col=a.order_col,
+-        order_name=a.order_name,
+-        holdout=a.holdout,
+-        hold_min=a.hold_min,
+-        hold_name=a.hold_name,
+-        seed=a.seed,
+-        max_missing=a.max_missing,
+-        log=lambda m: print(m, flush=True),
+-    )
+-
+-
+-if __name__ == '__main__':
+-    main()
+diff -ruN -x __pycache__ a/avito_ranker_v8/e4.py b/avito_ranker_v8/e4.py
+--- a/avito_ranker_v8/e4.py
++++ b/avito_ranker_v8/e4.py
+@@ -13,9 +13,7 @@
+ from .agepop import META as AGE_META, Q as AGE_Q
+ from .crosspop import COUNTS
+ from .future import COLUMNS as FUTURE_COLUMNS, FILE as FUTURE_FILE
+-from .domain import X_SRC, DataCond, cond_kwargs
+ from .e7 import IntentMixer
+-from .gen import GenHead
+ from .e7v2 import MaskedHeads, TopRefiner, member_scores
+ from .model import NEG, Block, SFR
+ from .s9 import BlockGains, CategoryHead, GroupTokenTower, HierSlate, feature_groups, n_sibling, sibling_features
+@@ -27,62 +25,11 @@
+     (feed, epoch) among the ages that leave >= 2 days of data before the cut; val / test read crosspop_k{pop_k}(_alt).npy. Batches then
+     carry pop_age (days from the cut to the feed) and pop_cover (days in the table)."""
+ 
+-    def __init__(
+-        self,
+-        path,
+-        *args,
+-        crosspop=False,
+-        pop_age=None,
+-        pop_k=0,
+-        future=False,
+-        offset=None,
+-        order_w=None,
+-        anchor=None,
+-        domain=None,
+-        dom_eval=1.0,
+-        xhist=None,
+-        xlen=128,
+-        xcand=None,
+-        **kwargs,
+-    ):
++    def __init__(self, path, *args, crosspop=False, pop_age=None, pop_k=0, future=False, offset=None, order_w=None, anchor=None, **kwargs):
+         super().__init__(path, *args, **kwargs)
+-
+-        self.dom, self.has_dom, self.dom_eval = None, bool(domain), float(dom_eval)
+-        if domain and self.is_train:
+-            self.dom = np.load(path / f'dom_{domain}.npy').astype(np.float32)
+-            if (
+-                self.dom.shape != (len(self.feed_id),)
+-                or not np.isfinite(self.dom).all()
+-                or self.dom.min() < 0
+-                or self.dom.max() > 1
+-            ):
+-                raise ValueError(f'{path}: dom_{domain} must hold one probability per feed')
+-
+-        self.xcand = None
+-        if xcand:
+-            self.xcand = np.load(path / f'xcand_{xcand}.npy', mmap_mode='r')
+-            if self.xcand.ndim != 2 or self.xcand.shape[0] != len(self.item):
+-                raise ValueError(f'{path}: xcand_{xcand} rows do not match the candidate store')
+-
+-        self.X = None
+-        if xhist:
+-            with np.load(path / f'xhist_{xhist}.npz') as x:
+-                self.x_off, self.x_eidx, self.x_cat, self.x_typ = (
+-                    x['x_off'].astype(np.int64),
+-                    x['eidx'],
+-                    x['cat'],
+-                    x['typ'],
+-                )
+-            if self.x_off.shape != (len(self.feed_id) + 1,) or self.x_off[-1] != len(self.x_eidx):
+-                raise ValueError(f'{path}: xhist_{xhist} does not match the feeds of the store')
+-            self.xlen, self.lmax = int(xlen), int(args[0] if args else kwargs.get('lmax', 256))
+-            self.X = np.minimum(np.diff(self.x_off), self.xlen).astype(self.L.dtype)
+-            from avito_ranker_v2 import common as C
+-
+-            self.x_emb = C.emb_table('train')
+         self.anchor = None
+-        if anchor:
+-            self.anchor = np.load(path / f'anchor_{anchor}.npy', mmap_mode='r')
++        if anchor:                                   
++            self.anchor = np.load(path / f"anchor_{anchor}.npy", mmap_mode="r")
+             if self.anchor.shape != (len(self.item),):
+                 raise ValueError(f'{path}: anchor_{anchor} rows do not match the candidate store')
+         self.order_w = None
+@@ -190,46 +137,10 @@
+         if self.order_w is not None:
+             out['ow'] = self.order_w[idx]
+         if self.anchor is not None:
+-            valid = out['c_valid']
++            valid = out["c_valid"]
+             ci = np.where(valid, self.c_off[idx, None] + np.arange(valid.shape[1]), 0)
+-            out['anc'] = np.where(valid, self.anchor[ci].astype(np.float32), 0.0).astype(np.float32)
+-        if self.has_dom:
+-            out['dom'] = self.dom[idx] if self.dom is not None else np.full(len(idx), self.dom_eval, np.float32)
+-        if self.xcand is not None:
+-            valid = out['c_valid']
+-            ci = np.where(valid, self.c_off[idx, None] + np.arange(valid.shape[1]), 0)
+-            out['xk'] = np.where(valid[..., None], np.asarray(self.xcand[ci], np.float32), 0.0).astype(np.float32)
+-        if self.X is not None:
+-            self.append_recovered(out, idx)
++            out["anc"] = np.where(valid, self.anchor[ci].astype(np.float32), 0.0).astype(np.float32)
+         return out
+-
+-    def append_recovered(self, out, idx):
+-        """E11 xhist: the feed's recovered events go right after its visible window (they are older than all of it), source code
+-        X_SRC; h_pos = slot index for the recency tables (visible k, recovered lmax + j), h_x = «recovered» mask"""
+-        idx = np.asarray(idx)
+-        L, X, B, Lm = self.L[idx].astype(np.int64), self.X[idx].astype(np.int64), len(idx), out['h_any'].shape[1]
+-        Lx = max(Lm, int((L + X).max()))
+-        rows = np.repeat(np.arange(B), X)
+-        j = np.arange(int(X.sum())) - np.repeat(np.cumsum(X) - X, X)
+-        cols, src = L[rows] + j, self.x_off[idx][rows] + j
+-        e = self.x_eidx[src]
+-
+-        def widen(a, fill, values):
+-            new = np.full((B, Lx) + a.shape[2:], fill, a.dtype)
+-            new[:, :Lm] = a
+-            new[rows, cols] = values
+-            return new
+-
+-        out['h_emb'] = widen(out['h_emb'], 0, self.x_emb[np.maximum(e, 0)])
+-        out['h_valid'] = widen(out['h_valid'], False, e >= 0)
+-        out['h_any'] = widen(out['h_any'], False, True)
+-        out['h_cat'] = widen(out['h_cat'], 0, self.x_cat[src].astype(np.int64))
+-        out['h_typ'] = widen(out['h_typ'], 0, self.x_typ[src].astype(np.int64))
+-        out['h_src'] = widen(out['h_src'], 0, X_SRC)
+-        pos = np.broadcast_to(np.minimum(np.arange(Lx), self.lmax - 1), (B, Lx)).copy()
+-        pos[rows, cols] = self.lmax + j
+-        out['h_pos'] = pos
+-        out['h_x'] = widen(np.zeros((B, Lm), np.bool_), False, True)
+ 
+ 
+ def attention_mask(bias, valid, dtype):
+@@ -340,18 +251,7 @@
+         refine_layers=2,
+         ens_heads=0,
+         ens_keep=0.75,
+-        sibling=False,
+-        group_tokens=0,
+-        hier_slate=False,
+-        hyper_blocks=0,
+-        cat_head=False,
+-        gen_head=None,
+-        domain=False,
+-        mass_flags=False,
+-        xcand=0,
+-        xhist=0,
+-        **cfg,
+-    ):
++                 sibling=False, group_tokens=0, hier_slate=False, hyper_blocks=0, cat_head=False, **cfg):
+         cfg = dict(cfg)
+         metric_bias = cfg.pop('metric_bias', True)
+         cfg.pop('cos_bias', None)
+@@ -492,41 +392,8 @@
+             self.cfg['hyper_blocks'] = int(hyper_blocks)
+             self.block_gains = BlockGains(self.d, int(hyper_blocks), decoder_layers, 4 * self.d)
+         if cat_head:
+-            self.cfg['cat_head'] = True
++            self.cfg["cat_head"] = True
+             self.cat_logit = CategoryHead(self.d)
+-
+-        self.gen = None
+-        self._gen_ctx = None
+-        if gen_head:
+-            self.cfg['gen_head'] = gen_head
+-            self.gen = GenHead(self.d, gen_head)
+-
+-        self.cond = None
+-        xcand = 0 if self.is_content else int(xcand or 0)
+-        if domain or mass_flags or xcand or xhist:
+-            if not calibrated:
+-                raise ValueError('E11 data inputs need the calibrated E4')
+-            for key, value in (
+-                ('domain', bool(domain)),
+-                ('mass_flags', bool(mass_flags)),
+-                ('xcand', xcand),
+-                ('xhist', int(xhist)),
+-            ):
+-                if value:
+-                    self.cfg[key] = value
+-            self.cond = DataCond(self.d, **cond_kwargs(self.cfg, content=self.is_content))
+-
+-    is_content = False
+-
+-    def data_inputs(self, b):
+-        """E11 hooks of SFR.tokens: (feature-token term, user-token term, recency vectors) - all None without the data inputs"""
+-        if self.cond is None:
+-            return {}
+-        return {
+-            'xf_add': self.cond.cand_add(b),
+-            'user_add': self.cond.user_add(b),
+-            'rec': self.cond.positions(b, self.rec.weight),
+-        }
+ 
+     def personal_gains(self, user):
+         """G1 gains (1 + G1 a, 1 + G2 a), each [B, 1, width], a = tanh(A LN(user))"""
+@@ -578,13 +445,7 @@
+             'group_tokens',
+             'hier_slate',
+             'hyper_blocks',
+-            'cat_head',
+-            'gen_head',
+-            'domain',
+-            'mass_flags',
+-            'xcand',
+-            'xhist',
+-        )
++                "cat_head")
+         return cls(**{key: cfg[key] for key in keys if key in cfg})
+ 
+     def forward(self, b, use_pos=False, return_aux=False):
+@@ -624,12 +485,12 @@
+                 age = torch.stack([b['pop_age'].float() / 10, b['pop_cover'].float() / 14], dim=-1)
+                 age = age[:, None, :].expand(*valid.shape, 2)
+                 fx = torch.cat([fx, age.masked_fill(~valid.unsqueeze(-1), 0.0)], dim=-1)
+-            if self.cfg.get('sibling'):
+-                fx = torch.cat([fx, sibling_features(b['xc'], b['c_cat'], ce, b['c_has'], valid)], dim=-1)
++            if self.cfg.get("sibling"):
++                fx = torch.cat([fx, sibling_features(b["xc"], b["c_cat"], ce, b["c_has"], valid)], dim=-1)
+             sim = torch.cat([(metric_cand * metric_user[:, None]).sum(-1, keepdim=True), sim], dim=-1)
+-        mem, x, xf = self.tokens(b, fx, ce, he, u, sim[..., 1:], **self.data_inputs(b))
++        mem, x, xf = self.tokens(b, fx, ce, he, u, sim[..., 1:])
+         if self.calendar is not None:
+-            time = self.calendar(calendar_phase(b['timestamp'])).to(mem.dtype)
++            time = self.calendar(calendar_phase(b["timestamp"])).to(mem.dtype)
+             mem = torch.cat([mem[:, :1] + time[:, None], mem[:, 1:]], dim=1)
+         if calibrated:
+             mem = self.memory_in_norm(mem)
+@@ -639,9 +500,7 @@
+         for block in self.blocks:
+             mem = block(mem, mem_mask)
+         mem = self.memory_norm(mem)
+-
+-        self._gen_ctx = (mem[:, 0], ce) if self.gen is not None and self.training else None
+-        cat = b['c_cat']
++        cat = b["c_cat"]
+         same_category = cat[:, :, None] == cat[:, None, :]
+         relations = extra[0] if extra else None
+         gains = self.block_gains(mem[:, 0]) if self.block_gains is not None else [None] * len(self.decoder)
+@@ -745,20 +604,16 @@
+     return encoding.masked_fill(~valid.unsqueeze(-1), 0.0)
+ 
+ 
+-def augment(b, candidate_drop, stats_drop, gen, keep_full=None):
+-    """Resample negatives per step. Keep every click and at least one original negative.
+-    keep_full [B] in [0, 1] (E11 --dom_cdrop: P(test domain) of the feed): the feed's drop rate is scaled by 1 - keep_full, so a
+-    test-domain feed keeps its full list - the composition the test has. Same random draws as without it."""
+-    valid = b['c_valid']
++def augment(b, candidate_drop, stats_drop, gen):
++    """Resample negatives per step. Keep every click and at least one original negative."""
++    valid = b["c_valid"]
+     if candidate_drop:
+-        negatives = valid & (b['tgt'] == 0)
++        negatives = valid & (b["tgt"] == 0)
+         draw = torch.rand(valid.shape, device=valid.device, generator=gen)
+         p = torch.rand(valid.shape[0], 1, device=valid.device, generator=gen) * candidate_drop
+-        if keep_full is not None:
+-            p = p * (1 - keep_full.float().clamp(0, 1)).unsqueeze(1)
+         keep_one = draw.masked_fill(~negatives, -1).argmax(1, keepdim=True)
+         keep = (draw >= p).scatter(1, keep_one, True)
+-        b['c_valid'] = valid & (~negatives | keep)
++        b["c_valid"] = valid & (~negatives | keep)
+     if stats_drop:
+         xc = b['xc']
+         keep = torch.rand(valid.shape, device=valid.device, generator=gen) >= stats_drop
+diff -ruN -x __pycache__ a/avito_ranker_v8/e5.py b/avito_ranker_v8/e5.py
+--- a/avito_ranker_v8/e5.py
++++ b/avito_ranker_v8/e5.py
+@@ -15,21 +15,11 @@
+ 
+ 
+ class FusionRanker(nn.Module):
+-    def __init__(
+-        self,
+-        *,
+-        e4: dict,
+-        jx: dict,
+-        gate: str = 'maturity',
+-        gate_hidden: int = 32,
+-        pop_age: bool = False,
+-        refine_k: int = 0,
+-        refine_layers: int = 2,
+-        domain: bool = False,
+-    ):
++    def __init__(self, *, e4: dict, jx: dict, gate: str = "maturity", gate_hidden: int = 32, pop_age: bool = False,
++                 refine_k: int = 0, refine_layers: int = 2):
+         super().__init__()
+         if gate not in GATES:
+-            raise ValueError(f'gate must be one of {GATES}')
++            raise ValueError(f"gate must be one of {GATES}")
+         if e4.get('n_x', 0) != N_RAW + len(COUNTS):
+             raise ValueError('the collaborative contour reads f1-f5 + POP6 (--crosspop, no --stats)')
+         if jx.get('n_x') != N_RAW:
+@@ -57,13 +47,6 @@
+         else:
+             self.gate_net = None
+             self.gate_bias = nn.Parameter(torch.zeros(()))
+-
+-        self.dom_w = None
+-        if domain:
+-            if self.gate_net is None:
+-                raise ValueError('the domain input of the gate needs a per-candidate gate (maturity / router)')
+-            self.dom_w = nn.Parameter(torch.zeros(gate_hidden))
+-            self.cfg['domain'] = True
+         self.refine = None
+         if refine_k:
+             d, heads = int(e4['d']), int(e4['heads'])
+@@ -74,17 +57,9 @@
+             self.cfg.update(refine_k=int(refine_k), refine_layers=int(refine_layers))
+ 
+     @classmethod
+-    def from_cfg(cls, cfg: dict) -> 'FusionRanker':
+-        return cls(
+-            e4=cfg['e4'],
+-            jx=cfg['jx'],
+-            gate=cfg.get('gate', 'maturity'),
+-            gate_hidden=cfg.get('gate_hidden', 32),
+-            pop_age=cfg.get('pop_age', False),
+-            refine_k=cfg.get('refine_k', 0),
+-            refine_layers=cfg.get('refine_layers', 2),
+-            domain=cfg.get('domain', False),
+-        )
++    def from_cfg(cls, cfg: dict) -> "FusionRanker":
++        return cls(e4=cfg["e4"], jx=cfg["jx"], gate=cfg.get("gate", "maturity"), gate_hidden=cfg.get("gate_hidden", 32),
++                   pop_age=cfg.get("pop_age", False), refine_k=cfg.get("refine_k", 0), refine_layers=cfg.get("refine_layers", 2))
+ 
+     @staticmethod
+     def content_view(b: dict) -> dict:
+@@ -121,13 +96,9 @@
+         if self.gate_net is None:
+             return torch.sigmoid(self.gate_bias).expand(valid.shape)
+         with torch.autocast(device_type=valid.device.type, enabled=False):
+-            if self.router_w is None and self.dom_w is None:
++            if self.router_w is None:
+                 return torch.sigmoid(self.gate_net(self.maturity(b)).squeeze(-1))
+-            h = self.gate_net[0](self.maturity(b))
+-            if self.router_w is not None:
+-                h = h + router_features(s_e, s_j, valid) @ self.router_w.t()
+-            if self.dom_w is not None:
+-                h = h + b['dom'].float().clamp(0, 1)[:, None, None] * self.dom_w
++            h = self.gate_net[0](self.maturity(b)) + router_features(s_e, s_j, valid) @ self.router_w.t()
+             return torch.sigmoid(self.gate_net[2](self.gate_net[1](h)).squeeze(-1))
+ 
+     def parts(self, b: dict) -> dict:
+diff -ruN -x __pycache__ a/avito_ranker_v8/gen.py b/avito_ranker_v8/gen.py
+--- a/avito_ranker_v8/gen.py
++++ /dev/null
+@@ -1,116 +0,0 @@
+-from __future__ import annotations
+-
+-import math
+-
+-import torch
+-from torch import nn
+-from torch.nn import functional as F
+-
+-from avito_ranker_v2.model import unit
+-
+-EMB = 128
+-SCALE = EMB**0.5
+-MODES = ('diff', 'nce')
+-
+-
+-class Denoiser(nn.Module):
+-    """x0 prediction: (noisy scaled content vector, step, condition) -> clean scaled content vector (denoiser)"""
+-
+-    def __init__(self, cond: int, hidden: int = 512, time: int = 64):
+-        super().__init__()
+-        self.time = time
+-        self.t_mlp = nn.Sequential(nn.Linear(time, time), nn.SiLU(), nn.Linear(time, time))
+-        self.inp = nn.Linear(EMB + cond + time, hidden)
+-        self.blocks = nn.ModuleList(
+-            [
+-                nn.Sequential(nn.LayerNorm(hidden), nn.Linear(hidden, hidden), nn.SiLU(), nn.Linear(hidden, hidden))
+-                for _ in range(2)
+-            ]
+-        )
+-        self.out = nn.Linear(hidden, EMB)
+-
+-    def forward(self, x, t, c):
+-        half = self.time // 2
+-        freq = torch.exp(-math.log(10000.0) * torch.arange(half, device=x.device, dtype=torch.float32) / half)
+-        ang = t.float().unsqueeze(-1) * freq
+-        h = self.inp(torch.cat([x, c, self.t_mlp(torch.cat([ang.sin(), ang.cos()], -1)).to(x.dtype)], -1))
+-        for blk in self.blocks:
+-            h = h + blk(h)
+-        return self.out(F.silu(h))
+-
+-
+-def cosine_alphas(T: int) -> torch.Tensor:
+-    """cumulative products of the cosine schedule: index 0 = no noise ... T = (almost) pure noise"""
+-    s = 0.008
+-    t = torch.arange(T + 1, dtype=torch.float64) / T
+-    f = torch.cos((t + s) / (1 + s) * math.pi / 2) ** 2
+-    return (f / f[0]).clamp(1e-5, 1.0).float()
+-
+-
+-def pick_clicks(b, gen):
+-    """(rows, pick): feeds with a clicked candidate that has a content vector, and one such click per feed (uniform)"""
+-    w = (b['tgt'] > 0) & b['c_has'] & b['c_valid']
+-    rows = w.any(-1).nonzero(as_tuple=False).squeeze(-1)
+-    if rows.numel() == 0:
+-        return rows, rows
+-    pick = torch.multinomial(w[rows].float(), 1, generator=gen).squeeze(-1)
+-    return rows, pick
+-
+-
+-def gen_rows_den(b) -> torch.Tensor:
+-    """E10-GEN exact --accum (I614): the denominator of the head's terms = feeds with a clicked candidate that has a content vector
+-    (the rows of pick_clicks; both terms are means over these rows)"""
+-    return ((b['tgt'] > 0) & b['c_has'] & b['c_valid']).any(-1).sum().float()
+-
+-
+-class GenHead(nn.Module):
+-    def __init__(self, d: int, mode: str, T: int = 1000, cfg_drop: float = 0.1):
+-        super().__init__()
+-        if mode not in MODES:
+-            raise ValueError(f'generative head mode must be one of {MODES}')
+-        self.mode, self.T, self.cfg_drop = mode, T, cfg_drop
+-        with torch.random.fork_rng(devices=[]):
+-            torch.manual_seed(130003 + 31 * MODES.index(mode))
+-            self.scale = nn.Parameter(torch.tensor(math.log(1 / 0.07)))
+-            if mode == 'diff':
+-                self.cond = nn.Linear(d, d)
+-                self.null = nn.Parameter(torch.zeros(d))
+-                self.den = Denoiser(d)
+-            else:
+-                self.q = nn.Sequential(nn.Linear(d, d), nn.GELU(), nn.Linear(d, EMB))
+-                self.z = nn.Linear(EMB, EMB)
+-        self.register_buffer('alpha', cosine_alphas(T), persistent=False)
+-
+-    def temperature(self):
+-        return self.scale.float().clamp(max=math.log(100.0)).exp()
+-
+-    def forward(self, state, ce, b, gen):
+-        """state [B, d] user token after the encoder, ce [B, M, 128] unit content vectors (0 without content) -> {term: loss}"""
+-        rows, pick = pick_clicks(b, gen)
+-        zero = state.float().sum() * 0.0
+-        if rows.numel() < 2:
+-            return {'gen': zero, 'disc': zero}
+-        state = state[rows].float()
+-        e = ce[rows, pick].float()
+-        n, dev = e.shape[0], e.device
+-        if self.mode == 'nce':
+-            q = unit(self.q(state))
+-            z = unit(self.z(e))
+-            logits = self.temperature() * (q @ z.t())
+-            same = (e @ e.t()) > 0.999
+-            same.fill_diagonal_(False)
+-            logits = logits.masked_fill(same, -1e4)
+-            return {'gen': zero, 'disc': F.cross_entropy(logits, torch.arange(n, device=dev))}
+-        cond = self.cond(state)
+-        t = torch.randint(1, self.T + 1, (n,), generator=gen, device=dev)
+-        noise = torch.randn(n, EMB, generator=gen, device=dev)
+-        drop = torch.rand(n, generator=gen, device=dev) < self.cfg_drop
+-        a = self.alpha.to(dev)[t].unsqueeze(-1)
+-        x = e * SCALE
+-        c = torch.where(drop.unsqueeze(-1), self.null.float().expand_as(cond), cond)
+-        pred = self.den(a.sqrt() * x + (1 - a).sqrt() * noise, t, c).float()
+-        p = unit(pred)
+-        cand = ce[rows].float()
+-        ok = (b['c_valid'] & b['c_has'])[rows]
+-        s = (self.temperature() * torch.einsum('nd,nmd->nm', p, cand)).masked_fill(~ok, -1e4)
+-        return {'gen': F.mse_loss(pred, x), 'disc': F.cross_entropy(s, pick)}
+diff -ruN -x __pycache__ a/avito_ranker_v8/joint.py b/avito_ranker_v8/joint.py
+--- a/avito_ranker_v8/joint.py
++++ b/avito_ranker_v8/joint.py
+@@ -64,11 +64,9 @@
+ 
+ 
+ class JointRanker(E4):
+-    is_content = True
+-
+-    def __init__(self, *, relation_form: str = 'typed', content_sibling: bool = False, **cfg):
++    def __init__(self, *, relation_form: str = "typed", content_sibling: bool = False, **cfg):
+         cfg = dict(cfg)
+-        cfg['decoder_layers'] = 0
++        cfg["decoder_layers"] = 0
+         if not cfg.get('calibrated'):
+             raise ValueError('JX uses the calibrated E4 inputs (--calibrated)')
+         if not cfg.get('metrics') or not cfg.get('metric_dim'):
+@@ -96,36 +94,12 @@
+ 
+     @classmethod
+     def from_cfg(cls, cfg):
+-        keys = (
+-            'n_x',
+-            'd',
+-            'heads',
+-            'layers',
+-            'dropout',
+-            'lmax',
+-            'metrics',
+-            'nearest',
+-            'metric_bias',
+-            'aux',
+-            'item_mlp',
+-            'metric_dim',
+-            'numeric_encoding',
+-            'time_context',
+-            'calibrated',
+-            'relation_form',
+-            'feature_mixer',
+-            'hyper',
+-            'content_sibling',
+-            'intents',
+-            'domain',
+-            'mass_flags',
+-            'xhist',
+-        )
++        keys = ("n_x", "d", "heads", "layers", "dropout", "lmax", "metrics", "nearest", "metric_bias", "aux", "item_mlp",
++                "metric_dim", "numeric_encoding", "time_context", "calibrated", "relation_form", "feature_mixer", "hyper",
++                "content_sibling", "intents")
+         return cls(**{key: cfg[key] for key in keys if key in cfg})
+ 
+-    def pair_relations(
+-        self, b: dict, user: torch.Tensor, history: torch.Tensor, candidates: torch.Tensor
+-    ) -> torch.Tensor:
++    def pair_relations(self, b: dict, user: torch.Tensor, history: torch.Tensor, candidates: torch.Tensor) -> torch.Tensor:
+         """[B, N, N, 3 + K] float32 channels for every ordered token pair; zero wherever a token has no content / category"""
+         hist_any = b.get('h_any', b['h_valid'])
+         content = torch.cat([user.unsqueeze(1), history, candidates], dim=1)
+@@ -158,12 +132,8 @@
+             feed_context = torch.stack([density.expand_as(valid), (~b['c_has']).float()], dim=-1)
+             fx = torch.cat([fx, feed_context.masked_fill(~valid.unsqueeze(-1), 0.0)], dim=-1)
+             relations = self.pair_relations(b, u, he, ce)
+-            sib = (
+-                sibling_features(b['xc'][..., : self.cfg['n_x']], b['c_cat'], ce, b['c_has'], valid)
+-                if self.sib is not None
+-                else None
+-            )
+-        mem, x, xf = self.tokens(b, fx, ce, he, u, sim, **self.data_inputs(b))
++            sib = sibling_features(b["xc"][..., :self.cfg["n_x"]], b["c_cat"], ce, b["c_has"], valid) if self.sib is not None else None
++        mem, x, xf = self.tokens(b, fx, ce, he, u, sim)
+         if sib is not None:
+             x = x + self.sib(sib).to(x.dtype)
+         if self.calendar is not None:
+diff -ruN -x __pycache__ a/avito_ranker_v8/model.py b/avito_ranker_v8/model.py
+--- a/avito_ranker_v8/model.py
++++ b/avito_ranker_v8/model.py
+@@ -289,28 +289,15 @@
+             return x, ce, he, S_near, hv, F.pad(relation, (0, 0, 1, 0))
+         return x, ce, he, S_near, hv
+ 
+-    def tokens(self, b, fx, ce, he, u, S_near, xf_add=None, user_add=None, rec=None):
+-        """E11 hooks (domain.DataCond; None = the old arithmetic): xf_add [B,M,d] joins the candidates' feature token, user_add
+-        [B,d] the user token, rec [B,L,d] replaces the recency table of the history slots (recovered events)"""
+-        cv, hv = b['c_valid'], b['h_valid']
+-        ha = b.get('h_any', hv)
++    def tokens(self, b, fx, ce, he, u, S_near):
++        cv, hv = b["c_valid"], b["h_valid"]
++        ha = b.get("h_any", hv)
+         L = hv.shape[1]
+         xf = self.f_mlp(fx)
+-        if xf_add is not None:
+-            xf = xf + xf_add.to(xf.dtype)
+         tu = self.u_in(u) + self.len_tok(len_bucket(ha.sum(-1))) + self.role[0]
+-        if user_add is not None:
+-            tu = tu + user_add.to(tu.dtype)
+-        th = (
+-            self.e_in(he)
+-            + self.no_emb * (~hv).unsqueeze(-1)
+-            + self.cat(b['h_cat'])
+-            + self.typ(b['h_typ'])
+-            + self.src(b['h_src'])
+-            + (self.rec.weight[:L].unsqueeze(0) if rec is None else rec)
+-            + self.role[1]
+-        )
+-        tc = self.e_in(ce) + self.no_emb * (~b['c_has']).unsqueeze(-1) + self.cat(b['c_cat']) + xf + self.role[2]
++        th = (self.e_in(he) + self.no_emb * (~hv).unsqueeze(-1) + self.cat(b["h_cat"]) + self.typ(b["h_typ"]) + self.src(b["h_src"])
++              + self.rec.weight[:L].unsqueeze(0) + self.role[1])
++        tc = self.e_in(ce) + self.no_emb * (~b["c_has"]).unsqueeze(-1) + self.cat(b["c_cat"]) + xf + self.role[2]
+         if self.near is not None:
+             tc = tc + self.near(tc, th, S_near, hv)
+         return torch.cat([tu.unsqueeze(1), th], 1), tc, xf
+diff -ruN -x __pycache__ a/avito_ranker_v8/train.py b/avito_ranker_v8/train.py
+--- a/avito_ranker_v8/train.py
++++ b/avito_ranker_v8/train.py
+@@ -28,18 +28,7 @@
+ 
+ from .agepop import META as AGE_META
+ from .crosspop import half
+-from .domain import cool_plan, hold_metrics, load_hold, plan_view, reference_lengths
+-from .gen import gen_rows_den
+-from .e4 import (
+-    E4,
+-    E4Store,
+-    augment,
+-    click_vs_negatives,
+-    order_loss,
+-    order_loss_den,
+-    within_category_den,
+-    within_category_loss,
+-)
++from .e4 import E4, E4Store, augment, click_vs_negatives, order_loss, order_loss_den, within_category_den, within_category_loss
+ from .crosspop import COUNTS
+ from .e5 import GATES, Contour, FusionRanker
+ from .e7 import GroupDRO, click_per_feed, ndcg_lambda_den, ndcg_lambda_loss, regime_groups
+@@ -247,33 +236,11 @@
+         help='SF-398 (I564): split every planned batch into N row chunks (feeds), sum their gradients weighted by the '
+         'feed share, one optimizer step - same batch plan and update, peak memory / N; 1 = the old path bit for bit',
+     )
+-    ap.add_argument('--jx_d', type=int, default=0, help='SF-398: width of the E5 content contour (0 = --d)')
+-    ap.add_argument('--jx_heads', type=int, default=0, help='SF-398: heads of the E5 content contour (0 = --heads)')
+-    ap.add_argument(
+-        '--gen_head',
+-        choices=['diff', 'nce'],
+-        default=None,
+-        help='E10-GEN (I614, head of I515): training-only generative head on the user token of the (collaborative) history '
+-        'encoder (gen.py): diff = denoising of u5, nce = batch InfoNCE; None = off',
+-    )
+-    ap.add_argument(
+-        '--gen_w', type=float, default=0.02, help='E10-GEN: weight of the generative x0 MSE term (diff only)'
+-    )
+-    ap.add_argument(
+-        '--gen_disc', type=float, default=0.1, help='E10-GEN: weight of the discriminative term of the generative head'
+-    )
+-    ap.add_argument(
+-        '--content_sibling',
+-        action='store_true',
+-        help='SF-398: S9 sibling inputs from f1-f5 + content in the E5 content contour',
+-    )
+-    ap.add_argument(
+-        '--content_intents',
+-        type=int,
+-        default=0,
+-        help='SF-398: mixture of K softmaxes in the E5 content contour; 0 = off',
+-    )
+-    ap.add_argument('--stats_drop', type=float, default=0.0)
++    ap.add_argument("--jx_d", type=int, default=0, help="SF-398: width of the E5 content contour (0 = --d)")
++    ap.add_argument("--jx_heads", type=int, default=0, help="SF-398: heads of the E5 content contour (0 = --heads)")
++    ap.add_argument("--content_sibling", action="store_true", help="SF-398: S9 sibling inputs from f1-f5 + content in the E5 content contour")
++    ap.add_argument("--content_intents", type=int, default=0, help="SF-398: mixture of K softmaxes in the E5 content contour; 0 = off")
++    ap.add_argument("--stats_drop", type=float, default=0.0)
+     ap.add_argument(
+         '--pop_age',
+         type=int,
+@@ -374,73 +341,9 @@
+         help='I568: per-feed weight of the production-order loss from order_w_<name>.npy of every train store '
+         '(random_order_detector.py: 1 - P(random order)); None = all feeds weight 1 (the old arithmetic)',
+     )
+-    ap.add_argument(
+-        '--domain',
+-        default=None,
+-        help='E11 (I616, domain.py): dom_<name>.npy of every train store = P(the feed is test-domain) as a zero-initialised '
+-        'input of both contours and of the E5 gate; val / test read --domain_eval; None = off',
+-    )
+-    ap.add_argument(
+-        '--domain_eval', type=float, default=1.0, help='E11: the domain input of val / test / hold-out feeds'
+-    )
+-    ap.add_argument(
+-        '--predict_dom',
+-        type=float,
+-        default=None,
+-        help='E11, with --predict_e4: export the members read at this domain input instead of the trained one, under the '
+-        'tag <tag>_d<100 x value> (mechanism check: does the network use the label?); the standard files are untouched',
+-    )
+-    ap.add_argument(
+-        '--mass_flags',
+-        action='store_true',
+-        help='E11: floor / ceiling / «no data» flags of f1-f5 as a zero-initialised input',
+-    )
+-    ap.add_argument(
+-        '--dom_cdrop',
+-        action='store_true',
+-        help='E11 (needs --domain, --cdrop): negative dropout of a feed x (1 - its dom) - test-domain feeds keep full lists',
+-    )
+-    ap.add_argument(
+-        '--holdout',
+-        default=None,
+-        help='E11: hold_<name>.npy of every train store = feeds never trained on (random-order feeds: a judge without val '
+-        'labels); scored at the end of every cycle and exported as <arch>_<tag>_hold.parquet',
+-    )
+-    ap.add_argument(
+-        '--cool', type=float, default=0.0, help='E11: share of the last steps that form the cool-down; 0 = off'
+-    )
+-    ap.add_argument(
+-        '--cool_aux', type=float, default=0.2, help='E11: multiplier of the order-loss weight inside the cool-down'
+-    )
+-    ap.add_argument(
+-        '--cool_dose',
+-        type=float,
+-        default=0.02,
+-        help='E11 (needs --domain): share of the cool-down batches replaced by batches of test-domain feeds only',
+-    )
+-    ap.add_argument(
+-        '--cool_min', type=float, default=0.5, help='E11: a feed is test-domain for the dose when its dom >= this'
+-    )
+-    ap.add_argument(
+-        '--xhist',
+-        default=None,
+-        help="E11: xhist_<name>.npz of every store = history events recovered from the user's earlier train feeds (xhist.py), "
+-        'appended to the history of both contours; None = off',
+-    )
+-    ap.add_argument('--xlen', type=int, default=128, help='E11: recovered events per feed at most')
+-    ap.add_argument(
+-        '--xcand',
+-        default=None,
+-        help='E11: xcand_<name>.npy of every store = extra per-candidate columns, a zero-initialised input of the '
+-        'collaborative contour only; None = off',
+-    )
+-    ap.add_argument('--eval_every', type=int, default=10000)
+-    ap.add_argument('--ckpt_every', type=int, default=2000)
+-    ap.add_argument(
+-        '--gate', type=float, default=0.0, help='stop after cycle 1 if the EMA mean of the val days is below this'
+-    )
+-    ap.add_argument('--max_feeds', type=int, default=0)
+-    ap.add_argument('--max_steps', type=int, default=0)
++    ap.add_argument("--eval_every", type=int, default=10000); ap.add_argument("--ckpt_every", type=int, default=2000)
++    ap.add_argument("--gate", type=float, default=0.0, help="stop after cycle 1 if the EMA mean of the val days is below this")
++    ap.add_argument("--max_feeds", type=int, default=0); ap.add_argument("--max_steps", type=int, default=0)
+     ap.add_argument('--device', default='auto')
+     ap.add_argument('--amp', default='off', choices=['off', 'bf16'])
+     ap.add_argument('--workers', type=int, default=6)
+@@ -469,24 +372,20 @@
+     return np.where(users == 0, by_feed, half(users)).astype(np.uint8)
+ 
+ 
+-def score_feeds(model, st, feeds, device, amp, workers, budget, dom=None) -> pl.DataFrame:
+-    """scores of the candidate rows of the given feeds only (as v7 score_store, a feed's score does not depend on its batch).
+-    dom (E11): the domain input of these feeds is set to this value (hold-out feeds are read as the test is read)"""
++def score_feeds(model, st, feeds, device, amp, workers, budget) -> pl.DataFrame:
++    """scores of the candidate rows of the given feeds only (as v7 score_store, a feed's score does not depend on its batch)"""
+     was = model.training
+     model.eval()
+     feeds = np.sort(np.asarray(feeds))
+     lo, hi = st.c_off[feeds], st.c_off[feeds + 1]
+     rows = np.concatenate([np.arange(a, b) for a, b in zip(lo, hi)]) if len(feeds) else np.zeros(0, np.int64)
+-    pos = np.full(len(st.item), -1, np.int64)
+-    pos[rows] = np.arange(len(rows))
++    pos = np.full(len(st.item), -1, np.int64); pos[rows] = np.arange(len(rows))
+     S = np.full(len(rows), np.nan, np.float32)
+-    bl = plan_batches(plan_view(st), budget, feeds=feeds, max_b=512)
++    bl = plan_batches(st, budget, feeds=feeds, max_b=512)
+     with torch.no_grad(), autocast(device, amp):
+         for bi, nb in zip(bl, ordered_map(st.batch_np, bl, workers)):
+             batch = to_device(nb, device)
+-            if dom is not None and 'dom' in batch:
+-                batch['dom'] = torch.full_like(batch['dom'], float(dom))
+-            alt = batch.pop('xc_alt', None)
++            alt = batch.pop("xc_alt", None)
+             s = model(batch).float()
+             if alt is not None:
+                 batch['xc'] = alt
+@@ -595,16 +494,7 @@
+     log(f'WARNING: step {step} skipped - non-finite loss or gradient ({len(skipped)} skipped so far)')
+     if len(skipped) >= MAX_SKIPS:
+         raise RuntimeError(f'{len(skipped)} non-finite steps (first {skipped[:5]}): the run is stopped')
+-    return torch.tensor(float('nan')), terms, False
+-
+-
+-def hold_frames(model, stores, holds, device, workers, budget, dom) -> list:
+-    """E11: FP32 scores of the hold-out feeds of every train store, read with the domain input of the test"""
+-    return [
+-        score_feeds(model, st, np.flatnonzero(h), device, 'off', workers, budget, dom=dom)
+-        for st, h in zip(stores, holds)
+-        if h.any()
+-    ]
++    return torch.tensor(float("nan")), terms, False
+ 
+ 
+ def make_opt(model: SFR, lr: float, wd: float):
+@@ -682,22 +572,15 @@
+             ap.error('--score_budget must be positive')
+         dev = pick_device(a.device)
+         model, cfg = load_model(a.predict_e4, dev)
+-        if not isinstance(model, (E4, FusionRanker)) or (a.aged_scores and not cfg['stats']):
+-            ap.error('--predict_e4 needs an E4 checkpoint; aged scores require a checkpoint with statistics')
+-        out_tag = a.predict_e4
+-        if a.predict_dom is not None:
+-            if not cfg.get('domain') or not 0 <= a.predict_dom <= 1:
+-                ap.error('--predict_dom needs a checkpoint trained with --domain and a value in [0, 1]')
+-            cfg, out_tag = {**cfg, 'dom_eval': a.predict_dom}, f'{a.predict_e4}_d{round(100 * a.predict_dom):03d}'
+-        export_e4(model, cfg, out_tag, dev, a.workers, a.score_budget or 16000, a.aged_scores)
++        if not isinstance(model, (E4, FusionRanker)) or (a.aged_scores and not cfg["stats"]):
++            ap.error("--predict_e4 needs an E4 checkpoint; aged scores require a checkpoint with statistics")
++        export_e4(model, cfg, a.predict_e4, dev, a.workers, a.score_budget or 16000, a.aged_scores)
+         return {}
+     if not a.train:
+-        ap.error('specify --train or --predict_e4')
+-    if a.predict_dom is not None:
+-        ap.error('--predict_dom goes with --predict_e4')
+-    e4 = a.arch in ('e4', 'jx', 'e5')
+-    jx = a.arch == 'jx'
+-    e5 = a.arch == 'e5'
++        ap.error("specify --train or --predict_e4")
++    e4 = a.arch in ("e4", "jx", "e5")                               
++    jx = a.arch == "jx"
++    e5 = a.arch == "e5"
+     if e5 and not (a.calibrated and a.metrics and a.metric_dim and a.crosspop and not a.stats):
+         ap.error('--arch e5 needs --calibrated --metrics K --metric_dim D --crosspop (POP6 only, no --stats)')
+     if e5 and (
+@@ -814,42 +697,13 @@
+     if (a.jx_d or a.jx_heads) and (
+         a.arch != 'e5' or a.jx_d < 0 or a.jx_heads < 0 or (a.jx_d or a.d) % (a.jx_heads or a.heads)
+     ):
+-        ap.error('--jx_d / --jx_heads need --arch e5; the content width must be divisible by its heads')
+-    if (a.content_sibling or a.content_intents) and (
+-        a.arch != 'e5' or not (a.content_intents == 0 or 2 <= a.content_intents <= 16)
+-    ):
+-        ap.error('--content_sibling / --content_intents need --arch e5; --content_intents in 2..16')
+-    if a.gen_head and (
+-        a.arch not in ('e4', 'e5') or a.duo or a.boost or a.gen_w < 0 or a.gen_disc < 0 or a.gen_w + a.gen_disc == 0
+-    ):
+-        ap.error(
+-            '--gen_head needs --arch e4 / e5 (E5: the collaborative contour), no --duo / --boost, non-negative weights, not both 0'
+-        )
++        ap.error("--jx_d / --jx_heads need --arch e5; the content width must be divisible by its heads")
++    if (a.content_sibling or a.content_intents) and (a.arch != "e5" or not (a.content_intents == 0 or 2 <= a.content_intents <= 16)):
++        ap.error("--content_sibling / --content_intents need --arch e5; --content_intents in 2..16")
+     if a.hyper_blocks and not 1 <= a.hyper_blocks <= 64:
+-        ap.error('--hyper_blocks rank must be in [1, 64]')
+-    e11 = a.domain or a.mass_flags or a.xhist or a.xcand
+-    if e11 and (a.arch not in ('e4', 'e5') or not a.calibrated or a.duo):
+-        ap.error('--domain / --mass_flags / --xhist / --xcand need --arch e4 / e5 --calibrated and no --duo')
+-    if (
+-        not 0 <= a.domain_eval <= 1
+-        or not 0 <= a.cool < 1
+-        or a.cool_aux < 0
+-        or not 0 <= a.cool_dose <= 1
+-        or not 0 <= a.cool_min <= 1
+-    ):
+-        ap.error('--domain_eval, --cool_dose, --cool_min in [0, 1]; --cool in [0, 1); --cool_aux non-negative')
+-    if a.dom_cdrop and not (a.domain and a.cdrop):
+-        ap.error('--dom_cdrop needs --domain and --cdrop')
+-    if a.cool and a.cool_dose and not a.domain:
+-        ap.error(
+-            'the cool-down dose draws test-domain feeds: --cool with --cool_dose > 0 needs --domain (or pass --cool_dose 0)'
+-        )
+-    if (a.holdout or a.cool) and (a.arch not in ('e4', 'jx', 'e5') or a.user_half >= 0 or a.duo):
+-        ap.error('--holdout / --cool need --arch e4 / jx / e5, no --user_half and no --duo')
+-    if a.xhist and not 1 <= a.xlen <= 256:
+-        ap.error('--xlen in [1, 256]')
++        ap.error("--hyper_blocks rank must be in [1, 64]")
+     if a.separate_order_head and a.aux == 0:
+-        ap.error('--separate_order_head requires --aux > 0')
++        ap.error("--separate_order_head requires --aux > 0")
+     if not 0 <= a.pos_dropout <= 1:
+         ap.error('--pos_dropout must be in [0, 1]')
+     if (a.stats_drop and not (a.stats or a.crosspop)) or (a.aged_scores and not a.stats):
+@@ -873,18 +727,12 @@
+         if a.future:
+             kw['future'] = True
+         if a.offset:
+-            kw['offset'] = a.offset
++            kw["offset"] = a.offset
+         if a.pop_age:
+-            kw['pop_age'] = tuple(sorted(a.pop_age))
+-        if a.domain:
+-            kw.update(domain=a.domain, dom_eval=a.domain_eval)
+-        if a.xhist:
+-            kw.update(xhist=a.xhist, xlen=a.xlen)
+-        if a.xcand:
+-            kw['xcand'] = a.xcand
+-    assert (a.teacher is None) == (a.kd == 0 and a.boost == 0), '--teacher goes with --kd or --boost'
++            kw["pop_age"] = tuple(sorted(a.pop_age))
++    assert (a.teacher is None) == (a.kd == 0 and a.boost == 0), "--teacher goes with --kd or --boost"
+     cls, store = ((FusionRanker if e5 else JointRanker if jx else E4), E4Store) if e4 else (SFR, Store)
+-    tkw = {'order_w': a.order_weights} if a.order_weights else {}
++    tkw = {"order_w": a.order_weights} if a.order_weights else {}     
+     if a.anchor:
+         tkw['anchor'] = a.anchor
+     trs = [store(C.STORE / t, a.lmax, seed=a.seed, teacher=a.teacher, **kw, **tkw) for t in a.train]
+@@ -913,21 +761,9 @@
+             cfg.update(ens_heads=a.ens_heads, ens_keep=a.ens_keep)
+         if a.intents:
+             cfg['intents'] = a.intents
+-        if a.gen_head:
+-            cfg['gen_head'] = a.gen_head
+-        for key in ('sibling', 'group_tokens', 'hier_slate', 'hyper_blocks', 'cat_head'):
++        for key in ("sibling", "group_tokens", "hier_slate", "hyper_blocks", "cat_head"):   
+             if getattr(a, key):
+                 cfg[key] = getattr(a, key)
+-        data_cfg = {}
+-        if a.domain:
+-            data_cfg.update(domain=True, dom_eval=a.domain_eval)
+-        if a.mass_flags:
+-            data_cfg['mass_flags'] = True
+-        if a.xhist:
+-            data_cfg.update(xhist=a.xlen, xhist_name=a.xhist)
+-        if a.xcand:
+-            data_cfg.update(xcand=int(va.xcand.shape[1]), xcand_name=a.xcand)
+-        cfg.update(data_cfg)
+         cfg.update(
+             arch=a.arch,
+             crosspop=a.crosspop,
+@@ -976,30 +812,17 @@
+             if a.content_hyper:
+                 jx_cfg['hyper'] = a.content_hyper
+             if a.content_sibling:
+-                jx_cfg['content_sibling'] = True
++                jx_cfg["content_sibling"] = True
+             if a.content_intents:
+-                jx_cfg['intents'] = a.content_intents
+-            jx_cfg.update({k: v for k, v in data_cfg.items() if k in ('domain', 'mass_flags', 'xhist')})
+-            cfg = {
+-                'arch': 'e5',
+-                'stats': False,
+-                'crosspop': True,
+-                'n_x': int(va.n_x),
+-                'lmax': a.lmax,
+-                'e4': e4_cfg,
+-                'jx': jx_cfg,
+-                'gate': a.e5_gate,
+-                'gate_hidden': a.e5_gate_hidden,
+-                'pop_age': bool(a.pop_age),
+-                'e5_deep': a.e5_deep,
+-            }
++                jx_cfg["intents"] = a.content_intents
++            cfg = {"arch": "e5", "stats": False, "crosspop": True, "n_x": int(va.n_x), "lmax": a.lmax, "e4": e4_cfg, "jx": jx_cfg,
++                   "gate": a.e5_gate, "gate_hidden": a.e5_gate_hidden, "pop_age": bool(a.pop_age), "e5_deep": a.e5_deep}
+             if a.pop_age:
+-                cfg['pop_ages'] = sorted(a.pop_age)
++                cfg["pop_ages"] = sorted(a.pop_age)
+             if a.refine_k:
+                 cfg.update(refine_k=a.refine_k, refine_layers=a.refine_layers)
+-            cfg.update(data_cfg)
+-    if a.duo:
+-        cfg = {'arch': 'duo', 'tower': cfg, 'seed_b': a.seed * 7919 + 17}
++    if a.duo:                                    
++        cfg = {"arch": "duo", "tower": cfg, "seed_b": a.seed * 7919 + 17}
+         cls = DuoRanker
+     model = cls.from_cfg(cfg).to(dev)
+     log(
+@@ -1018,22 +841,8 @@
+             f'collab deep {a.e5_deep}'
+         )
+     if a.accum > 1 or a.jx_d or a.content_sibling or a.content_intents:
+-        log(
+-            f'SF-398 modules (I564): accum {a.accum}, content contour d {a.jx_d or a.d} / heads {a.jx_heads or a.heads}, '
+-            f'content_sibling {a.content_sibling}, content_intents {a.content_intents}'
+-        )
+-    if e11 or a.holdout or a.cool or a.dom_cdrop:
+-        log(
+-            f'E11 data recipe (I616): domain {a.domain} (eval {a.domain_eval}), mass_flags {a.mass_flags}, dom_cdrop {a.dom_cdrop}, '
+-            f'order weights {a.order_weights}, holdout {a.holdout}, cool {a.cool} (aux x{a.cool_aux}, dose {a.cool_dose}, '
+-            f'dom >= {a.cool_min}), xhist {a.xhist} (<= {a.xlen}), xcand {a.xcand}'
+-        )
+-    if a.gen_head:
+-        gm = model.collab if e5 else model
+-        log(
+-            f'E10-GEN generative head {a.gen_head} (I614): gen_w {a.gen_w}, gen_disc {a.gen_disc}, on the '
+-            f'{"collaborative contour" if e5 else "E4"} user token, {sum(p.numel() for p in gm.gen.parameters()) / 1e6:.2f}M training-only params'
+-        )
++        log(f"SF-398 modules (I564): accum {a.accum}, content contour d {a.jx_d or a.d} / heads {a.jx_heads or a.heads}, "
++            f"content_sibling {a.content_sibling}, content_intents {a.content_intents}")
+     if a.anchor or a.duo:
+         log(
+             f'I570 NCL: {"Дуэт (two towers, seed_b " + str(cfg["seed_b"]) + ")" if a.duo else "Анти-якорь, anchor " + a.anchor}, '
+@@ -1086,25 +895,17 @@
+     folds = [train_fold(st) for st in trs] if a.user_half >= 0 else None
+     if folds is not None:
+         n_in = sum(int((f == a.user_half).sum()) for f in folds)
+-        log(f'user_half {a.user_half}: training on {n_in} of {sum(s.n for s in trs)} train feeds')
+-    holds = [load_hold(C.STORE / t, a.holdout, st) for t, st in zip(a.train, trs)] if a.holdout else None
+-    if holds is not None:
+-        log(f'holdout {a.holdout}: {sum(int(h.sum()) for h in holds)} train feeds are never trained on')
++        log(f"user_half {a.user_half}: training on {n_in} of {sum(s.n for s in trs)} train feeds")
+     rng = np.random.default_rng(a.seed)
+     plan, bounds = [], []
+     for ep in range(a.cycles):
+         cyc = []
+         for i, st in enumerate(trs):
+             pool = np.flatnonzero(folds[i] == a.user_half) if folds is not None else np.arange(st.n)
+-            if holds is not None:
+-                pool = pool[~holds[i][pool]]
+-            feeds = (
+-                rng.choice(pool, min(a.max_feeds, len(pool)), replace=False)
+-                if a.max_feeds
+-                else (pool if folds is not None or holds is not None else None)
+-            )
+-            bl = plan_batches(plan_view(st), a.budget, rng, feeds=feeds, max_b=a.max_b)
+-            cyc += [(i, bb, ep) for bb in bl[: max(1, int(len(bl) * a.cycle_len))]]
++            feeds = (rng.choice(pool, min(a.max_feeds, len(pool)), replace=False) if a.max_feeds
++                     else (pool if folds is not None else None))
++            bl = plan_batches(st, a.budget, rng, feeds=feeds, max_b=a.max_b)
++            cyc += [(i, bb, ep) for bb in bl[:max(1, int(len(bl) * a.cycle_len))]]
+         plan += [cyc[i] for i in rng.permutation(len(cyc))]
+         bounds.append(len(plan))
+     if a.max_steps and a.max_steps < len(plan):
+@@ -1123,15 +924,6 @@
+             old_start, new_start = old_end, new_end
+         plan, bounds = short_plan, short_bounds
+     total = len(plan)
+-    cool_from = total + 1
+-    if a.cool:
+-        cool_from, plan, n_dose = cool_plan(
+-            plan, trs, holds, a.cool, a.cool_dose, a.cool_min, a.budget, a.max_b, a.seed, plan_batches
+-        )
+-        log(
+-            f'cool-down from step {cool_from} of {total}: order weight x{a.cool_aux}, {n_dose} batches of test-domain feeds only'
+-        )
+-    ref_m = reference_lengths() if holds is not None else None
+     lr_bounds = [total] if a.continuous_lr else bounds
+     opt = make_opt(model, a.lr, a.wd)
+     dro = GroupDRO(a.dro, a.dro_tau) if a.dro else None
+@@ -1214,14 +1006,13 @@
+                 b.get('h_any', b['h_valid']),
+                 b['xc'][..., -len(COUNTS) :],
+             )
+-        b2 = dict(b) if a.duo else None
++        b2 = dict(b) if a.duo else None                   
+         if a.cdrop or a.stats_drop:
+-            augment(b, a.cdrop, a.stats_drop, gen, b['dom'] if a.dom_cdrop else None)
++            augment(b, a.cdrop, a.stats_drop, gen)
+             if b2 is not None:
+                 gen.manual_seed(a.seed * 1000003 + step + 500009)
+                 augment(b2, a.cdrop, a.stats_drop, gen)
+         last = {}
+-        aux_w = a.aux * a.cool_aux if step >= cool_from else a.aux
+ 
+         def step_loss(b, grp=None, net=None, ref=None, ref_valid=None):
+             """the loss of one (sub-)batch and its logged terms; the body of the step, unchanged (SF-398 --accum splits a batch).
+@@ -1322,34 +1113,24 @@
+                         if 'order' in fnorm:
+                             po = po * fnorm['order']
+                     elif a.aux_form == 'pair':
+-                        po = pairwise_order_loss(aux.float(), b['pos'], cv, depth)
++                        po = pairwise_order_loss(aux.float(), b["pos"], cv, depth)
+                     else:
+-                        po = production_order_loss(aux.float(), b['pos'], cv, depth)
+-                    loss = loss + aux_w * po
+-                    terms['order'] = float(po.detach())
+-                    if e5:
+-                        oj = parts['order_j']
+-                        if a.aux_form == 'listsm':
++                        po = production_order_loss(aux.float(), b["pos"], cv, depth)
++                    loss = loss + a.aux * po; terms["order"] = float(po.detach())
++                    if e5:                                                  
++                        oj = parts["order_j"]
++                        if a.aux_form == "listsm":
+                             poj = order_loss(oj, b['pos'], cv, b['tgt'], a.aux_tau, a.aux_prefix, b.get('ow'))
+                             if 'order' in fnorm:
+                                 poj = poj * fnorm['order']
+                         elif a.aux_form == 'pair':
+-                            poj = pairwise_order_loss(oj.float(), b['pos'], cv, depth)
++                            poj = pairwise_order_loss(oj.float(), b["pos"], cv, depth)
+                         else:
+-                            poj = production_order_loss(oj.float(), b['pos'], cv, depth)
+-                        loss = loss + aux_w * poj
+-                        terms['order_j'] = float(poj.detach())
+-                if a.gen_head:
+-                    gm = net.collab if e5 else net
+-                    gst, gce = gm._gen_ctx
+-                    gm._gen_ctx = None
+-                    gt = gm.gen(gst, gce, b, gen)
+-                    gf = fnorm.get('gen', 1.0)
+-                    loss = loss + gf * (a.gen_w * gt['gen'] + a.gen_disc * gt['disc'])
+-                    terms.update(gen=float(gt['gen'].detach()), gen_disc=float(gt['disc'].detach()))
+-            r = ref if ref is not None else b.get('anc')
+-            if r is not None:
+-                div = ncl_divergence(s0, r, cv if ref_valid is None else cv & ref_valid, b['tgt'], a.ncl_topk)
++                            poj = production_order_loss(oj.float(), b["pos"], cv, depth)
++                        loss = loss + a.aux * poj; terms["order_j"] = float(poj.detach())
++            r = ref if ref is not None else b.get("anc")
++            if r is not None:                                   
++                div = ncl_divergence(s0, r, cv if ref_valid is None else cv & ref_valid, b["tgt"], a.ncl_topk)
+                 if a.ncl:
+                     loss = loss - a.ncl * div
+                 terms['ncl_div'] = float(div.detach())
+@@ -1367,14 +1148,12 @@
+             if a.ndcg_loss:
+                 out['ndcg'] = float(ndcg_lambda_den(y, cv))
+             if a.aux > 0 and a.aux_form == 'listsm':
+-                out['order'] = float(order_loss_den(b['pos'], cv, y, a.aux_prefix, b.get('ow')))
++                out["order"] = float(order_loss_den(b["pos"], cv, y, a.aux_prefix, b.get("ow")))
+             if a.category_loss:
+-                out['cat'] = float(within_category_den(b['c_cat'], y, cv))
+-            if a.gen_head:
+-                out['gen'] = float(gen_rows_den(b))
++                out["cat"] = float(within_category_den(b["c_cat"], y, cv))
+             return out
+ 
+-        if a.duo:
++        if a.duo:                                               
+             loss, terms, moved = duo_step(b, b2, step_loss, model, opt, skipped, step, log, last, dev, a.amp)
+         elif a.accum == 1:
+             loss, terms = step_loss(b, grp if dro is not None else None)
+@@ -1412,17 +1191,11 @@
+             if a.duo and at_end:
+                 for key, tower in (('ema_a', ema.a), ('ema_b', ema.b)):
+                     r[key] = evaluate(tower, va, dev, a.amp, val_key, final=False, **eval_kwargs)
+-            if e5 and at_end and not a.duo:
+-                for key, which in (('ema_collab', 'collab'), ('ema_content', 'content')):
++            if e5 and at_end and not a.duo:                             
++                for key, which in (("ema_collab", "collab"), ("ema_content", "content")):
+                     r[key] = evaluate(Contour(ema, which), va, dev, a.amp, val_key, final=False, **eval_kwargs)
+-            if holds is not None and at_end:
+-                r['ema_hold'] = hold_metrics(
+-                    hold_frames(ema, trs, holds, dev, a.workers, score_budget, a.domain_eval), ref_m
+-                )
+-            extra = ''.join(f' | {k} {json.dumps(v)}' for k, v in r.items() if k.startswith('ema_'))
+-            log(
+-                f'eval step {step}: ema {json.dumps(r["ema"])} | raw {json.dumps(r["raw"])}{extra} ({time.time() - t1:.0f}s)'
+-            )
++            extra = "".join(f" | {k} {json.dumps(v)}" for k, v in r.items() if k.startswith("ema_"))
++            log(f"eval step {step}: ema {json.dumps(r['ema'])} | raw {json.dumps(r['raw'])}{extra} ({time.time() - t1:.0f}s)")
+             if at_end:
+                 c = bounds.index(step) + 1
+                 cyc_res[f'c{c}'] = r
+@@ -1448,40 +1221,12 @@
+     res = {**last, 'weights': 'ema', 'cycles': cyc_res, 'skipped_updates': skipped, **res}
+     save_model(ema, cfg, C.art(f'model_{a.tag}.pt'))
+     if e4 and a.score_test:
+-        passed_gate = 'stopped_by_gate' not in res
+-        export_e4(
+-            ema,
+-            cfg,
+-            a.tag,
+-            dev,
+-            a.workers,
+-            score_budget,
+-            a.aged_scores and passed_gate,
+-            log,
+-            va,
+-            kw,
+-            include_test=passed_gate,
+-        )
+-        if holds is not None and passed_gate:
+-            views = (
+-                (('e5', ema), ('e5c', Contour(ema, 'collab')), ('e5j', Contour(ema, 'content')))
+-                if e5
+-                else ((cfg['arch'], ema),)
+-            )
+-            for prefix, net in views:
+-                frames = hold_frames(net, trs, holds, dev, a.workers, score_budget, a.domain_eval)
+-                out = C.art(f'{prefix}_{a.tag}_hold.parquet')
+-                if not frames:
+-                    log(f'hold-out {prefix}: no hold-out feed in these stores - no file')
+-                    continue
+-                pl.concat(frames).write_parquet(out.with_suffix('.tmp'))
+-                os.replace(out.with_suffix('.tmp'), out)
+-                hm = hold_metrics(frames, ref_m)
+-                res[f'hold_{prefix}'] = hm
+-                log(f'hold-out {prefix}: {json.dumps(hm)} -> {out.name}')
++        passed_gate = "stopped_by_gate" not in res
++        export_e4(ema, cfg, a.tag, dev, a.workers, score_budget, a.aged_scores and passed_gate,
++                  log, va, kw, include_test=passed_gate)
+         if folds is not None and passed_gate:
+             for t, st, f in zip(a.train, trs, folds):
+-                out = C.art(f'{cfg["arch"]}_{a.tag}_oof_{t}.parquet')
++                out = C.art(f"{cfg['arch']}_{a.tag}_oof_{t}.parquet")
+                 fr = score_feeds(ema, st, np.flatnonzero(f != a.user_half), dev, 'off', a.workers, score_budget)
+                 fr.write_parquet(out.with_suffix('.tmp'))
+                 os.replace(out.with_suffix('.tmp'), out)
+@@ -1514,18 +1259,12 @@
+         if cfg.get('future'):
+             kw['future'] = True
+         if cfg.get('offset'):
+-            kw['offset'] = cfg['offset']
+-        if cfg.get('pop_ages'):
+-            kw['pop_age'] = tuple(cfg['pop_ages'])
+-        if cfg.get('domain'):
+-            kw.update(domain='eval', dom_eval=cfg.get('dom_eval', 1.0))
+-        if cfg.get('xhist'):
+-            kw.update(xhist=cfg['xhist_name'], xlen=cfg['xhist'])
+-        if cfg.get('xcand'):
+-            kw['xcand'] = cfg['xcand_name']
+-    split_shifts = [('val', 0)]
++            kw["offset"] = cfg["offset"]
++        if cfg.get("pop_ages"):
++            kw["pop_age"] = tuple(cfg["pop_ages"])
++    split_shifts = [("val", 0)]
+     if include_test:
+-        split_shifts.append(('test', 0))
++        split_shifts.append(("test", 0))
+     if aged:
+         split_shifts.extend((f'val_s{k}', k) for k in (2, 5))
+     for split, shift in split_shifts:
+diff -ruN -x __pycache__ a/avito_ranker_v8/xhist.py b/avito_ranker_v8/xhist.py
+--- a/avito_ranker_v8/xhist.py
++++ /dev/null
+@@ -1,146 +0,0 @@
+-from __future__ import annotations
+-
+-import argparse
+-import json
+-import time
+-
+-import numpy as np
+-import polars as pl
+-
+-from avito_ranker_v2 import common as C
+-
+-H_COLS = ['history__item_id', 'history__item_id__embedding_idx', 'history__category_id', 'history__event_type']
+-
+-
+-def _flat(df: pl.DataFrame, col: str, dtype) -> np.ndarray:
+-    return df[col].explode().drop_nulls().to_numpy().astype(dtype)
+-
+-
+-def read_histories(files: list, with_rows: bool = True, log=print) -> dict:
+-    """feeds of the raw files and their histories as flat arrays (newest first, as stored)"""
+-    meta, parts = [], {k: [] for k in ('item', 'eidx', 'cat', 'typ')}
+-    for n, f in enumerate(files):
+-        df = pl.read_parquet(f, columns=['feed_id', 'user_id', 'timestamp'] + (H_COLS if with_rows else H_COLS[:1]))
+-        meta.append(
+-            (
+-                df['feed_id'].to_numpy().astype(np.int64),
+-                df['user_id'].to_numpy().astype(np.int64),
+-                df['timestamp'].to_numpy().astype(np.int64),
+-                df[H_COLS[0]].list.len().fill_null(0).to_numpy().astype(np.int64),
+-            )
+-        )
+-        parts['item'].append(_flat(df, H_COLS[0], np.int32))
+-        if with_rows:
+-            for key, col, dt in (
+-                ('eidx', H_COLS[1], np.int32),
+-                ('cat', H_COLS[2], np.int8),
+-                ('typ', H_COLS[3], np.int8),
+-            ):
+-                parts[key].append(_flat(df, col, dt))
+-        if (n + 1) % 64 == 0:
+-            log(f'read {n + 1}/{len(files)} files')
+-    out = {k: np.concatenate([m[i] for m in meta]) for i, k in enumerate(('feed_id', 'user', 'ts', 'n'))}
+-    out['off'] = np.r_[0, np.cumsum(out['n'])]
+-    out.update({k: np.concatenate(v) for k, v in parts.items() if v})
+-    if with_rows and not (len(out['item']) == len(out['eidx']) == len(out['cat']) == len(out['typ']) == out['off'][-1]):
+-        raise ValueError('history columns of the raw files have different lengths')
+-    return out
+-
+-
+-def recover(own: np.ndarray, items: np.ndarray, eidx: np.ndarray, xlen: int) -> np.ndarray:
+-    """positions (into the concatenated source events, in their order) of the recovered events: a content vector, an item absent
+-    from the feed's own window, the first occurrence of each item, at most xlen"""
+-    keep = np.flatnonzero((eidx >= 0) & ~np.isin(items, own))
+-    if not len(keep):
+-        return keep
+-    _, first = np.unique(items[keep], return_index=True)
+-    return keep[np.sort(first)[:xlen]]
+-
+-
+-def build(name: str, stores: list, xlen: int = 128, k_feeds: int = 3, log=print) -> dict:
+-    tr = read_histories(C.impression_files('train'), log=log)
+-    order = np.lexsort((tr['feed_id'], tr['ts'], tr['user']))
+-    key = (tr['user'][order] << np.int64(32)) | tr['ts'][order]
+-    row_of = dict(zip(tr['feed_id'].tolist(), range(len(tr['feed_id']))))
+-    off, meta = tr['off'], {}
+-    own_other = {}
+-    for split in ('val', 'test'):
+-        if any(s == split for s in stores):
+-            h = read_histories(C.impression_files(split), with_rows=False, log=log)
+-            own_other[split] = (dict(zip(h['feed_id'].tolist(), range(len(h['feed_id'])))), h['off'], h['item'])
+-    for s in stores:
+-        with np.load(C.STORE / s / 'feeds.npz') as fe:
+-            feed_id, user, ts = (
+-                fe['feed_id'].astype(np.int64),
+-                fe['user_id'].astype(np.int64),
+-                fe['ts'].astype(np.int64),
+-            )
+-        split = 'train' if s.startswith('train') else s
+-        pos = np.searchsorted(key, (user << np.int64(32)) | ts, side='left')
+-        counts = np.zeros(len(feed_id), np.int64)
+-        out_e, out_c, out_t = [], [], []
+-        for i in range(len(feed_id)):
+-            if user[i] <= 0:
+-                continue
+-            src = [
+-                order[p]
+-                for p in range(pos[i] - 1, max(pos[i] - 1 - k_feeds, -1), -1)
+-                if tr['user'][order[p]] == user[i]
+-            ]
+-            if not src:
+-                continue
+-            if split == 'train':
+-                r = row_of[int(feed_id[i])]
+-                own = tr['item'][off[r] : off[r + 1]]
+-            else:
+-                rows, o_off, o_item = own_other[split]
+-                r = rows[int(feed_id[i])]
+-                own = o_item[o_off[r] : o_off[r + 1]]
+-            sl = [slice(off[r], off[r + 1]) for r in src]
+-            items = np.concatenate([tr['item'][x] for x in sl])
+-            eidx = np.concatenate([tr['eidx'][x] for x in sl])
+-            take = recover(own, items, eidx, xlen)
+-            if len(take):
+-                counts[i] = len(take)
+-                out_e.append(eidx[take])
+-                out_c.append(np.concatenate([tr['cat'][x] for x in sl])[take])
+-                out_t.append(np.concatenate([tr['typ'][x] for x in sl])[take])
+-        cat = lambda parts, dt: np.concatenate(parts).astype(dt) if parts else np.zeros(0, dt)
+-        np.savez(
+-            C.STORE / s / f'xhist_{name}.npz',
+-            x_off=np.r_[0, np.cumsum(counts)].astype(np.int64),
+-            eidx=cat(out_e, np.int32),
+-            cat=cat(out_c, np.int8),
+-            typ=cat(out_t, np.int8),
+-        )
+-        named = user > 0
+-        meta[s] = {
+-            'feeds': len(feed_id),
+-            'named': int(named.sum()),
+-            'covered': int((counts > 0).sum()),
+-            'covered_share_of_named': round(float((counts[named] > 0).mean()), 4) if named.any() else 0.0,
+-            'events': int(counts.sum()),
+-            'median_events_covered': float(np.median(counts[counts > 0])) if (counts > 0).any() else 0.0,
+-        }
+-        log(f'{s}: xhist_{name}.npz {meta[s]}')
+-    (C.STORE / f'xhist_{name}.json').write_text(
+-        json.dumps({'name': name, 'xlen': xlen, 'feeds': k_feeds, 'stores': meta}, indent=1)
+-    )
+-    return meta
+-
+-
+-def main(argv=None) -> None:
+-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+-    ap.add_argument('name')
+-    ap.add_argument('--xlen', type=int, default=128)
+-    ap.add_argument('--feeds', type=int, default=3, help='nearest earlier train feeds of the user that are read')
+-    ap.add_argument('--train', action='append', default=None)
+-    ap.add_argument('--no_eval', action='store_true', help='skip the val / test stores')
+-    a = ap.parse_args(argv)
+-    t0 = time.time()
+-    stores = (a.train or [f'train_{i}_{i + 32}' for i in range(0, 512, 32)]) + ([] if a.no_eval else ['val', 'test'])
+-    build(a.name, stores, a.xlen, a.feeds, log=lambda m: print(f'[{time.time() - t0:6.0f}s] xhist: {m}', flush=True))
+-
+-
+-if __name__ == '__main__':
+-    main()
+diff -ruN -x __pycache__ a/scripts/run_e4.sh b/scripts/run_e4.sh
+--- a/scripts/run_e4.sh	2026-12-13 02:56:17
++++ b/scripts/run_e4.sh	2026-12-13 03:25:00
+@@ -9,7 +9,7 @@
+ export OMP_NUM_THREADS="${OMP_NUM_THREADS:-2}"
+ PYTHON=${PYTHON:-$ROOT/avito-ranker-v2/.venv/bin/python}
+ 
+-arm=${1:?usage: run_e4.sh control\|category\|stats\|stats_recipe\|stats_enhanced\|stats_relations\|stats_heads\|stats_crosspop\|stats_geometry\|stats_refine\|stats_distill\|stats_calibrated\|stats_calibrated_age\|boost_cal\|e10\|e10gen\|e11\|stats_calibrated_age_b\|e5_gate\|e5_fixed\|e5L\|e5L_nomix\|e7_intent\|e7_dro\|e7_ndcg\|e5_router\|e7v2\|e7v3\|e9\|s9\|s9_nosib\|s9_nohb\|s9_noobj\|s10\|s10_nokd\|s10_nohyp\|sf398\|sfbase\|kdstu\|du0\|du0c\|aa_g1\|aa_g1c\|aa_e7\|duo_e7\|joint_free\|joint_shared SEED [trainer options]}
++arm=${1:?usage: run_e4.sh control\|category\|stats\|stats_recipe\|stats_enhanced\|stats_relations\|stats_heads\|stats_crosspop\|stats_geometry\|stats_refine\|stats_distill\|stats_calibrated\|stats_calibrated_age\|boost_cal\|e10\|stats_calibrated_age_b\|e5_gate\|e5_fixed\|e5L\|e5L_nomix\|e7_intent\|e7_dro\|e7_ndcg\|e5_router\|e7v2\|e7v3\|e9\|s9\|s9_nosib\|s9_nohb\|s9_noobj\|s10\|s10_nokd\|s10_nohyp\|sf398\|sfbase\|kdstu\|du0\|du0c\|aa_g1\|aa_g1c\|aa_e7\|duo_e7\|joint_free\|joint_shared SEED [trainer options]}
+ seed=${2:?pass a seed}
+ shift 2
+ enhanced=(--click_form vs_negatives --aux 5 --stats --stats_drop 0.30 --aged_scores
+@@ -187,28 +187,6 @@
+                --refine_k 32 --refine_layers 2 --ens_heads 4 --ens_keep 0.75 --ens_member_loss 1.0 --hyper 16
+                --group_tokens 96 --sibling --hier_slate --hyper_blocks 16 --cat_head --category_loss 0.5 --ndcg_loss 0.3
+                --complement 1.0 --content_deep 0.5) ;;
+-  e10gen) arch=e5   # I614 E10-GEN: the E10 recipe + the training-only diffusion head (I515) on the collaborative user token
+-        flags=(--calibrated --crosspop --pop_age 2 4 6 8 10 --stats_drop 0.30 --cdrop 0.5 --time_context --numeric_encoding
+-               --d 256 --heads 8 --lmax 256 --layers 3 --decoder_layers 4 --jx_layers 6 --metrics 4 --metric_dim 32
+-               --nearest 0 --cross_relations --click_form vs_negatives --aux 5 --pos_dropout 1
+-               --cycles 5 --continuous_lr --warmup 1500 --ema 0.9996 --wd 0.05 --e5_deep 1.0 --e5_gate maturity
+-               --budget "${E10_BUDGET:-90000}" --score_budget 16000 --official_eval --bf16_seeded_eval --gate 0 --feature_mixer 8
+-               --refine_k 32 --refine_layers 2 --ens_heads 4 --ens_keep 0.75 --ens_member_loss 1.0 --hyper 16
+-               --group_tokens 96 --sibling --hier_slate --hyper_blocks 16 --cat_head --category_loss 0.5 --ndcg_loss 0.3
+-               --complement 1.0 --content_deep 0.5 --gen_head "${GEN_HEAD:-diff}") ;;
+-  e11)  arch=e5
+-        flags=(--calibrated --crosspop --pop_age 2 4 6 8 10 --stats_drop 0.30 --cdrop 0.5 --time_context --numeric_encoding
+-               --d 256 --heads 8 --lmax 256 --layers 3 --decoder_layers 4 --jx_layers 6 --metrics 4 --metric_dim 32
+-               --nearest 0 --cross_relations --click_form vs_negatives --aux 5 --pos_dropout 1
+-               --cycles 5 --continuous_lr --warmup 1500 --ema 0.9996 --wd 0.05 --e5_deep 1.0 --e5_gate maturity
+-               --budget "${E10_BUDGET:-90000}" --score_budget 16000 --official_eval --bf16_seeded_eval --gate 0 --feature_mixer 8
+-               --refine_k 32 --refine_layers 2 --ens_heads 4 --ens_keep 0.75 --ens_member_loss 1.0 --hyper 16
+-               --group_tokens 96 --sibling --hier_slate --hyper_blocks 16 --cat_head --category_loss 0.5 --ndcg_loss 0.3
+-               --complement 1.0 --content_deep 0.5 --accum "${SF_ACCUM:-${E11_ACCUM:-1}}"
+-               --domain "${E11_DOM:-pc}" --domain_eval 1.0 --order_weights "${E11_OW:-det1}" --mass_flags --dom_cdrop
+-               --holdout "${E11_HOLD:-h30}" --cool "${E11_COOL:-0.2}" --cool_aux "${E11_COOL_AUX:-0.2}" --cool_dose "${E11_DOSE:-0.02}")
+-        [ -z "${E11_XHIST:-}" ] || flags+=(--xhist "$E11_XHIST" --xlen "${E11_XLEN:-128}")
+-        [ -z "${E11_XCAND:-}" ] || flags+=(--xcand "$E11_XCAND") ;;
+   joint_free) arch=jx; flags=("${joint[@]}") ;;
+   joint_shared) arch=jx; flags=("${joint[@]}" --relation_form shared) ;;
+   *) echo "unknown arm: $arm" >&2; exit 2 ;;
+diff -ruN -x __pycache__ a/tests/test_e10gen.py b/tests/test_e10gen.py
+--- a/tests/test_e10gen.py
++++ /dev/null
+@@ -1,156 +0,0 @@
+-from __future__ import annotations
+-
+-import numpy as np
+-import polars as pl
+-import pytest
+-import torch
+-
+-from avito_ranker_v2 import common as C
+-from avito_ranker_v8 import train
+-from avito_ranker_v8.crosspop import COUNTS, build as build_crosspop
+-from avito_ranker_v8.e4 import E4Store
+-from avito_ranker_v8.e5 import N_RAW, FusionRanker
+-from avito_ranker_v8.gen import gen_rows_den, pick_clicks
+-
+-from test_e10 import COMPLEMENT, E8_TINY
+-from test_sf import COMMON
+-
+-BASE = dict(
+-    d=24,
+-    heads=4,
+-    dropout=0,
+-    lmax=32,
+-    metrics=2,
+-    metric_dim=8,
+-    numeric_encoding=True,
+-    time_context=True,
+-    calibrated=True,
+-    aux=True,
+-    metric_bias=False,
+-)
+-E4_CFG = dict(BASE, arch='e4', n_x=N_RAW + len(COUNTS), layers=1, decoder_layers=1, cross_relations=True, nearest=0)
+-JX_CFG = dict(BASE, arch='jx', n_x=N_RAW, layers=2, nearest=0, relation_form='typed')
+-
+-
+-def _pair(mode='diff', seed=3):
+-    torch.manual_seed(seed)
+-    control = FusionRanker(e4=E4_CFG, jx=JX_CFG)
+-    torch.manual_seed(seed)
+-    model = FusionRanker(e4=dict(E4_CFG, gen_head=mode), jx=JX_CFG)
+-    return control, model
+-
+-
+-def _batch(store, idx):
+-    b = store.batch(np.asarray(idx), 'cpu')
+-    b.pop('xc_alt', None)
+-    return b
+-
+-
+-@pytest.mark.parametrize('mode', ['diff', 'nce'])
+-def test_head_leaves_weights_and_scores_paired(env, mode):
+-    build_crosspop(chunk=1)
+-    control, model = _pair(mode)
+-    sd, sd0 = model.state_dict(), control.state_dict()
+-    extra = set(sd) - set(sd0)
+-    assert extra and all(k.startswith('collab.gen.') for k in extra) and set(sd0) <= set(sd)
+-    for key, value in sd0.items():
+-        torch.testing.assert_close(value, sd[key], atol=0, rtol=0)
+-    b = _batch(E4Store(C.STORE / 'val', 32, crosspop=True), np.arange(8))
+-    control.eval()
+-    model.eval()
+-    with torch.no_grad():
+-        p, p0 = model.parts(b), control.parts(b)
+-    for key in ('score', 's_e', 's_j', 'order_e', 'order_j', 'gate'):
+-        torch.testing.assert_close(p[key], p0[key], atol=0, rtol=0)
+-    assert model.collab._gen_ctx is None
+-    again = FusionRanker.from_cfg(model.cfg)
+-    assert again.collab.gen is not None and again.content.gen is None and model.cfg['e4']['gen_head'] == mode
+-
+-
+-@pytest.mark.parametrize('mode', ['diff', 'nce'])
+-def test_head_trains_the_collaborative_encoder_only(env, mode):
+-    build_crosspop(chunk=1)
+-    _, model = _pair(mode)
+-    model.train()
+-    b = _batch(E4Store(C.STORE / 'train_0_1', 32, crosspop=True), np.arange(16))
+-    model.parts(b)
+-    state, ce = model.collab._gen_ctx
+-    assert state.shape == (16, 24) and ce.shape[-1] == 128
+-    gen = torch.Generator().manual_seed(5)
+-    before = torch.get_rng_state()
+-    terms = model.collab.gen(state, ce, b, gen)
+-    assert torch.equal(before, torch.get_rng_state())
+-    assert (terms['gen'] > 0) == (mode == 'diff') and terms['disc'] > 0
+-    (terms['gen'] + terms['disc']).backward()
+-    c = model.collab
+-    assert any(p.grad is not None and p.grad.abs().sum() > 0 for p in c.blocks.parameters())
+-    assert all(
+-        p.grad is None
+-        for p in [
+-            *c.decoder.parameters(),
+-            *c.mlp.parameters(),
+-            *model.content.parameters(),
+-            *model.gate_net.parameters(),
+-        ]
+-    )
+-
+-
+-def test_rows_den_matches_pick_clicks(env):
+-    build_crosspop(chunk=1)
+-    b = _batch(E4Store(C.STORE / 'train_0_1', 32, crosspop=True), np.arange(16))
+-    rows, _ = pick_clicks(b, torch.Generator().manual_seed(0))
+-    assert float(gen_rows_den(b)) == rows.numel() > 2
+-
+-
+-def test_e10gen_trains_resumes_exports_and_moves_the_encoder(env, capsys):
+-    build_crosspop(chunk=1)
+-    base = COMMON + E8_TINY + COMPLEMENT
+-    gen = base + ['--gen_head', 'diff', '--tag', 'e10g']
+-    assert train.main(gen + ['--stop_at', '4']) == {'stopped_at': 4}
+-    out = capsys.readouterr().out
+-    assert (
+-        'E10-GEN generative head diff (I614): gen_w 0.02, gen_disc 0.1, on the collaborative contour user token' in out
+-    )
+-    res = train.main(gen + ['--resume', '--score_test'])
+-    out = capsys.readouterr().out
+-    assert 'resumed from step 4' in out and not res['skipped_updates']
+-    for pre in ('e5', 'e5c', 'e5j'):
+-        for split in ('val', 'test'):
+-            df = pl.read_parquet(C.art(f'{pre}_e10g_{split}.parquet'))
+-            assert df.height > 0 and df['score'].is_finite().all()
+-    model, cfg = train.load_model('e10g', 'cpu')
+-    assert cfg['e4']['gen_head'] == 'diff' and model.collab.gen is not None
+-    train.main(base + ['--tag', 'e10c'])
+-    control, _ = train.load_model('e10c', 'cpu')
+-    enc = lambda m: torch.cat([p.detach().flatten() for p in m.collab.blocks.parameters()])
+-    assert (enc(model) - enc(control)).abs().max() > 1e-5
+-
+-
+-def test_e10gen_accum_rescales_the_head(env, monkeypatch):
+-    """with --accum 2 the chunk factor of the head = chunk rows / (batch rows x feed share): the weighted chunk means sum to the
+-    whole-batch mean of the head's terms (the diff draws differ per chunk, so the check is on the factor arithmetic)"""
+-    build_crosspop(chunk=1)
+-    seen = []
+-    real = train.accum_step
+-
+-    def spy(b, step_loss, n, *args, norms=None, **kw):
+-        whole = norms(b)
+-        out = real(b, step_loss, n, *args, norms=norms, **kw)
+-        seen.append((whole, out[1]))
+-        return out
+-
+-    monkeypatch.setattr(train, 'accum_step', spy)
+-    res = train.main(
+-        COMMON + E8_TINY + COMPLEMENT + ['--gen_head', 'diff', '--tag', 'e10ga', '--accum', '2', '--stop_at', '4']
+-    )
+-    assert res == {'stopped_at': 4} and len(seen) == 4
+-    for whole, terms in seen:
+-        assert whole['gen'] >= 1 and {'gen', 'gen_disc', 'complement'} <= set(terms), terms
+-        assert terms['gen'] > 0 and terms['gen_disc'] > 0
+-
+-
+-def test_trainer_rejects_bad_combinations(env):
+-    with pytest.raises(SystemExit):
+-        train.main(['--arch', 'jx', '--train', 'train_0_1', '--gen_head', 'diff', '--device', 'cpu'])
+-    with pytest.raises(SystemExit):
+-        train.main(COMMON + ['--gen_head', 'nce', '--gen_w', '0', '--gen_disc', '0', '--tag', 'bad'])
+diff -ruN -x __pycache__ a/tests/test_e11.py b/tests/test_e11.py
+--- a/tests/test_e11.py
++++ /dev/null
+@@ -1,628 +0,0 @@
+-from __future__ import annotations
+-
+-import json
+-import os
+-import pathlib
+-import subprocess
+-
+-import numpy as np
+-import polars as pl
+-import pytest
+-import torch
+-
+-from avito_ranker_v2 import common as C
+-from avito_ranker_v7.train import plan_batches
+-from avito_ranker_v8 import domain, train, xhist
+-from avito_ranker_v8.crosspop import COUNTS, build as build_crosspop
+-from avito_ranker_v8.domain import MASS_Q, N_MASS, X_SRC, band_weights, cool_plan, hold_metrics, mass_flags, plan_view
+-from avito_ranker_v8.e4 import E4Store, augment
+-from avito_ranker_v8.e5 import N_RAW, FusionRanker
+-
+-from test_accum_exact import DET, _grads_of_first_step, _max_rel
+-from test_e10 import COMPLEMENT, E8_TINY
+-from test_sf import COMMON, _last
+-
+-BASE = dict(
+-    d=24,
+-    heads=4,
+-    dropout=0,
+-    lmax=32,
+-    metrics=2,
+-    metric_dim=8,
+-    numeric_encoding=True,
+-    time_context=True,
+-    calibrated=True,
+-    aux=True,
+-    metric_bias=False,
+-)
+-E4_CFG = dict(BASE, arch='e4', n_x=N_RAW + len(COUNTS), layers=1, decoder_layers=1, cross_relations=True, nearest=0)
+-JX_CFG = dict(BASE, arch='jx', n_x=N_RAW, layers=2, nearest=0, relation_form='typed')
+-DATA = dict(domain=True, mass_flags=True)
+-TRAIN = ('train_0_1', 'train_1_2')
+-SHRINK11 = [
+-    '--d',
+-    '24',
+-    '--heads',
+-    '4',
+-    '--lmax',
+-    '32',
+-    '--layers',
+-    '1',
+-    '--decoder_layers',
+-    '1',
+-    '--jx_layers',
+-    '2',
+-    '--metrics',
+-    '2',
+-    '--metric_dim',
+-    '8',
+-    '--pop_age',
+-    '2',
+-    '4',
+-    '--refine_k',
+-    '8',
+-    '--refine_layers',
+-    '1',
+-    '--hyper',
+-    '4',
+-    '--feature_mixer',
+-    '2',
+-    '--group_tokens',
+-    '24',
+-    '--hyper_blocks',
+-    '4',
+-    '--ens_heads',
+-    '2',
+-    '--budget',
+-    '600',
+-    '--score_budget',
+-    '600',
+-    '--cycles',
+-    '2',
+-    '--max_steps',
+-    '8',
+-    '--warmup',
+-    '2',
+-    '--ckpt_every',
+-    '4',
+-    '--eval_every',
+-    '100',
+-    '--workers',
+-    '1',
+-    '--device',
+-    'cpu',
+-    '--amp',
+-    'off',
+-    '--gate',
+-    '0',
+-]
+-E11 = [
+-    '--domain',
+-    't',
+-    '--mass_flags',
+-    '--dom_cdrop',
+-    '--order_weights',
+-    't',
+-    '--holdout',
+-    't',
+-    '--cool',
+-    '0.5',
+-    '--cool_aux',
+-    '0.2',
+-    '--cool_dose',
+-    '0.5',
+-]
+-
+-
+-@pytest.fixture(scope='module')
+-def tables(env):
+-    """a detector table for the synthetic train feeds -> dom_t / order_w_t / hold_t in both train stores"""
+-    build_crosspop(chunk=1)
+-    rng = np.random.default_rng(5)
+-    ids = np.concatenate([np.load(C.STORE / t / 'feeds.npz')['feed_id'] for t in TRAIN]).astype(np.int64)
+-    pc = np.where(rng.random(len(ids)) < 0.4, rng.uniform(0.9, 1.0, len(ids)), rng.uniform(0.0, 0.4, len(ids))).astype(
+-        np.float32
+-    )
+-    table = pl.DataFrame({'feed_id': ids, 'pc': pc, 'p': np.clip(pc + 0.05, 0, 1).astype(np.float32)})
+-    meta = domain.build(
+-        't',
+-        table,
+-        'pc',
+-        list(TRAIN),
+-        order_col='p',
+-        order_name='t',
+-        holdout=12,
+-        hold_min=0.9,
+-        hold_name='t',
+-        log=lambda m: None,
+-    )
+-    return table, meta
+-
+-
+-def _fusion(seed=3, **data):
+-    torch.manual_seed(seed)
+-    return FusionRanker(
+-        e4=dict(E4_CFG, **data),
+-        jx=dict(JX_CFG, **{k: v for k, v in data.items() if k != 'xcand'}),
+-        domain=bool(data.get('domain')),
+-    )
+-
+-
+-def _batch(store, idx):
+-    b = store.batch(np.asarray(idx), 'cpu')
+-    b.pop('xc_alt', None)
+-    return b
+-
+-
+-def test_mass_flags_mark_the_floor_the_ceiling_and_no_data():
+-    q = np.array(MASS_Q)
+-    rows = np.stack([1 / q, 1 - 1 / q, np.zeros(5), np.full(5, 0.5), 1 / q + 2e-3]).astype(np.float16)
+-    xc = torch.from_numpy(np.concatenate([rows, np.ones((5, 3), np.float16)], axis=1))[None]
+-    valid = torch.tensor([[True, True, True, True, True]])
+-    f = mass_flags(xc, valid)[0]
+-    assert f.shape == (5, N_MASS)
+-    assert f[0].tolist() == [1] * 5 + [0] * 5 + [0, 0]
+-    assert f[1].tolist() == [0] * 5 + [1] * 5 + [0, 0]
+-    assert f[2].tolist() == [0] * 10 + [1, 1]
+-    assert f[3].sum() == 0 and f[4].sum() == 0
+-    assert mass_flags(xc, torch.zeros(1, 5, dtype=torch.bool)).abs().sum() == 0
+-
+-
+-def test_data_inputs_start_as_the_network_without_them(tables):
+-    st = E4Store(C.STORE / 'train_0_1', 32, crosspop=True, domain='t')
+-    control, model = _fusion(), _fusion(**DATA)
+-    a, b = control.state_dict(), model.state_dict()
+-    assert set(a) < set(b) and all(torch.equal(a[k], b[k]) for k in a)
+-    new = sorted(set(b) - set(a))
+-    assert (
+-        all(float(b[k].abs().sum()) == 0 for k in new)
+-        and any('dom_w' in k for k in new)
+-        and any('mass' in k for k in new)
+-    )
+-    control.eval()
+-    model.eval()
+-    batch = _batch(st, [3, 9, 20, 41])
+-    assert float(batch['dom'].max()) > 0.5
+-    with torch.no_grad():
+-        pa, pb = control.parts(batch), model.parts(batch)
+-    for key in ('score', 's_e', 's_j', 'gate'):
+-        torch.testing.assert_close(pb[key], pa[key], atol=0, rtol=0)
+-    again = FusionRanker.from_cfg({'arch': 'e5', 'e4': model.collab.cfg, 'jx': model.content.cfg, 'domain': True})
+-    assert set(again.state_dict()) == set(b)
+-
+-
+-def test_domain_and_flags_reach_both_contours_and_the_gate(tables):
+-    st = E4Store(C.STORE / 'train_0_1', 32, crosspop=True, domain='t')
+-    model = _fusion(**DATA).eval()
+-    batch = _batch(st, [3, 9, 20, 41])
+-    batch['xc'][:, 0, 4] = 1 / 62
+-    with torch.no_grad():
+-        for cond in (model.collab.cond, model.content.cond):
+-            for p in (cond.dom_u, cond.dom_c, cond.mass):
+-                p.normal_(std=0.5)
+-        model.dom_w.normal_(std=0.5)
+-        model.gate_net[2].weight.normal_(std=0.5)
+-        low, high = model.parts(dict(batch, dom=torch.zeros(4))), model.parts(dict(batch, dom=torch.ones(4)))
+-    v = batch['c_valid']
+-    for key in ('s_e', 's_j', 'gate'):
+-        assert float((high[key] - low[key])[v].abs().max()) > 1e-4, key
+-    model.zero_grad()
+-    model.train()
+-    p = model.parts(dict(batch, dom=torch.full((4,), 0.7)))
+-    (p['score'][v].square().mean() + p['s_e'][v].square().mean() + p['s_j'][v].square().mean()).backward()
+-    for cond in (model.collab.cond, model.content.cond):
+-        for name in ('dom_u', 'dom_c', 'mass'):
+-            assert float(getattr(cond, name).grad.abs().sum()) > 0, name
+-    assert float(model.dom_w.grad.abs().sum()) > 0
+-    with pytest.raises(ValueError, match='domain='):
+-        model.parts({k: t for k, t in batch.items() if k != 'dom'})
+-
+-
+-def test_extra_columns_never_reach_the_content_contour(tables):
+-    rng = np.random.default_rng(1)
+-    for t in TRAIN:
+-        n = len(np.load(C.STORE / t / 'cand.npz')['item'])
+-        np.save(C.STORE / t / 'xcand_t.npy', rng.normal(size=(n, 3)).astype(np.float16))
+-    st = E4Store(C.STORE / 'train_0_1', 32, crosspop=True, domain='t', xcand='t')
+-    control, model = _fusion(**DATA), _fusion(xcand=3, **DATA)
+-    assert model.content.cond.xcand is None and model.collab.cond.xcand is not None
+-    shared = control.state_dict()
+-    assert all(torch.equal(shared[k], model.state_dict()[k]) for k in shared)
+-    batch = _batch(st, [3, 9, 20, 41])
+-    model.eval()
+-    with torch.no_grad():
+-        model.collab.cond.xcand[2].weight.normal_(std=0.5)
+-        one = model.parts(batch)
+-        two = model.parts(dict(batch, xk=batch['xk'] + 1.0))
+-    v = batch['c_valid']
+-    torch.testing.assert_close(two['s_j'], one['s_j'], atol=0, rtol=0)
+-    assert float((two['s_e'] - one['s_e'])[v].abs().max()) > 1e-5
+-    assert float(batch['xk'][~v].abs().sum()) == 0
+-    from avito_ranker_v8.joint import JointRanker
+-
+-    direct = JointRanker(**{k: v for k, v in JX_CFG.items() if k != 'arch'}, domain=True, xcand=3)
+-    assert direct.cond.xcand is None and 'xcand' not in direct.cfg
+-
+-
+-def test_trainer_gives_the_extra_columns_to_the_collaborative_contour_only(tables):
+-    rng = np.random.default_rng(2)
+-    for t in TRAIN + ('val', 'test'):
+-        n = len(np.load(C.STORE / t / 'cand.npz')['item'])
+-        np.save(C.STORE / t / 'xcand_t.npy', rng.normal(size=(n, 3)).astype(np.float16))
+-    res = train.main(COMMON + E8_TINY + COMPLEMENT + ['--xcand', 't', '--tag', 'e11k', '--score_test'])
+-    model, cfg = train.load_model('e11k', 'cpu')
+-    assert not res['skipped_updates'] and cfg['xcand'] == 3 and cfg['xcand_name'] == 't' and cfg['e4']['xcand'] == 3
+-    assert 'xcand' not in cfg['jx'] and model.content.cond is None and model.collab.cond.xcand is not None
+-    assert float(model.collab.cond.xcand[2].weight.abs().sum()) > 0
+-    assert pl.read_parquet(C.art('e5c_e11k_test.parquet'))['score'].is_finite().all()
+-
+-
+-def test_domain_tables(tables):
+-    table, meta = tables
+-    want = dict(zip(table['feed_id'].to_list(), table['pc'].to_list()))
+-    held = 0
+-    for t in TRAIN:
+-        st = E4Store(C.STORE / t, 32, crosspop=True, domain='t', order_w='t')
+-        np.testing.assert_allclose(st.dom, [want[int(f)] for f in st.feed_id], atol=1e-7)
+-        np.testing.assert_allclose(st.order_w, np.clip(1 - (st.dom + 0.05), 0, 1), atol=1e-6)
+-        hold = domain.load_hold(C.STORE / t, 't', st)
+-        assert (st.dom[hold] >= 0.9).all() and (st.npos[hold] > 0).all() and (st.M[hold] >= 5).all()
+-        held += int(hold.sum())
+-        idx = np.array([7, 0, 33])
+-        np.testing.assert_array_equal(st.batch_np(idx)['dom'], st.dom[idx])
+-    assert (
+-        held == 12 == meta['holdout']['feeds']
+-        and json.loads((C.STORE / 'domain_t.json').read_text())['holdout']['feeds'] == 12
+-    )
+-    val = E4Store(C.STORE / 'val', 32, crosspop=True, domain='t', dom_eval=0.8)
+-    assert set(val.batch_np(np.arange(4))['dom'].tolist()) == {np.float32(0.8)}
+-    assert 'dom' not in E4Store(C.STORE / 'val', 32, crosspop=True).batch_np(np.arange(4))
+-    domain.build('t2', table, 'pc', list(TRAIN), holdout=12, hold_min=0.9, hold_name='t2', log=lambda m: None)
+-    for t in TRAIN:
+-        np.testing.assert_array_equal(np.load(C.STORE / t / 'hold_t2.npy'), np.load(C.STORE / t / 'hold_t.npy'))
+-    with pytest.raises(ValueError, match='eligible'):
+-        domain.build('t3', table, 'pc', list(TRAIN), holdout=10**6, hold_name='t3', log=lambda m: None)
+-    with pytest.raises(ValueError, match='wrong table'):
+-        domain.build('t3', table.head(5), 'pc', list(TRAIN), log=lambda m: None)
+-
+-
+-def test_hold_metrics_and_band_weights():
+-    m, ref = np.array([5, 5, 5, 200]), np.array([5, 200, 200, 200])
+-    w = band_weights(m, ref)
+-    assert abs(w.mean() - 1) < 1e-12 and abs(w[3] / w[0] - 9) < 1e-9
+-    df = pl.DataFrame(
+-        {
+-            'feed_id': [1, 1, 2, 2, 2, 3, 3],
+-            'score': [2.0, 1.0, 0.1, 0.2, 0.3, 1.0, 0.0],
+-            'target': [1, 0, 1, 0, 0, 0, 0],
+-        }
+-    )
+-    out = hold_metrics([df], np.array([2, 2, 3]))
+-    assert out['hold_feeds'] == 2 and abs(out['hold'] - (1 + 0.5) / 2) < 1e-5 and 'hold_w' in out
+-    assert hold_metrics([]) == {'hold': None, 'hold_feeds': 0}
+-
+-
+-def test_test_domain_feeds_keep_full_lists(tables):
+-    st = E4Store(C.STORE / 'train_0_1', 32, crosspop=True, domain='t')
+-    idx = np.arange(24)
+-
+-    def run(keep):
+-        b = _batch(st, idx)
+-        augment(b, 0.9, 0.3, torch.Generator().manual_seed(11), keep)
+-        return b
+-
+-    plain, zero = run(None), run(torch.zeros(len(idx)))
+-    assert torch.equal(plain['c_valid'], zero['c_valid']) and torch.equal(plain['xc'], zero['xc'])
+-    full = run(torch.ones(len(idx)))
+-    assert torch.equal(full['c_valid'], _batch(st, idx)['c_valid']) and torch.equal(full['xc'], plain['xc'])
+-    assert int(plain['c_valid'].sum()) < int(full['c_valid'].sum())
+-    half = run(torch.full((len(idx),), 0.5))
+-    assert int(plain['c_valid'].sum()) < int(half['c_valid'].sum()) <= int(full['c_valid'].sum())
+-
+-
+-def test_cool_plan_replaces_only_cooldown_steps_with_test_domain_batches(tables):
+-    stores = [E4Store(C.STORE / t, 32, crosspop=True, domain='t') for t in TRAIN]
+-    holds = [domain.load_hold(C.STORE / t, 't', st) for t, st in zip(TRAIN, stores)]
+-    rng = np.random.default_rng(0)
+-    plan = [(i, bb, ep) for ep in range(2) for i, st in enumerate(stores) for bb in plan_batches(st, 600, rng, max_b=8)]
+-    first, new, n = cool_plan(plan, stores, holds, 0.5, 0.5, 0.5, 600, 8, 7, plan_batches)
+-    assert first == len(plan) - round(len(plan) * 0.5) + 1 and len(new) == len(plan) and 0 < n < len(plan) - first + 1
+-    changed = [s for s in range(len(plan)) if new[s] is not plan[s]]
+-    assert len(changed) == n and min(changed) >= first - 1
+-    for s in changed:
+-        i, bb, ep = new[s]
+-        assert (stores[i].dom[bb] >= 0.5).all() and not holds[i][bb].any() and ep == plan[-1][2]
+-    again = cool_plan(plan, stores, holds, 0.5, 0.5, 0.5, 600, 8, 7, plan_batches)
+-    assert again[0] == first and all(x[0] == y[0] and np.array_equal(x[1], y[1]) for x, y in zip(again[1], new))
+-    assert cool_plan(plan, stores, holds, 0.5, 0.0, 0.5, 600, 8, 7, plan_batches)[1] is plan
+-    with pytest.raises(ValueError, match='nothing to draw'):
+-        cool_plan(plan, stores, holds, 0.5, 0.5, 1.5, 600, 8, 7, plan_batches)
+-
+-
+-def test_e11_trains_resumes_and_exports(tables, capsys, monkeypatch):
+-    trained, order_w = [], []
+-    real_batch = E4Store.batch_np
+-
+-    def spy(self, idx, epoch=None, **kw):
+-        if epoch is not None and self.is_train:
+-            trained.append((self.feed_id[np.asarray(idx)].copy(), self.dom[np.asarray(idx)].copy()))
+-        return real_batch(self, idx, **({} if epoch is None else {'epoch': epoch}), **kw)
+-
+-    monkeypatch.setattr(E4Store, 'batch_np', spy)
+-    real_accum = train.accum_step
+-    monkeypatch.setattr(train, 'accum_step', lambda *a, **k: (order_w.append(None), real_accum(*a, **k))[1])
+-    args = COMMON + E8_TINY + COMPLEMENT + E11 + ['--accum', '2', '--score_test']
+-    res = train.main(args + ['--tag', 'e11t'])
+-    out = capsys.readouterr().out
+-    assert (
+-        'E11 data recipe (I616): domain t' in out
+-        and 'cool-down from step 5 of 8' in out
+-        and 'holdout t: 12 train feeds' in out
+-    )
+-    assert not res['skipped_updates'] and len(order_w) == 8
+-    held = np.concatenate(
+-        [np.load(C.STORE / t / 'feeds.npz')['feed_id'][np.load(C.STORE / t / 'hold_t.npy')] for t in TRAIN]
+-    )
+-    seen = np.concatenate([f for f, _ in trained])
+-    assert len(seen) and not np.isin(seen, held).any()
+-    assert any((d >= 0.5).all() for _, d in trained[len(trained) // 2 :])
+-    for pre in ('e5', 'e5c', 'e5j'):
+-        for split in ('val', 'test'):
+-            df = pl.read_parquet(C.art(f'{pre}_e11t_{split}.parquet'))
+-            assert df.height > 0 and df['score'].is_finite().all()
+-        hold = pl.read_parquet(C.art(f'{pre}_e11t_hold.parquet'))
+-        assert set(hold['feed_id'].unique().to_list()) == set(held.tolist()) and hold['score'].is_finite().all()
+-        assert res[f'hold_{pre}']['hold_feeds'] == 12 and 0 < res[f'hold_{pre}']['hold'] <= 1
+-    assert all('ema_hold' in c for c in res['cycles'].values())
+-    cfg = torch.load(C.art('model_e11t.pt'), map_location='cpu', weights_only=False)['cfg']
+-    assert (
+-        cfg['domain']
+-        and cfg['dom_eval'] == 1.0
+-        and cfg['e4']['mass_flags']
+-        and cfg['jx']['domain']
+-        and 'xcand' not in cfg['jx']
+-    )
+-
+-    before = pl.read_parquet(C.art('e5_e11t_val.parquet'))
+-    train.main(['--predict_e4', 'e11t', '--device', 'cpu', '--workers', '1', '--score_budget', '600'])
+-    np.testing.assert_allclose(
+-        pl.read_parquet(C.art('e5_e11t_val.parquet'))['score'].to_numpy(), before['score'].to_numpy(), atol=1e-5
+-    )
+-
+-    train.main(
+-        ['--predict_e4', 'e11t', '--predict_dom', '0', '--device', 'cpu', '--workers', '1', '--score_budget', '600']
+-    )
+-    np.testing.assert_allclose(
+-        pl.read_parquet(C.art('e5_e11t_val.parquet'))['score'].to_numpy(), before['score'].to_numpy(), atol=1e-5
+-    )
+-    as_prod = pl.read_parquet(C.art('e5_e11t_d000_val.parquet'))
+-    assert (
+-        as_prod.height == before.height
+-        and float(np.abs(as_prod['score'].to_numpy() - before['score'].to_numpy()).max()) > 1e-6
+-    )
+-
+-    train.main(args + ['--tag', 'e11r', '--stop_at', '4'])
+-    train.main(args + ['--tag', 'e11r', '--resume'])
+-    a, b = (
+-        torch.load(C.art(f'model_{t}.pt'), map_location='cpu', weights_only=False)['state'] for t in ('e11t', 'e11r')
+-    )
+-    for k in a:
+-        torch.testing.assert_close(b[k], a[k], atol=1e-5, rtol=1e-4)
+-
+-
+-def test_cooldown_lowers_the_order_weight_only_in_its_window(tables):
+-    base = COMMON + E8_TINY + COMPLEMENT + ['--domain', 't', '--cool_dose', '0']
+-
+-    def run(tag, extra):
+-        train.main(base + extra + ['--tag', tag, '--stop_at', '4'])
+-        mid = torch.load(C.art(f'ckpt_{tag}.pt'), map_location='cpu', weights_only=False)['model']
+-        train.main(base + extra + ['--tag', tag, '--resume'])
+-        return mid, torch.load(C.art(f'model_{tag}.pt'), map_location='cpu', weights_only=False)['state']
+-
+-    (m0, f0), (m1, f1), (m2, f2) = (
+-        run('cw0', []),
+-        run('cw1', ['--cool', '0.5', '--cool_aux', '1.0']),
+-        run('cw2', ['--cool', '0.5']),
+-    )
+-    same = lambda a, b: all(torch.equal(a[k], b[k]) for k in a)
+-    assert same(m0, m1) and same(f0, f1)
+-    assert same(m0, m2) and not same(f0, f2)
+-
+-
+-def test_holdout_feeds_are_read_with_the_domain_of_the_test(tables):
+-    st = E4Store(C.STORE / 'train_0_1', 32, crosspop=True, domain='t')
+-    model = _fusion(**DATA).eval()
+-    with torch.no_grad():
+-        for cond in (model.collab.cond, model.content.cond):
+-            cond.dom_c.normal_(std=0.5)
+-            cond.dom_u.normal_(std=0.5)
+-    feeds = np.flatnonzero(st.dom < 0.4)[:6]
+-    own = train.score_feeds(model, st, feeds, 'cpu', 'off', 1, 600)
+-    forced = train.score_feeds(model, st, feeds, 'cpu', 'off', 1, 600, dom=1.0)
+-    assert float(np.abs(own['score'].to_numpy() - forced['score'].to_numpy()).max()) > 1e-4
+-    batch = _batch(st, np.sort(feeds))
+-    with torch.no_grad():
+-        want = model(dict(batch, dom=torch.ones(len(feeds))))
+-    got = forced['score'].to_numpy()
+-    np.testing.assert_allclose(got, want[batch['c_valid']].numpy(), atol=2e-4, rtol=2e-4)
+-
+-
+-def test_e11_starts_as_e10_and_the_recipe_changes_the_training(tables):
+-    """same seed: the E11 network before its first step IS the E10 network; after four steps the weights differ"""
+-    base = COMMON + E8_TINY + COMPLEMENT
+-    train.main(base + ['--tag', 'p10', '--stop_at', '4'])
+-    train.main(base + E11 + ['--tag', 'p11', '--stop_at', '4'])
+-    a, b = (torch.load(C.art(f'ckpt_{t}.pt'), map_location='cpu', weights_only=False)['model'] for t in ('p10', 'p11'))
+-    assert set(a) < set(b)
+-    assert any(not torch.equal(a[k], b[k]) for k in a)
+-    assert any(float(b[k].abs().sum()) > 0 for k in set(b) - set(a))
+-
+-
+-def test_exact_accumulation_with_the_data_recipe(tables, monkeypatch):
+-    flags = [f for f in E11 if f not in ('--dom_cdrop',)] + ['--cdrop', '0']
+-    whole = _grads_of_first_step(monkeypatch, 'e11a1', flags + ['--accum', '1'])
+-    chunked = _grads_of_first_step(monkeypatch, 'e11a3', flags + ['--accum', '3'])
+-    assert _max_rel(whole, chunked) < 1e-5
+-
+-
+-@pytest.mark.parametrize(
+-    'bad',
+-    [
+-        ['--dom_cdrop'],
+-        ['--cool', '0.2'],
+-        ['--domain', 't', '--duo', '--pos_dropout', '1'],
+-        ['--holdout', 't', '--user_half', '0'],
+-        ['--domain', 't', '--domain_eval', '1.5'],
+-        ['--xhist', 't', '--xlen', '0'],
+-        ['--predict_dom', '0'],
+-    ],
+-)
+-def test_cli_rejects(tables, bad):
+-    with pytest.raises(SystemExit):
+-        train.main(COMMON + ['--tag', 'bad'] + bad)
+-
+-
+-@pytest.fixture(scope='module')
+-def recovered(tables):
+-    return xhist.build('t', list(TRAIN) + ['val', 'test'], xlen=6, k_feeds=3, log=lambda m: None)
+-
+-
+-def _reference(split, feed_id, raw_train, raw_own, xlen, k):
+-    """brute force: the K nearest strictly earlier train feeds of the user, nearest first; newest first inside a feed"""
+-    me = raw_own.filter(pl.col('feed_id') == feed_id).row(0, named=True)
+-    if me['user_id'] <= 0:
+-        return []
+-    earlier = raw_train.filter((pl.col('user_id') == me['user_id']) & (pl.col('timestamp') < me['timestamp']))
+-    earlier = earlier.sort(['timestamp', 'feed_id'], descending=True).head(k)
+-    own, out, seen = set(me['history__item_id']), [], set()
+-    for row in earlier.iter_rows(named=True):
+-        for item, e, c, t in zip(
+-            row['history__item_id'],
+-            row['history__item_id__embedding_idx'],
+-            row['history__category_id'],
+-            row['history__event_type'],
+-        ):
+-            if e >= 0 and item not in own and item not in seen:
+-                seen.add(item)
+-                out.append((e, c, t))
+-    return out[:xlen]
+-
+-
+-def test_recovered_history_matches_the_brute_force(recovered):
+-    raw_train = pl.concat([pl.read_parquet(f) for f in C.impression_files('train')])
+-    total = 0
+-    for s in list(TRAIN) + ['val', 'test']:
+-        split = 'train' if s.startswith('train') else s
+-        raw_own = raw_train if split == 'train' else pl.concat([pl.read_parquet(f) for f in C.impression_files(split)])
+-        x = np.load(C.STORE / s / f'xhist_t.npz')
+-        feeds = np.load(C.STORE / s / 'feeds.npz')['feed_id']
+-        assert x['x_off'].shape == (len(feeds) + 1,)
+-        for i, f in enumerate(feeds):
+-            want = _reference(split, int(f), raw_train, raw_own, 6, 3)
+-            got = list(zip(*(x[k][x['x_off'][i] : x['x_off'][i + 1]].tolist() for k in ('eidx', 'cat', 'typ'))))
+-            assert got == want, (s, int(f))
+-            total += len(got)
+-    assert total > 50 and recovered['val']['covered'] > 0
+-
+-
+-def test_store_appends_recovered_events_and_scores_do_not_depend_on_the_batch(recovered):
+-    st = E4Store(C.STORE / 'val', 32, crosspop=True, domain='t', xhist='t', xlen=6)
+-    plain = E4Store(C.STORE / 'val', 32, crosspop=True, domain='t')
+-    idx = np.argsort(-st.X)[:6]
+-    assert st.X[idx[0]] > 0
+-    got, base = st.batch_np(idx), plain.batch_np(idx)
+-    L, X, Lm = st.L[idx], st.X[idx], base['h_any'].shape[1]
+-    np.testing.assert_array_equal(got['h_any'].sum(1), L + X)
+-    for r in range(len(idx)):
+-        np.testing.assert_array_equal(got['h_emb'][r, : L[r]], base['h_emb'][r, : L[r]])
+-        sl = slice(st.x_off[idx[r]], st.x_off[idx[r]] + X[r])
+-        np.testing.assert_array_equal(got['h_emb'][r, L[r] : L[r] + X[r]], st.x_emb[st.x_eidx[sl]])
+-        assert (got['h_src'][r, L[r] : L[r] + X[r]] == X_SRC).all() and got['h_x'][r, L[r] : L[r] + X[r]].all()
+-        np.testing.assert_array_equal(got['h_pos'][r, L[r] : L[r] + X[r]], 32 + np.arange(X[r]))
+-        assert not got['h_x'][r, : L[r]].any() and (got['h_pos'][r, : L[r]] == np.arange(L[r])).all()
+-    view = plan_view(st)
+-    np.testing.assert_array_equal(view.L, st.L + st.X)
+-    assert plan_view(plain) is plain
+-    model = _fusion(xhist=6, **DATA).eval()
+-    with torch.no_grad():
+-        for cond in (model.collab.cond, model.content.cond):
+-            cond.x_rec.normal_(std=0.5)
+-            cond.x_tok.normal_(std=0.5)
+-        together = model(_batch(st, idx))
+-        for r, f in enumerate(idx):
+-            alone = model(_batch(st, [f]))
+-            torch.testing.assert_close(alone[0, : st.M[f]], together[r, : st.M[f]], atol=2e-4, rtol=2e-4)
+-        without = model(_batch(plain, idx))
+-    assert float((together - without)[_batch(st, idx)['c_valid']].abs().max()) > 1e-4
+-
+-
+-def test_trainer_runs_with_recovered_history(recovered, capsys):
+-    res = train.main(
+-        COMMON
+-        + E8_TINY
+-        + COMPLEMENT
+-        + ['--domain', 't', '--mass_flags', '--xhist', 't', '--xlen', '6', '--tag', 'e11x', '--score_test']
+-    )
+-    assert 'xhist t (<= 6)' in capsys.readouterr().out and not res['skipped_updates']
+-    cfg = torch.load(C.art('model_e11x.pt'), map_location='cpu', weights_only=False)['cfg']
+-    assert cfg['xhist'] == 6 and cfg['xhist_name'] == 't' and cfg['jx']['xhist'] == 6
+-    assert pl.read_parquet(C.art('e5j_e11x_test.parquet'))['score'].is_finite().all()
+-
+-
+-def _recipe(arm: str, tmp_path, **env_vars) -> list[str]:
+-    stub, out = tmp_path / f'py_{arm}.sh', tmp_path / f'argv_{arm}.txt'
+-    stub.write_text(f'#!/bin/sh\nprintf \'%s\\n\' "$@" > {out}\n')
+-    stub.chmod(0o755)
+-    script = pathlib.Path(__file__).resolve().parents[1] / 'scripts' / 'run_e4.sh'
+-    inherited = {
+-        k: v for k, v in os.environ.items() if not k.startswith(('SF_', 'KD_', 'E7V2_', 'AA_', 'DU_', 'E10_', 'E11_'))
+-    }
+-    env = dict(
+-        inherited, PYTHON=str(stub), E4_TRAIN_STORES='train_0_1 train_1_2', **{k: str(v) for k, v in env_vars.items()}
+-    )
+-    subprocess.run(['bash', str(script), arm, '82'], check=True, env=env)
+-    argv = out.read_text().splitlines()
+-    assert argv[:2] == ['-m', 'avito_ranker_v8.train']
+-    return argv[2:]
+-
+-
+-def test_run_e4_e11_is_e10_plus_the_data_recipe(recovered, tmp_path):
+-    e10, e11 = _recipe('e10', tmp_path), _recipe('e11', tmp_path)
+-    extra = [
+-        '--accum',
+-        '1',
+-        '--domain',
+-        'pc',
+-        '--domain_eval',
+-        '1.0',
+-        '--order_weights',
+-        'det1',
+-        '--mass_flags',
+-        '--dom_cdrop',
+-        '--holdout',
+-        'h30',
+-        '--cool',
+-        '0.2',
+-        '--cool_aux',
+-        '0.2',
+-        '--cool_dose',
+-        '0.02',
+-    ]
+-    swap = lambda argv: [x.replace('e10_s82', 'ARM').replace('e11_s82', 'ARM') for x in argv]
+-    assert swap(e11) == swap(e10) + extra
+-    argv = _recipe(
+-        'e11', tmp_path, E11_DOM='t', E11_OW='t', E11_HOLD='t', E11_ACCUM=2, E11_XHIST='t', E11_XLEN=6, E11_COOL=0.5
+-    )
+-    assert _last(argv, '--xhist') == 't' and _last(argv, '--xlen') == '6' and _last(argv, '--accum') == '2'
+-    from avito_ranker_v8 import agepop
+-
+-    agepop.build(ages=(2, 4), ks=(0, 4, 7), chunk=1)
+-    argv[argv.index('--tag') + 1] = 'e11arm'
+-    res = train.main(argv + SHRINK11)
+-    for prefix in ('e5', 'e5c', 'e5j'):
+-        for split in ('val', 'test', 'val_k4', 'val_k7', 'hold'):
+-            assert pl.read_parquet(C.art(f'{prefix}_e11arm_{split}.parquet'))['score'].is_finite().all(), (
+-                prefix,
+-                split,
+-            )
+-    assert not res['skipped_updates'] and res['hold_e5']['hold_feeds'] == 12

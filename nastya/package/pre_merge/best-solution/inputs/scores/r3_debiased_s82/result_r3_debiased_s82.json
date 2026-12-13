@@ -1,0 +1,44 @@
+{
+  "tag": "r3_debiased_s82",
+  "mode": "debiased",
+  "rd05_kish_ess": 0.9219,
+  "steps": 97538,
+  "val_fresh": 0.392388,
+  "val_k4_pub": 0.392822,
+  "val_k7_priv": 0.392283,
+  "val_k7_x2off": 0.392454,
+  "f4_calibration": {
+    "fresh_lt1h": {
+      "rows": 75248,
+      "obs_clicks": 402.0,
+      "exp_clicks": 466.893,
+      "obs_over_exp": 0.861
+    },
+    "fresh_1_3h": {
+      "rows": 66053,
+      "obs_clicks": 650.0,
+      "exp_clicks": 731.107,
+      "obs_over_exp": 0.8891
+    },
+    "mid_3_24h": {
+      "rows": 349756,
+      "obs_clicks": 5285.0,
+      "exp_clicks": 5360.475,
+      "obs_over_exp": 0.9859
+    },
+    "old_gt24h": {
+      "rows": 896002,
+      "obs_clicks": 15604.0,
+      "exp_clicks": 15382.525,
+      "obs_over_exp": 1.0144
+    }
+  },
+  "elapsed_sec": 21428.5,
+  "exports": {
+    "val": "<workdir>/run_r3_debiased_s82/out/r3_debiased_s82_val.parquet",
+    "val_k4": "<workdir>/run_r3_debiased_s82/out/r3_debiased_s82_val_k4.parquet",
+    "val_k7": "<workdir>/run_r3_debiased_s82/out/r3_debiased_s82_val_k7.parquet",
+    "val_k7_x2off": "<workdir>/run_r3_debiased_s82/out/r3_debiased_s82_val_k7_x2off.parquet",
+    "test": "<workdir>/run_r3_debiased_s82/out/r3_debiased_s82_test.parquet"
+  }
+}

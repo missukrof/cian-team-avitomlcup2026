@@ -1,0 +1,41 @@
+[      0s] args {"mode": "fit", "store": "./alt_2026-11-27/store", "data": "data/competition", "assets": "./alt_2026-11-27/work/ln_assets", "out": "./alt_2026-11-27/run_ln/cal3", "tags": "train_0_32,train_256_288", "device": "cuda", "seed": 951, "width": 192, "heads": 4, "retr": 16, "drop": 0.1, "epochs": 3.0, "lr": 0.002, "max_feeds": 512, "budget": 32768, "warm": 500, "cool": 0.2, "cool_dose": 0.02, "aux": 0.5, "aux_end": 0.1, "teacher": "", "kd": 0.5, "pmi": false, "no_expo": false, "no_muon": false, "k1": 128, "k2": 128, "window": 5, "holdout": 30000, "eval_every": 600, "ckpt_every": 2000, "max_steps": 0, "guard": 0.002, "dump_train": false, "members": "", "no_test": false, "folds": 5, "ft_seeds": 3, "ft_epochs": 4.0, "ft_lr": 5e-05, "regimes": "fresh,k4,k7"}
+[      3s] item tables on cuda {'train': 0, 'val': 81557944} rows 84074655
+[      4s] train: feeds 393640, candidates 30760535, history events 73015094
+[      4s] val: feeds 14423, candidates 1389971, history events 2499547
+[      5s] statistics: loaded stats_expo_2.pt
+[     37s] train feeds for fitting 389892, hold-out 3748, random-order pool 19466, mean p 0.0677
+[     38s] model: 1957780 parameters, dense block 82 columns, width 192
+[     38s] steps: 1233 per pass, 3699 in all, cooldown from 2959; start at 0, stop at 3699
+[     53s] step 200/3699 lr 8.00e-04 click 4.2420 order 4.2868 aux_w 0.50 | 13.40 steps/s
+[     68s] step 400/3699 lr 1.60e-03 click 4.1784 order 4.2087 aux_w 0.50 | 13.38 steps/s
+[     83s] step 600/3699 lr 2.00e-03 click 3.9985 order 4.0344 aux_w 0.50 | 13.49 steps/s
+[     84s] EVAL step 600: val 0.37409 hold 0.29275
+[     99s] step 800/3699 lr 2.00e-03 click 4.1502 order 4.1651 aux_w 0.50 | 13.18 steps/s
+[    114s] step 1000/3699 lr 2.00e-03 click 4.1431 order 4.1602 aux_w 0.50 | 13.25 steps/s
+[    129s] step 1200/3699 lr 2.00e-03 click 4.2033 order 4.2138 aux_w 0.50 | 13.25 steps/s
+[    131s] EVAL step 1200: val 0.37806 hold 0.29509
+[    145s] step 1400/3699 lr 2.00e-03 click 4.0480 order 4.0792 aux_w 0.50 | 13.11 steps/s
+[    160s] step 1600/3699 lr 2.00e-03 click 4.2349 order 4.2485 aux_w 0.50 | 13.14 steps/s
+[    175s] step 1800/3699 lr 2.00e-03 click 4.0467 order 4.0776 aux_w 0.50 | 13.19 steps/s
+[    176s] EVAL step 1800: val 0.38012 hold 0.29715
+[    191s] step 2000/3699 lr 2.00e-03 click 4.0668 order 4.0985 aux_w 0.50 | 13.09 steps/s
+[    206s] step 2200/3699 lr 2.00e-03 click 4.1476 order 4.1685 aux_w 0.50 | 13.12 steps/s
+[    221s] step 2400/3699 lr 2.00e-03 click 4.2161 order 4.2298 aux_w 0.50 | 13.14 steps/s
+[    223s] EVAL step 2400: val 0.38110 hold 0.29951
+[    237s] step 2600/3699 lr 2.00e-03 click 4.0096 order 4.0531 aux_w 0.50 | 13.08 steps/s
+[    252s] step 2800/3699 lr 2.00e-03 click 4.0873 order 4.1225 aux_w 0.50 | 13.10 steps/s
+[    267s] step 3000/3699 lr 1.55e-03 click 4.1052 order 4.1417 aux_w 0.41 | 13.13 steps/s
+[    268s] EVAL step 3000: val 0.38208 hold 0.29896
+[    283s] step 3200/3699 lr 8.95e-04 click 4.1745 order 4.2131 aux_w 0.27 | 13.07 steps/s
+[    298s] step 3400/3699 lr 5.04e-04 click 4.1858 order 4.2310 aux_w 0.19 | 13.09 steps/s
+[    313s] step 3600/3699 lr 1.96e-04 click 4.0088 order 4.0573 aux_w 0.13 | 13.12 steps/s
+[    314s] EVAL step 3600: val 0.38440 hold 0.29910
+[    323s] EVAL step 3699: val 0.38427 hold 0.29934
+[    323s] FINAL: final.pt written at step 3699 of 3699, peak GPU memory 16.3 GiB
+[      3s] item tables on cuda {'train': 0, 'val': 81557944} rows 84074655
+[      4s] train: feeds 393640, candidates 30760535, history events 73015094
+[      4s] val: feeds 14423, candidates 1389971, history events 2499547
+[      5s] statistics: loaded stats_expo_2.pt
+[     37s] train feeds for fitting 389892, hold-out 3748, random-order pool 19466, mean p 0.0677
+[     38s] model: 1957780 parameters, dense block 82 columns, width 192
+[     42s] SCORES {"val_fresh": 0.3842743066076383, "val_k4": 0.38446236300550435, "val_k7": 0.38444542426215184, "hold": 0.2993434731453428}

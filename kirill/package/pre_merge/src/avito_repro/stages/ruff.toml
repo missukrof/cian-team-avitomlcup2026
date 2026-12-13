@@ -1,0 +1,5 @@
+line-length = 120
+
+[format]
+quote-style = "single"
+exclude = ["__init__.py", "__main__.py", "adapters.py", "fresh_gaps.py", "table.py", "v11.py"]

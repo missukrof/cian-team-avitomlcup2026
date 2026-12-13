@@ -1,0 +1,28 @@
+diff -ruN -x __pycache__ a/colab/make_kit.sh b/colab/make_kit.sh
+--- a/colab/make_kit.sh	2026-12-13 02:56:16
++++ b/colab/make_kit.sh	2026-12-13 03:25:00
+@@ -9,5 +9,5 @@
+ cp ln/colab/colab_ln.sh "$K/"
+ ( cd "$K" && find . -type f ! -name SHA256SUMS_kit | sort | xargs shasum -a 256 > SHA256SUMS_kit )
+ COPYFILE_DISABLE=1 tar -cf "$B/ln_colab_kit.tar" -C "$B" lnkit
+-${ARTIFACTS_ROOT:-..}/nastya/package/pre_merge/main_branch/hack/avito-ranker/.venv/bin/python -I ln/colab/make_notebook.py "$B/ln_colab.ipynb"
++"${PY:-python3}" -I ln/colab/make_notebook.py "$B/ln_colab.ipynb"
+ echo "kit: $(du -h "$B/ln_colab_kit.tar" | cut -f1), md5 $(md5 -q "$B/ln_colab_kit.tar"), sha256 $(shasum -a 256 "$B/ln_colab_kit.tar" | cut -c1-16)"
+diff -ruN -x __pycache__ a/results/t1/log.txt b/results/t1/log.txt
+--- a/results/t1/log.txt	2026-12-12 20:03:28
++++ b/results/t1/log.txt	2026-12-13 03:25:00
+@@ -1,4 +1,4 @@
+-[      0s] args {"mode": "fit", "store": "./alt_2026-11-27/store", "data": "data/competition", "assets": "./alt_2026-11-27/work/ln_assets", "out": "./alt_2026-11-27/run_ln/t1", "tags": "", "device": "cuda", "seed": 951, "width": 192, "heads": 4, "retr": 16, "drop": 0.1, "epochs": 10.0, "lr": 0.002, "max_feeds": 512, "budget": 32768, "warm": 500, "cool": 0.2, "cool_dose": 0.02, "aux": 0.5, "aux_end": 0.1, "teacher": "", "kd": 0.5, "pmi": false, "no_expo": false, "no_muon": false, "k1": 128, "k2": 128, "window": 5, "holdout": 30000, "eval_every": 5000, "ckpt_every": 2000, "max_steps": 0, "guard": 0.002, "dump_train": false, "members": "", "no_test": false, "folds": 5, "ft_seeds": 3, "ft_epochs": 4.0, "ft_lr": 5e-05, "regimes": "fresh,k4,k7"}
++[      0s] args {"mode": "fit", "store": "<workdir>/alt_2026-11-27/store", "data": "<workdir>/files/competition", "assets": "<workdir>/alt_2026-11-27/work/ln_assets", "out": "<workdir>/alt_2026-11-27/run_ln/t1", "tags": "", "device": "cuda", "seed": 951, "width": 192, "heads": 4, "retr": 16, "drop": 0.1, "epochs": 10.0, "lr": 0.002, "max_feeds": 512, "budget": 32768, "warm": 500, "cool": 0.2, "cool_dose": 0.02, "aux": 0.5, "aux_end": 0.1, "teacher": "", "kd": 0.5, "pmi": false, "no_expo": false, "no_muon": false, "k1": 128, "k2": 128, "window": 5, "holdout": 30000, "eval_every": 5000, "ckpt_every": 2000, "max_steps": 0, "guard": 0.002, "dump_train": false, "members": "", "no_test": false, "folds": 5, "ft_seeds": 3, "ft_epochs": 4.0, "ft_lr": 5e-05, "regimes": "fresh,k4,k7"}
+ [      3s] item tables on cuda {'train': 0, 'val': 81557944} rows 84074655
+ [    178s] train: feeds 3151208, candidates 246745836, history events 583586378
+ [    178s] val: feeds 14423, candidates 1389971, history events 2499547
+diff -ruN -x __pycache__ a/results/t3/log.txt b/results/t3/log.txt
+--- a/results/t3/log.txt	2026-12-12 20:03:28
++++ b/results/t3/log.txt	2026-12-13 03:25:00
+@@ -1,4 +1,4 @@
+-[      0s] args {"mode": "fit", "store": "./alt_2026-11-27/store", "data": "data/competition", "assets": "./alt_2026-11-27/work/ln_assets", "out": "./alt_2026-11-27/run_ln/t3", "tags": "", "device": "cuda", "seed": 953, "width": 192, "heads": 4, "retr": 16, "drop": 0.1, "epochs": 10.0, "lr": 0.002, "max_feeds": 512, "budget": 32768, "warm": 500, "cool": 0.2, "cool_dose": 0.02, "aux": 0.5, "aux_end": 0.1, "teacher": "", "kd": 0.5, "pmi": false, "no_expo": false, "no_muon": false, "k1": 128, "k2": 128, "window": 5, "holdout": 30000, "eval_every": 5000, "ckpt_every": 2000, "max_steps": 0, "guard": 0.002, "dump_train": false, "members": "", "no_test": false, "folds": 5, "ft_seeds": 3, "ft_epochs": 4.0, "ft_lr": 5e-05, "regimes": "fresh,k4,k7"}
++[      0s] args {"mode": "fit", "store": "<workdir>/alt_2026-11-27/store", "data": "<workdir>/files/competition", "assets": "<workdir>/alt_2026-11-27/work/ln_assets", "out": "<workdir>/alt_2026-11-27/run_ln/t3", "tags": "", "device": "cuda", "seed": 953, "width": 192, "heads": 4, "retr": 16, "drop": 0.1, "epochs": 10.0, "lr": 0.002, "max_feeds": 512, "budget": 32768, "warm": 500, "cool": 0.2, "cool_dose": 0.02, "aux": 0.5, "aux_end": 0.1, "teacher": "", "kd": 0.5, "pmi": false, "no_expo": false, "no_muon": false, "k1": 128, "k2": 128, "window": 5, "holdout": 30000, "eval_every": 5000, "ckpt_every": 2000, "max_steps": 0, "guard": 0.002, "dump_train": false, "members": "", "no_test": false, "folds": 5, "ft_seeds": 3, "ft_epochs": 4.0, "ft_lr": 5e-05, "regimes": "fresh,k4,k7"}
+ [      3s] item tables on cuda {'train': 0, 'val': 81557944} rows 84074655
+ [     13s] train: feeds 3151208, candidates 246745836, history events 583586378
+ [     13s] val: feeds 14423, candidates 1389971, history events 2499547

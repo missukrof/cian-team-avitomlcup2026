@@ -1,0 +1,139 @@
+{
+ "run": "night_dcn_mlm",
+ "script": "overnight.py",
+ "env": {},
+ "config": {
+  "arch": "unified",
+  "d": 384,
+  "heads": 8,
+  "layers": 6,
+  "dropout": 0.1,
+  "stats": true,
+  "head": "dcn",
+  "attn_dropout": 0.0,
+  "mlm": 0.3,
+  "run": "night_dcn_mlm",
+  "init": "runs/f1_dcn_mlm_s31/model.pt",
+  "resume": true,
+  "cycles": 3,
+  "peak": 0.0003,
+  "peak_decay": 0.7,
+  "warmup": 500,
+  "micro": 64,
+  "accum": 2,
+  "maxc": 384,
+  "workers": 8,
+  "bce": 0.1,
+  "ckpt_every": 1500,
+  "eval_every": 6000,
+  "max_bad": 50,
+  "seed": 41,
+  "amp": "bf16",
+  "smoke": false,
+  "cycle_steps": 0,
+  "train_stats": "c_stats.npy",
+  "train_from_day": 0.0,
+  "local_only": false
+ },
+ "parent": "f1_dcn_mlm_s31",
+ "reference": {
+  "snapshots": [
+   {
+    "cycle": 1,
+    "val_all": 0.380084,
+    "val_early": 0.379639,
+    "val_late": 0.380528
+   },
+   {
+    "cycle": 2,
+    "val_all": 0.38064,
+    "val_early": 0.380784,
+    "val_late": 0.380496
+   },
+   {
+    "cycle": 3,
+    "val_all": 0.381221,
+    "val_early": 0.382281,
+    "val_late": 0.380163
+   }
+  ],
+  "eval": [
+   {
+    "step": 6000,
+    "val_all": 0.377348,
+    "val_early": 0.375828,
+    "val_late": 0.378864
+   },
+   {
+    "step": 12000,
+    "val_all": 0.378794,
+    "val_early": 0.377933,
+    "val_late": 0.379653
+   },
+   {
+    "step": 18000,
+    "val_all": 0.379876,
+    "val_early": 0.379523,
+    "val_late": 0.380229
+   },
+   {
+    "step": 24000,
+    "val_all": 0.380217,
+    "val_early": 0.380051,
+    "val_late": 0.380383
+   },
+   {
+    "step": 30000,
+    "val_all": 0.379903,
+    "val_early": 0.380318,
+    "val_late": 0.37949
+   },
+   {
+    "step": 36000,
+    "val_all": 0.381169,
+    "val_early": 0.381054,
+    "val_late": 0.381283
+   },
+   {
+    "step": 42000,
+    "val_all": 0.37992,
+    "val_early": 0.379901,
+    "val_late": 0.379939
+   },
+   {
+    "step": 48000,
+    "val_all": 0.380575,
+    "val_early": 0.380408,
+    "val_late": 0.380741
+   },
+   {
+    "step": 54000,
+    "val_all": 0.379768,
+    "val_early": 0.37991,
+    "val_late": 0.379626
+   },
+   {
+    "step": 60000,
+    "val_all": 0.380607,
+    "val_early": 0.380959,
+    "val_late": 0.380255
+   },
+   {
+    "step": 66000,
+    "val_all": 0.381419,
+    "val_early": 0.38172,
+    "val_late": 0.381118
+   },
+   {
+    "step": 72000,
+    "val_all": 0.380793,
+    "val_early": 0.381987,
+    "val_late": 0.379601
+   }
+  ],
+  "restarts": 2,
+  "steps_per_cycle": 24619,
+  "params": 12657010
+ },
+ "finetunes": {}
+}

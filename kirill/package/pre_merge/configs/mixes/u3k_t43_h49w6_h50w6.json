@@ -1,0 +1,228 @@
+{
+ "name": "u3k_t43_h49w6_h50w6",
+ "note": "Лучший val на 12.11, на public не отправлялся.",
+ "lines": [
+  {
+   "line": "ftval_lagc2",
+   "weight": 1.0,
+   "runs": [
+    "ftval_lagc2_s0",
+    "ftval_lagc2_s1"
+   ]
+  },
+  {
+   "line": "ftval_t4c4",
+   "weight": 1.0,
+   "runs": [
+    "ftval_t4c4_s0",
+    "ftval_t4c4_s1"
+   ]
+  },
+  {
+   "line": "ftval_n3ac2_lo",
+   "weight": 1.0,
+   "runs": [
+    "ftval_n3ac2_lo_s0",
+    "ftval_n3ac2_lo_s1"
+   ]
+  },
+  {
+   "line": "ftval_sslc3_lo",
+   "weight": 1.0,
+   "runs": [
+    "ftval_sslc3_lo_s0",
+    "ftval_sslc3_lo_s1"
+   ]
+  },
+  {
+   "line": "ftval_s103c4_lo",
+   "weight": 1.0,
+   "runs": [
+    "ftval_s103c4_lo_s0",
+    "ftval_s103c4_lo_s1"
+   ]
+  },
+  {
+   "line": "ftval_m17c3_lo",
+   "weight": 2.0,
+   "runs": [
+    "ftval_m17c3_lo_s0",
+    "ftval_m17c3_lo_s1"
+   ]
+  },
+  {
+   "line": "ftval_m24c2_lo",
+   "weight": 2.0,
+   "runs": [
+    "ftval_m24c2_lo_s0",
+    "ftval_m24c2_lo_s1"
+   ]
+  },
+  {
+   "line": "ftval_m28c3_lo",
+   "weight": 1.0,
+   "runs": [
+    "ftval_m28c3_lo_s0",
+    "ftval_m28c3_lo_s1"
+   ]
+  },
+  {
+   "line": "hm_fut2full_m30c3",
+   "weight": 1.0,
+   "runs": [
+    "hm_fut2full_m30c3_s0",
+    "hm_fut2full_m30c3_s1",
+    "hm_fut2full_m30c3_s2",
+    "hm_fut2full_m30c3_s3",
+    "hm_fut2full_m30c3_s4",
+    "hm_fut2full_m30c3_s5"
+   ]
+  },
+  {
+   "line": "hm_fut2full_m33c3",
+   "weight": 1.0,
+   "runs": [
+    "hm_fut2full_m33c3_s0",
+    "hm_fut2full_m33c3_s1",
+    "hm_fut2full_m33c3_s2",
+    "hm_fut2full_m33c3_s3",
+    "hm_fut2full_m33c3_s4",
+    "hm_fut2full_m33c3_s5"
+   ]
+  },
+  {
+   "line": "hm_fut2full_m37c3",
+   "weight": 6.0,
+   "runs": [
+    "hm_fut2full_m37c3_s0",
+    "hm_fut2full_m37c3_s1",
+    "hm_fut2full_m37c3_s2",
+    "hm_fut2full_m37c3_s3",
+    "hm_fut2full_m37c3_s4",
+    "hm_fut2full_m37c3_s5"
+   ]
+  },
+  {
+   "line": "hm_fut2full_m39c3",
+   "weight": 6.0,
+   "runs": [
+    "hm_fut2full_m39c3_s0",
+    "hm_fut2full_m39c3_s1",
+    "hm_fut2full_m39c3_s2",
+    "hm_fut2full_m39c3_s3",
+    "hm_fut2full_m39c3_s4",
+    "hm_fut2full_m39c3_s5"
+   ]
+  },
+  {
+   "line": "hm_fut2full_m41c3",
+   "weight": 6.0,
+   "runs": [
+    "hm_fut2full_m41c3_s0",
+    "hm_fut2full_m41c3_s1",
+    "hm_fut2full_m41c3_s2",
+    "hm_fut2full_m41c3_s3",
+    "hm_fut2full_m41c3_s4",
+    "hm_fut2full_m41c3_s5"
+   ]
+  },
+  {
+   "line": "hm_fut2full_m40c3",
+   "weight": 6.0,
+   "runs": [
+    "hm_fut2full_m40c3_s0",
+    "hm_fut2full_m40c3_s1",
+    "hm_fut2full_m40c3_s2",
+    "hm_fut2full_m40c3_s3",
+    "hm_fut2full_m40c3_s4",
+    "hm_fut2full_m40c3_s5"
+   ]
+  },
+  {
+   "line": "hm_fut2full_m42c3",
+   "weight": 6.0,
+   "runs": [
+    "hm_fut2full_m42c3_s0",
+    "hm_fut2full_m42c3_s1",
+    "hm_fut2full_m42c3_s2",
+    "hm_fut2full_m42c3_s3",
+    "hm_fut2full_m42c3_s4",
+    "hm_fut2full_m42c3_s5"
+   ]
+  },
+  {
+   "line": "hm_fut2full_m43c3",
+   "weight": 6.0,
+   "runs": [
+    "hm_fut2full_m43c3_s0",
+    "hm_fut2full_m43c3_s1",
+    "hm_fut2full_m43c3_s2",
+    "hm_fut2full_m43c3_s3",
+    "hm_fut2full_m43c3_s4",
+    "hm_fut2full_m43c3_s5"
+   ]
+  },
+  {
+   "line": "hm_fut2full_m49c3",
+   "weight": 6.0,
+   "runs": [
+    "hm_fut2full_m49c3_s0",
+    "hm_fut2full_m49c3_s1",
+    "hm_fut2full_m49c3_s2",
+    "hm_fut2full_m49c3_s3",
+    "hm_fut2full_m49c3_s4",
+    "hm_fut2full_m49c3_s5"
+   ]
+  },
+  {
+   "line": "hm_fut2full_m50c3",
+   "weight": 6.0,
+   "runs": [
+    "hm_fut2full_m50c3_s0",
+    "hm_fut2full_m50c3_s1",
+    "hm_fut2full_m50c3_s2",
+    "hm_fut2full_m50c3_s3",
+    "hm_fut2full_m50c3_s4",
+    "hm_fut2full_m50c3_s5"
+   ]
+  }
+ ],
+ "extra_test": [
+  {
+   "path": "ext/codex_v11.parquet",
+   "weight": 1.5556
+  }
+ ],
+ "z_eps": 0.6,
+ "correction": {
+  "ver": "leak4",
+  "avg_with": [
+   "leak3",
+   "leak5"
+  ],
+  "k": 0.3,
+  "ext": true
+ },
+ "reference": {
+  "val_base": {
+   "val_all": 0.399426,
+   "val_codex_tune": 0.396877,
+   "val_early": 0.399283,
+   "val_late": 0.399568
+  },
+  "val_corr": {
+   "val_all": 0.40143,
+   "val_codex_tune": 0.398787,
+   "val_early": 0.401244,
+   "val_late": 0.401616
+  },
+  "last_feeds_corr": {
+   "all": 0.40143,
+   "last": 0.400043,
+   "notlast": 0.429381,
+   "last_early": 0.399226,
+   "last_late": 0.400857
+  },
+  "submission_md5": "49a82363925759b88e47a3545700aa02"
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "note": "Students of the avito_ranker package (folder ranker) and their pools in c36 (fresh12_1126 on the pod, 26-29.11). Recipes and paths are relative to <work>/fresh12. path native: 04_train_member.py through l4/hv_resume.py (train on the GPU, H100); host: through l4/hv_l4.py (train in CPU memory, L4). A teacher is the centred mean of dumps of train scores; a dump is the sum over its members. Chain and control md5: docs/FINAL.md.",
+ "members": [
+  {"member": "t_noenc_s951", "recipe": "ranker/l4/recipes/teacher_noenc.toml", "seed": 951, "path": "native", "teacher": null},
+  {"member": "t_noenc_s952", "recipe": "ranker/l4/recipes/teacher_noenc.toml", "seed": 952, "path": "host", "teacher": null},
+  {"member": "t_noenc_s953", "recipe": "ranker/l4/recipes/teacher_noenc.toml", "seed": 953, "path": "native", "teacher": null},
+  {"member": "t_noenc_s954", "recipe": "ranker/l4/recipes/teacher_noenc.toml", "seed": 954, "path": "native", "teacher": null},
+  {"member": "s_noenc_s951", "recipe": "ranker/l4/recipes/student_noenc.toml", "seed": 951, "path": "native", "teacher": "mean4"},
+  {"member": "s_noenc_s952", "recipe": "ranker/l4/recipes/student_noenc.toml", "seed": 952, "path": "native", "teacher": "mean4"},
+  {"member": "s_noenc_s953", "recipe": "ranker/l4/recipes/student_noenc.toml", "seed": 953, "path": "native", "teacher": "mean4"},
+  {"member": "s_noenc_s954", "recipe": "ranker/l4/recipes/student_noenc.toml", "seed": 954, "path": "native", "teacher": "mean4"},
+  {"member": "s_noenc_s955", "recipe": "ranker/l4/recipes/student_noenc.toml", "seed": 955, "path": "native", "teacher": "mean4"},
+  {"member": "p_noenc_s951", "recipe": "ranker/l4/recipes/student_plight_noenc.toml", "seed": 951, "path": "host", "teacher": "mean4"},
+  {"member": "p_noenc_s952", "recipe": "ranker/l4/recipes/student_plight_noenc.toml", "seed": 952, "path": "host", "teacher": "mean4"},
+  {"member": "s2_noenc_s971", "recipe": "ranker/l4/recipes/student_gen2_noenc.toml", "seed": 971, "path": "native", "teacher": "smean4"},
+  {"member": "s2_noenc_s972", "recipe": "ranker/l4/recipes/student_gen2_noenc.toml", "seed": 972, "path": "native", "teacher": "smean4"},
+  {"member": "s3_noenc_s981", "recipe": "ranker/l4/recipes/student_gen3_noenc.toml", "seed": 981, "path": "host", "teacher": "s2mean2"},
+  {"member": "s3_noenc_s982", "recipe": "ranker/l4/recipes/student_gen3_noenc.toml", "seed": 982, "path": "native", "teacher": "s2mean2"},
+  {"member": "p4_noenc_s993", "recipe": "ranker/l4/recipes/student_plight_gen4_noenc.toml", "seed": 993, "path": "native", "teacher": "s3mean2"},
+  {"member": "p4_noenc_s994", "recipe": "ranker/l4/recipes/student_plight_gen4_noenc.toml", "seed": 994, "path": "host", "teacher": "s3mean2"},
+  {"member": "p5_noenc_s1001", "recipe": "agy/student_plight_div16_noenc.toml", "seed": 1001, "path": "host", "teacher": "div16"}
+ ],
+ "dumps": {
+  "teacher_noenc_a": ["t_noenc_s951", "t_noenc_s952"],
+  "teacher_noenc_b": ["t_noenc_s953", "t_noenc_s954"],
+  "student_noenc_a": ["s_noenc_s951", "s_noenc_s952", "s_noenc_s953", "s_noenc_s954"],
+  "student_gen2_a": ["s2_noenc_s971", "s2_noenc_s972"],
+  "student_gen3_a": ["s3_noenc_s981", "s3_noenc_s982"],
+  "plight_a": ["p_noenc_s951", "p_noenc_s952", "p4_noenc_s993", "p4_noenc_s994"]
+ },
+ "teachers": {
+  "mean4": {"recipe": "ranker/l4/recipes/teacher_mean4.toml", "paths": "ranker/l4/paths_l4.toml", "dumps": ["teacher_noenc_a", "teacher_noenc_b"]},
+  "smean4": {"recipe": "ranker/l4/recipes/teacher_smean4.toml", "paths": "ranker/l4/paths_l4.toml", "dumps": ["student_noenc_a"]},
+  "s2mean2": {"recipe": "ranker/l4/recipes/teacher_s2mean2.toml", "paths": "ranker/l4/paths_l4.toml", "dumps": ["student_gen2_a"]},
+  "s3mean2": {"recipe": "ranker/l4/recipes/teacher_s3mean2.toml", "paths": "ranker/l4/paths_l4.toml", "dumps": ["student_gen3_a"]},
+  "div16": {"recipe": "agy/teacher_div16.toml", "paths": "agy/paths_agy.toml", "dumps": ["teacher_noenc_a", "teacher_noenc_b", "student_noenc_a", "student_gen2_a", "student_gen3_a", "plight_a"]}
+ },
+ "finetune_k3": ["s_noenc_s951", "s_noenc_s952", "s_noenc_s953", "s_noenc_s954", "s_noenc_s955", "s2_noenc_s971", "s2_noenc_s972", "s3_noenc_s981"],
+ "finetune_sync": ["p_noenc_s951", "p_noenc_s952", "p4_noenc_s993", "p4_noenc_s994", "p5_noenc_s1001"],
+ "g13": [
+  {"name": "spool5", "members": ["s_noenc_s951", "s_noenc_s952", "s_noenc_s953", "s_noenc_s954", "s_noenc_s955"]},
+  {"name": "s2pool2", "members": ["s2_noenc_s971", "s2_noenc_s972"]},
+  {"name": "s3_981", "members": ["s3_noenc_s981"]}
+ ],
+ "g13_mixes": [
+  {"name": "g12m5f", "first": "spool5", "second": "s2pool2", "weight": 0.5},
+  {"name": "g13f40", "first": "g12m5f", "second": "s3_981", "weight": 0.4}
+ ]
+}

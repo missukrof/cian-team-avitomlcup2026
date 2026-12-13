@@ -1,0 +1,7 @@
+# Packages of the fresh branch and of avito_repro.final, installed with
+#   pip install --target <work>/fresh/fresh_1113/pylib -r requirements-fresh-pylib.txt
+# Versions are those of work/fresh_1113/pylib on the pod (19.11.2026).
+# The exact md5 of c_noG_u49.parquet needs these polars and lightgbm builds and numpy 1.26.4.
+polars==2.0.0
+polars-runtime-32==2.0.0
+lightgbm==4.7.0

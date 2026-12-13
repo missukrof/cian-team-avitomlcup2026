@@ -1,0 +1,11 @@
+# files of avito-ranker-v7 in kit e11xkit (relative to avito-ranker-v7/)
+avito_ranker_v7/__init__.py
+avito_ranker_v7/cv_teacher.py
+avito_ranker_v7/extend.py
+avito_ranker_v7/finetune.py
+avito_ranker_v7/finetune_folds.py
+avito_ranker_v7/losses.py
+avito_ranker_v7/model.py
+avito_ranker_v7/predict.py
+avito_ranker_v7/soup.py
+avito_ranker_v7/train.py

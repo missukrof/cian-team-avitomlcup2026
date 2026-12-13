@@ -1,0 +1,812 @@
+{
+  "status": "COMPLETE",
+  "seconds": 2.1698510359274223,
+  "files": [
+    {
+      "remote": "work/avito_claude/runs/ftval_lagc2_s0/test_scores.npy",
+      "local": "artifacts/runtime/runs/ftval_lagc2_s0/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "4c7dbc038a6dbc47d8678bc381c623670b464b99722083ff2f108ac02fa354d7",
+      "symlink": false,
+      "resolved": "work/avito_claude/runs/ftval_lagc2_s0/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/ftval_lagc2_s1/test_scores.npy",
+      "local": "artifacts/runtime/runs/ftval_lagc2_s1/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "2d5914d7885fa8f38d6c155f97459232c5f62d2872042d52e08a58a986b8f9fb",
+      "symlink": false,
+      "resolved": "work/avito_claude/runs/ftval_lagc2_s1/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/ftval_m17c3_lo_s0/test_scores.npy",
+      "local": "artifacts/runtime/runs/ftval_m17c3_lo_s0/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "b171b05d9e4a54e2905556c2c3264d94eac35410f836955c5166b411b6634e3e",
+      "symlink": false,
+      "resolved": "work/avito_claude/runs/ftval_m17c3_lo_s0/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/ftval_m17c3_lo_s1/test_scores.npy",
+      "local": "artifacts/runtime/runs/ftval_m17c3_lo_s1/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "0cb43751e7a5468189efa2e7f9ca47cc936440fbb5acbcc6658c8bc36a3cfcb6",
+      "symlink": false,
+      "resolved": "work/avito_claude/runs/ftval_m17c3_lo_s1/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/ftval_m24c2_lo_s0/test_scores.npy",
+      "local": "artifacts/runtime/runs/ftval_m24c2_lo_s0/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "bb63d729d83f70f4278070a79aa677e3674aa2f1cc105de7d84059aa2b899d29",
+      "symlink": false,
+      "resolved": "work/avito_claude/runs/ftval_m24c2_lo_s0/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/ftval_m24c2_lo_s1/test_scores.npy",
+      "local": "artifacts/runtime/runs/ftval_m24c2_lo_s1/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "50f0039b48bcddf628f7d7d78f23015d19a9fd032bb571d80589ed25ea46957e",
+      "symlink": false,
+      "resolved": "work/avito_claude/runs/ftval_m24c2_lo_s1/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/ftval_m28c3_lo_s0/test_scores.npy",
+      "local": "artifacts/runtime/runs/ftval_m28c3_lo_s0/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "4b2181ca22605b175222ec7ff6994fa70b4c39cc243734f1136f7bfcbab648b8",
+      "symlink": false,
+      "resolved": "work/avito_claude/runs/ftval_m28c3_lo_s0/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/ftval_m28c3_lo_s1/test_scores.npy",
+      "local": "artifacts/runtime/runs/ftval_m28c3_lo_s1/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "487cda9bf978bbb4edf83c1160d46c3648868c5f62f0e4681a350c875127d168",
+      "symlink": false,
+      "resolved": "work/avito_claude/runs/ftval_m28c3_lo_s1/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/ftval_n3ac2_lo_s0/test_scores.npy",
+      "local": "artifacts/runtime/runs/ftval_n3ac2_lo_s0/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "6f1acade9a5a9dfe58dca931a9a1b74d528d41c8921a3e6df3c8dfac83f8dfa5",
+      "symlink": false,
+      "resolved": "work/avito_claude/runs/ftval_n3ac2_lo_s0/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/ftval_n3ac2_lo_s1/test_scores.npy",
+      "local": "artifacts/runtime/runs/ftval_n3ac2_lo_s1/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "15bb1718af7c245cea3ef8573d8647a91561acbc794faae630c4890f34adcf7b",
+      "symlink": false,
+      "resolved": "work/avito_claude/runs/ftval_n3ac2_lo_s1/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/ftval_s103c4_lo_s0/test_scores.npy",
+      "local": "artifacts/runtime/runs/ftval_s103c4_lo_s0/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "a9827576a519d2b76cd060b744b3e1d2226b5cecacf5c963f5c376c35244a35e",
+      "symlink": false,
+      "resolved": "work/avito_claude/runs/ftval_s103c4_lo_s0/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/ftval_s103c4_lo_s1/test_scores.npy",
+      "local": "artifacts/runtime/runs/ftval_s103c4_lo_s1/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "5daf8c01a2a37323b9d25c5d8cdd965577334fb5ed37c53bf070a49eeb829809",
+      "symlink": false,
+      "resolved": "work/avito_claude/runs/ftval_s103c4_lo_s1/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/ftval_sslc3_lo_s0/test_scores.npy",
+      "local": "artifacts/runtime/runs/ftval_sslc3_lo_s0/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "f63b0c5481eb1a256f4a0f980778407665b8d09914dd057da450a0b8ceab7d5b",
+      "symlink": false,
+      "resolved": "work/avito_claude/runs/ftval_sslc3_lo_s0/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/ftval_sslc3_lo_s1/test_scores.npy",
+      "local": "artifacts/runtime/runs/ftval_sslc3_lo_s1/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "9083ed85e13fb338718b9d025c3c2b6419492cfaa1cd3bbc3dc454ef7e5e9b34",
+      "symlink": false,
+      "resolved": "work/avito_claude/runs/ftval_sslc3_lo_s1/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/ftval_t4c4_s0/test_scores.npy",
+      "local": "artifacts/runtime/runs/ftval_t4c4_s0/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "bc1442251e1517451cbe054da072b732c77a6b898843b607833585292014cf0a",
+      "symlink": false,
+      "resolved": "work/avito_claude/runs/ftval_t4c4_s0/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/ftval_t4c4_s1/test_scores.npy",
+      "local": "artifacts/runtime/runs/ftval_t4c4_s1/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "1c57210a5ab42752d1b5ad9d8958b3169f5c0c2c27b86b4a18f9fe4ada4cc4e4",
+      "symlink": false,
+      "resolved": "work/avito_claude/runs/ftval_t4c4_s1/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m30c3_s0/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m30c3_s0/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "9df58b0473cfa6faed2a3c513abc949a8221db4b6f9369e4b72fe85b2f61e1b8",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m30c3_s0/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m30c3_s1/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m30c3_s1/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "85300485aa1ff1b05d73f38a6ee53714d61fdac12e625767a69b69523e52f57a",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m30c3_s1/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m30c3_s2/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m30c3_s2/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "0547e327554c2815158d04b1caf9e45519097c6db76809bb6964ce7e7b5ca3fb",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m30c3_s2/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m30c3_s3/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m30c3_s3/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "349927f8b04ed3e196f6420f03cf4eccecdfe2cab602c292a31e68efb0180d5e",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m30c3_s3/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m30c3_s4/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m30c3_s4/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "ef7f49865beeebedb89d3f1f20f0cc1e4c6a6043e277aa7355e8de95bd29591a",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m30c3_s4/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m30c3_s5/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m30c3_s5/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "ca9f845093815a16a6d9d6d1d44de9b936dba9cf487295f1da1abd471ea7e532",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m30c3_s5/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m33c3_s0/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m33c3_s0/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "37ab2fff227d9eaeff1901f04deb96adcb8f31b825dd114bb70c82e818eb844b",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m33c3_s0/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m33c3_s1/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m33c3_s1/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "1b182ff6699cdd62e4a1531d8676fa7b04ff0263eaa7db5f5f8e044c06044312",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m33c3_s1/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m33c3_s2/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m33c3_s2/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "780942a6a438d3f3ef42ff64461df2ade932e9a3f419523362c2145015034a50",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m33c3_s2/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m33c3_s3/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m33c3_s3/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "1120edcf3a12cabf50167f4abf052df1df7c82e14afef6e282c3b563482f7e96",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m33c3_s3/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m33c3_s4/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m33c3_s4/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "3f9aa869a4135e40a982d1a28d2fd756cdb9e1f4dd2ac924603ed73f15c37e2e",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m33c3_s4/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m33c3_s5/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m33c3_s5/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "32edb67d0264904e865b711c53e1d8a5e99c9738dcf1ff5e120347fe099f40b5",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m33c3_s5/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m37c3_s0/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m37c3_s0/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "3507d93bfcdf40b80286a9874410d46a2306cd1b826fee7f19240e1ae60f730c",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m37c3_s0/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m37c3_s1/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m37c3_s1/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "f1c59a7b0acba74654bbe2ff53ebab7ac70afe09b2b828326b7de9c00b04baf8",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m37c3_s1/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m37c3_s2/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m37c3_s2/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "816dc412b66b30e7a29701825198749d812276f32dd9b0a125ca636591b5f516",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m37c3_s2/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m37c3_s3/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m37c3_s3/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "21e25abccb870fddd3577c1ded017c886eff726db153b10b156b375e518b8dcb",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m37c3_s3/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m37c3_s4/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m37c3_s4/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "96d188bf52d84bfb6cd01fce8a0a0a1cb5e48ca453fde56ead853e4d3aecb572",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m37c3_s4/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m37c3_s5/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m37c3_s5/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "8e519551819e45534b430474b123e4489ddd5fd181e75624ad8059f7aca0abd3",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m37c3_s5/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m39c3_s0/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m39c3_s0/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "49fbe31afc1e78c618fcb5aad9a22094928a7f1dd23000b5105cf57b33895ed9",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m39c3_s0/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m39c3_s1/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m39c3_s1/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "f61014d058f7d50b1b1118f7f64a8a6099678911489de8cd938b4da2000f3d66",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m39c3_s1/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m39c3_s2/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m39c3_s2/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "9b7dc5f1898e7f4bc39312f3d2ad2de9daddd1e5cae9c34adb811fd1f1fb3c8f",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m39c3_s2/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m39c3_s3/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m39c3_s3/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "3c100c665c87bab63bf6220cb918737246f5a514bb96c8d0cbbf53f8665b0d48",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m39c3_s3/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m39c3_s4/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m39c3_s4/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "d00448b7ee3baed3bf3ee8cd32817a3c7730be4210ab18f362a9276b80cc0e37",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m39c3_s4/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m39c3_s5/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m39c3_s5/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "b0450a3a2bae6ccd656828dd6b460d5e96e5abb9dddcb043a38ce6a6499759b3",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m39c3_s5/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m40c3_s0/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m40c3_s0/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "117a38e9e8560a715897eb0f16278db0b82dd41baf38816fbfdf99c24bede003",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m40c3_s0/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m40c3_s1/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m40c3_s1/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "31b9fb18ed8fb6c7b1455b546626a755403d6b5a6e6befbf6f05b3870ce8b670",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m40c3_s1/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m40c3_s2/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m40c3_s2/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "7b855f2a4654908d7ee081c174bfa22f8433fb3ebf6dcb6a17a224d84116ca40",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m40c3_s2/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m40c3_s3/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m40c3_s3/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "f52d3f27041ef9265085f943f6eebd2b2735703224f10b4eb6fd967e3e4b84f1",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m40c3_s3/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m40c3_s4/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m40c3_s4/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "57d78dee96b63e996c4f5298c859440c6c0cf8e08b13f29560626c03b7dc9849",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m40c3_s4/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m40c3_s5/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m40c3_s5/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "1038ebb50ce5cd1d8f34cc0a04bc90c9f9ae5e763c4ea21fe57a9441f1bd8378",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m40c3_s5/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m41c3_s0/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m41c3_s0/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "32a622a7e7e8c9c7d1f6bb805e5d65fea403115a2932382de18c5d791cf9ef6a",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m41c3_s0/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m41c3_s1/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m41c3_s1/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "aa01844d213c4c401ac636f6ec9c9dfbd3ae34b38d16d6e90dd078d589272832",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m41c3_s1/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m41c3_s2/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m41c3_s2/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "9657b93619b4fc621acf13d219613e790a74a02e73bf823c1cf3159ceba61188",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m41c3_s2/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m41c3_s3/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m41c3_s3/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "f93bb244094354716b00ba1fb0bb88c41681ceb2d9485f4e8c9f920387ead028",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m41c3_s3/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m41c3_s4/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m41c3_s4/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "d3af790ef2b037b89740579ecedcc7655a757788dad2a9f86dc0cbae85ae982e",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m41c3_s4/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m41c3_s5/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m41c3_s5/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "ddb6e8c435e4617176c360548bfed1705ffc068692e1db5238636d9038912a59",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m41c3_s5/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m42c3_s0/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m42c3_s0/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "8f61dd479ff6257ac0a4a437b67f2eda3f9e369ca1db86592e0d09639838eaf0",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m42c3_s0/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m42c3_s1/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m42c3_s1/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "01c3daad7bab064a6dcef597b03c32268f5809e64d40fd7655d7db30496b63e8",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m42c3_s1/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m42c3_s2/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m42c3_s2/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "82f90068db45487c2979f8881c29a8fd13445b22980c0174b1e22d85c0367839",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m42c3_s2/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m42c3_s3/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m42c3_s3/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "f81ccae9bb0c6d5ed89b117117243fa38fefc4f93eac7acd7a490220bb0fb219",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m42c3_s3/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m42c3_s4/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m42c3_s4/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "f2e634fc25921f7898f875db8b2eea3210dbb36f9c77c82efde4e6078e2b0b74",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m42c3_s4/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m42c3_s5/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m42c3_s5/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "b5f15b5eef2bef758794d460ad0b7be9f72bef7bb13d74f79890a049d029bc4a",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m42c3_s5/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m43c3_s0/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m43c3_s0/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "5c8345f50e63f0e4674b106599c65df8545b0b2ab3d2f102cebab845659e9cf6",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m43c3_s0/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m43c3_s1/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m43c3_s1/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "1b10f84ba8cc0b13194ea59c4dc068b9c91c688df8a9b971cb5ae41057321574",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m43c3_s1/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m43c3_s2/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m43c3_s2/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "ac3a34ca89fc1ac27f0a00de1a39252e49b34df76db4057d248c06bc16e87b65",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m43c3_s2/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m43c3_s3/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m43c3_s3/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "6345f03baf284690dac172dac0ef96a55c96277a42fc61a9c6ea2b561c84f5f1",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m43c3_s3/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m43c3_s4/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m43c3_s4/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "cafea97e637ebd326d1ae7dbfc1290578d17251dc993811a06290d65a68e419d",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m43c3_s4/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/runs/hm_fut2full_m43c3_s5/test_scores.npy",
+      "local": "artifacts/runtime/runs/hm_fut2full_m43c3_s5/test_scores.npy",
+      "bytes": 11619352,
+      "sha256": "636db6bca4296ebd6c51663effe10e39d0a21efc649f245146cbcaa3a6a54d5b",
+      "symlink": true,
+      "resolved": "work/avito_claude/runs/fut2full_m43c3_s5/test_scores.npy"
+    },
+    {
+      "remote": "work/avito_claude/ext/codex_v11.parquet",
+      "local": "artifacts/runtime/ext/codex_v11.parquet",
+      "bytes": 21091029,
+      "sha256": "2e33f9e1a37f8ea55ce8e051e64b0cd73a1136764c790393b4ce7402055800db",
+      "symlink": false,
+      "resolved": "work/avito_claude/ext/codex_v11.parquet"
+    },
+    {
+      "remote": "work/avito_claude/research_claude/adj/leak4_adj_val.npy",
+      "local": "artifacts/runtime/adjustments/leak4_adj_val.npy",
+      "bytes": 5560012,
+      "sha256": "72cff1e1a2d22f6781acdfb22ad28bf0363ce0c20da617493e969f3c4af93460",
+      "symlink": true,
+      "resolved": "work/avito_claude/research_fable/leak4_adj_val.npy"
+    },
+    {
+      "remote": "work/avito_claude/research_claude/adj/leak4_adj_test.npy",
+      "local": "artifacts/runtime/adjustments/leak4_adj_test.npy",
+      "bytes": 11619352,
+      "sha256": "20beac6314845f6423f528718b72d355b69676f39fb196fd13895f5e87bfe615",
+      "symlink": true,
+      "resolved": "work/avito_claude/research_fable/leak4_adj_test.npy"
+    },
+    {
+      "remote": "work/avito_claude/research_claude/adj/leak4_hasfut_test.npy",
+      "local": "artifacts/runtime/adjustments/leak4_hasfut_test.npy",
+      "bytes": 2904934,
+      "sha256": "eda5b13ba7b6aa4b9020ccbb6ff22c1d36d6c56d74d9ab2338e269ba5b2a869e",
+      "symlink": true,
+      "resolved": "work/avito_claude/research_fable/leak4_hasfut_test.npy"
+    },
+    {
+      "remote": "work/avito_claude/research_claude/adj/leak3_adj_val.npy",
+      "local": "artifacts/runtime/adjustments/leak3_adj_val.npy",
+      "bytes": 5560012,
+      "sha256": "313e42fa793c1c2d02b18ad9da43a5dce7aed60891091004cefd98b71e6a1187",
+      "symlink": true,
+      "resolved": "work/avito_claude/research_fable/leak3_adj_val.npy"
+    },
+    {
+      "remote": "work/avito_claude/research_claude/adj/leak3_adj_test.npy",
+      "local": "artifacts/runtime/adjustments/leak3_adj_test.npy",
+      "bytes": 11619352,
+      "sha256": "5884d185647cd14f760770a58ed03779c8088f892903b558c1a6ac7f15054b8d",
+      "symlink": true,
+      "resolved": "work/avito_claude/research_fable/leak3_adj_test.npy"
+    },
+    {
+      "remote": "work/avito_claude/research_claude/adj/leak3_hasfut_test.npy",
+      "local": "artifacts/runtime/adjustments/leak3_hasfut_test.npy",
+      "bytes": 2904934,
+      "sha256": "eda5b13ba7b6aa4b9020ccbb6ff22c1d36d6c56d74d9ab2338e269ba5b2a869e",
+      "symlink": true,
+      "resolved": "work/avito_claude/research_fable/leak3_hasfut_test.npy"
+    },
+    {
+      "remote": "work/avito_claude/research_claude/adj/leak5_adj_val.npy",
+      "local": "artifacts/runtime/adjustments/leak5_adj_val.npy",
+      "bytes": 5560012,
+      "sha256": "42150ced16c4710833dfd86f7ec07c2bec89124501af6c3a38488de02afd9b90",
+      "symlink": true,
+      "resolved": "work/avito_claude/research_fable/leak5_adj_val.npy"
+    },
+    {
+      "remote": "work/avito_claude/research_claude/adj/leak5_adj_test.npy",
+      "local": "artifacts/runtime/adjustments/leak5_adj_test.npy",
+      "bytes": 11619352,
+      "sha256": "1d611bf4d2ecfa7765f4a3d462b98096ddad1b6d9c21fb580943364fc46eb43d",
+      "symlink": true,
+      "resolved": "work/avito_claude/research_fable/leak5_adj_test.npy"
+    },
+    {
+      "remote": "work/avito_claude/research_claude/adj/leak5_hasfut_test.npy",
+      "local": "artifacts/runtime/adjustments/leak5_hasfut_test.npy",
+      "bytes": 2904934,
+      "sha256": "eda5b13ba7b6aa4b9020ccbb6ff22c1d36d6c56d74d9ab2338e269ba5b2a869e",
+      "symlink": true,
+      "resolved": "work/avito_claude/research_fable/leak5_hasfut_test.npy"
+    },
+    {
+      "remote": "work/avito_claude/research_fable/f5_bucket_ext_val.npy",
+      "local": "artifacts/runtime/f5_bucket_ext_val.npy",
+      "bytes": 11119896,
+      "sha256": "c45f43a50aa2972d67d93f076a8864a69daefd38aa82a6a50bed6f0d30ab510f",
+      "symlink": false,
+      "resolved": "work/avito_claude/research_fable/f5_bucket_ext_val.npy"
+    },
+    {
+      "remote": "work/avito_claude/research_fable/f5_bucket_ext_test.npy",
+      "local": "artifacts/runtime/f5_bucket_ext_test.npy",
+      "bytes": 23238576,
+      "sha256": "9b5ff5a66d274f2200001de30080c27817208335a58087ca217594a922f3361c",
+      "symlink": false,
+      "resolved": "work/avito_claude/research_fable/f5_bucket_ext_test.npy"
+    },
+    {
+      "remote": "work/codex_discovery_20261109/repro_export_v1/val_targets.npy",
+      "local": "artifacts/runtime/val_targets.npy",
+      "bytes": 1390099,
+      "sha256": "95fea821470a293c5ae0bd4a0b50e97a312a10927abb044555a1c7c4caf4eec3",
+      "symlink": false,
+      "resolved": "work/codex_discovery_20261109/repro_export_v1/val_targets.npy"
+    },
+    {
+      "remote": "work/codex_discovery_20261109/repro_export_v1/test_future_flags.npz",
+      "local": "artifacts/runtime/test_future_flags.npz",
+      "bytes": 7141,
+      "sha256": "de6242d7b1e4f55b823c8023dd762a6b329f544109bc95b69c19bfcde43b5c48",
+      "symlink": false,
+      "resolved": "work/codex_discovery_20261109/repro_export_v1/test_future_flags.npz"
+    },
+    {
+      "remote": "work/codex_discovery_20261109/repro_export_v1/leak5_val_covered.npy",
+      "local": "artifacts/runtime/leak5_val_covered.npy",
+      "bytes": 1390099,
+      "sha256": "9eae6db0d35e82b1755a372c8bb33f8e4336319115dbb8177cb4609c9fa51645",
+      "symlink": false,
+      "resolved": "work/codex_discovery_20261109/repro_export_v1/leak5_val_covered.npy"
+    },
+    {
+      "remote": "work/codex_discovery_20261109/repro_export_v1/test_index.npz",
+      "local": "artifacts/runtime/test_index.npz",
+      "bytes": 11848740,
+      "sha256": "0ce3e599b795d1f59827a74e6bdb912b6195ea0e9cabcdedd3205b2690b8dba4",
+      "symlink": false,
+      "resolved": "work/codex_discovery_20261109/repro_export_v1/test_index.npz"
+    },
+    {
+      "remote": "work/codex_discovery_20261109/repro_export_v1/leak4_val_covered.npy",
+      "local": "artifacts/runtime/leak4_val_covered.npy",
+      "bytes": 1390099,
+      "sha256": "9eae6db0d35e82b1755a372c8bb33f8e4336319115dbb8177cb4609c9fa51645",
+      "symlink": false,
+      "resolved": "work/codex_discovery_20261109/repro_export_v1/leak4_val_covered.npy"
+    },
+    {
+      "remote": "work/codex_discovery_20261109/repro_export_v1/leak3_val_covered.npy",
+      "local": "artifacts/runtime/leak3_val_covered.npy",
+      "bytes": 1390099,
+      "sha256": "9eae6db0d35e82b1755a372c8bb33f8e4336319115dbb8177cb4609c9fa51645",
+      "symlink": false,
+      "resolved": "work/codex_discovery_20261109/repro_export_v1/leak3_val_covered.npy"
+    },
+    {
+      "remote": "work/avito_claude/research_claude/subs/s42_q41_h40w6_h42w6.json",
+      "local": "configs/s42_q41_h40w6_h42w6.json",
+      "bytes": 3116,
+      "sha256": "b2263aa772c97338ab7f6c8ce6248b402862991fb2a4a27e57e6d9ee8611b283",
+      "symlink": false,
+      "resolved": "work/avito_claude/research_claude/subs/s42_q41_h40w6_h42w6.json"
+    },
+    {
+      "remote": "work/avito_claude/research_claude/subs/t43_s42_h43w6.json",
+      "local": "configs/t43_s42_h43w6.json",
+      "bytes": 3373,
+      "sha256": "b80ce914c9f66b8cb1a72e91b57820645d9da39bb3a37b48c2aad90d81cac248",
+      "symlink": false,
+      "resolved": "work/avito_claude/research_claude/subs/t43_s42_h43w6.json"
+    }
+  ],
+  "source_files": [
+    {
+      "remote": "work/avito_claude/blend.py",
+      "local": "vendor/original/blend.py",
+      "bytes": 7501,
+      "sha256": "a4d3dcf9dd5820e0dc73b380630e51d5f91486e1b0973164b6746dc25d107b82",
+      "symlink": false,
+      "resolved": "work/avito_claude/blend.py"
+    },
+    {
+      "remote": "work/avito_claude/train_nn.py",
+      "local": "vendor/original/train_nn.py",
+      "bytes": 21193,
+      "sha256": "a56fb1a636d115971f1b9a9f851a538980842bee6bfad7f3f18209253dfc3701",
+      "symlink": false,
+      "resolved": "work/avito_claude/train_nn.py"
+    },
+    {
+      "remote": "work/avito_claude/train_nn_v10.py",
+      "local": "vendor/original/train_nn_v10.py",
+      "bytes": 34353,
+      "sha256": "9c579d29729f3a1e3316559cec9f2b49eebefaa239388cdff77f19383372e36e",
+      "symlink": false,
+      "resolved": "work/avito_claude/train_nn_v10.py"
+    },
+    {
+      "remote": "work/avito_claude/finetune_t4v10.py",
+      "local": "vendor/original/finetune_t4v10.py",
+      "bytes": 4827,
+      "sha256": "9e3b021817abe5c970b7ff24d73dbceb108fcd17a7a89995040084d00851390c",
+      "symlink": false,
+      "resolved": "work/avito_claude/finetune_t4v10.py"
+    },
+    {
+      "remote": "work/avito_claude/research_claude/sub_leak_r.py",
+      "local": "vendor/original/research_claude/sub_leak_r.py",
+      "bytes": 5668,
+      "sha256": "d8fa13ae3504f689bf21857d00893696428c685147bffbf7196ea101ad95ba81",
+      "symlink": false,
+      "resolved": "work/avito_claude/research_claude/sub_leak_r.py"
+    },
+    {
+      "remote": "work/avito_claude/research_claude/mk_hmatch.py",
+      "local": "vendor/original/research_claude/mk_hmatch.py",
+      "bytes": 1133,
+      "sha256": "3de60d5cf08892394166a3902791f6cbe7b336516098b65b4afd7a30ee681536",
+      "symlink": false,
+      "resolved": "work/avito_claude/research_claude/mk_hmatch.py"
+    },
+    {
+      "remote": "work/avito_claude/research_claude/ft_fut2.py",
+      "local": "vendor/original/research_claude/ft_fut2.py",
+      "bytes": 7384,
+      "sha256": "05d13b3bd6f4dacef5096fd80268aab3e7e944a795e0d2411be00d52036f3d0a",
+      "symlink": false,
+      "resolved": "work/avito_claude/research_claude/ft_fut2.py"
+    },
+    {
+      "remote": "work/avito_claude/research_claude/fut_X.py",
+      "local": "vendor/original/research_claude/fut_X.py",
+      "bytes": 4977,
+      "sha256": "c2c21be514f625c2e4a46405e89d73f4f5afc3a59ae431da500642168fc20a2d",
+      "symlink": false,
+      "resolved": "work/avito_claude/research_claude/fut_X.py"
+    },
+    {
+      "remote": "work/avito_claude/research_claude/fut_X_h.py",
+      "local": "vendor/original/research_claude/fut_X_h.py",
+      "bytes": 5631,
+      "sha256": "be63dbcf3f65a9ad2af4cf8fc41e542642185a9658ee6a64850585a9ab9fd18c",
+      "symlink": false,
+      "resolved": "work/avito_claude/research_claude/fut_X_h.py"
+    },
+    {
+      "remote": "work/avito_claude/research_claude/m42_blends.sh",
+      "local": "vendor/original/research_claude/m42_blends.sh",
+      "bytes": 1103,
+      "sha256": "7a7ce81ccaf0c637c82746eb47d26dee71311e80b2fe4f0298c9d40a583d1904",
+      "symlink": false,
+      "resolved": "work/avito_claude/research_claude/m42_blends.sh"
+    },
+    {
+      "remote": "work/avito_claude/research_claude/m43_blends.sh",
+      "local": "vendor/original/research_claude/m43_blends.sh",
+      "bytes": 1175,
+      "sha256": "3dc785e9331c157739bec5d8b108e7f422e5d47e06b5c698b8396ba4259dd17a",
+      "symlink": false,
+      "resolved": "work/avito_claude/research_claude/m43_blends.sh"
+    },
+    {
+      "remote": "work/avito_claude/research_claude/big_line.sh",
+      "local": "vendor/original/research_claude/big_line.sh",
+      "bytes": 3559,
+      "sha256": "9a5135a7a62f3b2ccb14ed1de5cccf331649cb89e7e964d32aa2797cb9fc3880",
+      "symlink": false,
+      "resolved": "work/avito_claude/research_claude/big_line.sh"
+    },
+    {
+      "remote": "work/avito_claude/research_claude/big_line_cmlm.sh",
+      "local": "vendor/original/research_claude/big_line_cmlm.sh",
+      "bytes": 3792,
+      "sha256": "d02d9db6bb90adc61063adb502e75331ec19eddf2d3e667cbc763483f8065f74",
+      "symlink": false,
+      "resolved": "work/avito_claude/research_claude/big_line_cmlm.sh"
+    },
+    {
+      "remote": "work/avito_claude/research_claude/cl_train_nn_v11m_cmlm.py",
+      "local": "vendor/original/research_claude/cl_train_nn_v11m_cmlm.py",
+      "bytes": 42630,
+      "sha256": "223dc685da350680905af7d0c6dad53e9f38db7badd60867b2b61fbf77857e52",
+      "symlink": false,
+      "resolved": "work/avito_claude/research_claude/cl_train_nn_v11m_cmlm.py"
+    },
+    {
+      "remote": "work/avito_claude/research_claude/cmlm_overnight3p.py",
+      "local": "vendor/original/research_claude/cmlm_overnight3p.py",
+      "bytes": 27079,
+      "sha256": "1ddd4e03528c4ef2a177bac5f3358dab49ee8dfc3116b69b954c3901f309e6bb",
+      "symlink": false,
+      "resolved": "work/avito_claude/research_claude/cmlm_overnight3p.py"
+    }
+  ],
+  "environment": {
+    "python": "3.10.11",
+    "numpy": "1.26.4",
+    "pyarrow": "15.0.2",
+    "platform": "Linux-5.15.0-116-ycgpu-x86_64-with-glibc2.35"
+  },
+  "future_flags": {
+    "feeds_with_later": 108,
+    "history_candidates": 183,
+    "repeated_candidates": 216
+  },
+  "operations": "No fitting/inference; cached scores + code snapshot + derived Boolean flags/coverage from existing data. Only own directory writes."
+}

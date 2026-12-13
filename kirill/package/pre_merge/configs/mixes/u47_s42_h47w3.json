@@ -1,0 +1,205 @@
+{
+ "name": "u47_s42_h47w3",
+ "note": "Лучший public на 12.11.",
+ "lines": [
+  {
+   "line": "ftval_lagc2",
+   "weight": 1.0,
+   "runs": [
+    "ftval_lagc2_s0",
+    "ftval_lagc2_s1"
+   ]
+  },
+  {
+   "line": "ftval_t4c4",
+   "weight": 1.0,
+   "runs": [
+    "ftval_t4c4_s0",
+    "ftval_t4c4_s1"
+   ]
+  },
+  {
+   "line": "ftval_n3ac2_lo",
+   "weight": 1.0,
+   "runs": [
+    "ftval_n3ac2_lo_s0",
+    "ftval_n3ac2_lo_s1"
+   ]
+  },
+  {
+   "line": "ftval_sslc3_lo",
+   "weight": 1.0,
+   "runs": [
+    "ftval_sslc3_lo_s0",
+    "ftval_sslc3_lo_s1"
+   ]
+  },
+  {
+   "line": "ftval_s103c4_lo",
+   "weight": 1.0,
+   "runs": [
+    "ftval_s103c4_lo_s0",
+    "ftval_s103c4_lo_s1"
+   ]
+  },
+  {
+   "line": "ftval_m17c3_lo",
+   "weight": 2.0,
+   "runs": [
+    "ftval_m17c3_lo_s0",
+    "ftval_m17c3_lo_s1"
+   ]
+  },
+  {
+   "line": "ftval_m24c2_lo",
+   "weight": 2.0,
+   "runs": [
+    "ftval_m24c2_lo_s0",
+    "ftval_m24c2_lo_s1"
+   ]
+  },
+  {
+   "line": "ftval_m28c3_lo",
+   "weight": 1.0,
+   "runs": [
+    "ftval_m28c3_lo_s0",
+    "ftval_m28c3_lo_s1"
+   ]
+  },
+  {
+   "line": "hm_fut2full_m30c3",
+   "weight": 1.0,
+   "runs": [
+    "hm_fut2full_m30c3_s0",
+    "hm_fut2full_m30c3_s1",
+    "hm_fut2full_m30c3_s2",
+    "hm_fut2full_m30c3_s3",
+    "hm_fut2full_m30c3_s4",
+    "hm_fut2full_m30c3_s5"
+   ]
+  },
+  {
+   "line": "hm_fut2full_m33c3",
+   "weight": 1.0,
+   "runs": [
+    "hm_fut2full_m33c3_s0",
+    "hm_fut2full_m33c3_s1",
+    "hm_fut2full_m33c3_s2",
+    "hm_fut2full_m33c3_s3",
+    "hm_fut2full_m33c3_s4",
+    "hm_fut2full_m33c3_s5"
+   ]
+  },
+  {
+   "line": "hm_fut2full_m37c3",
+   "weight": 6.0,
+   "runs": [
+    "hm_fut2full_m37c3_s0",
+    "hm_fut2full_m37c3_s1",
+    "hm_fut2full_m37c3_s2",
+    "hm_fut2full_m37c3_s3",
+    "hm_fut2full_m37c3_s4",
+    "hm_fut2full_m37c3_s5"
+   ]
+  },
+  {
+   "line": "hm_fut2full_m39c3",
+   "weight": 6.0,
+   "runs": [
+    "hm_fut2full_m39c3_s0",
+    "hm_fut2full_m39c3_s1",
+    "hm_fut2full_m39c3_s2",
+    "hm_fut2full_m39c3_s3",
+    "hm_fut2full_m39c3_s4",
+    "hm_fut2full_m39c3_s5"
+   ]
+  },
+  {
+   "line": "hm_fut2full_m41c3",
+   "weight": 6.0,
+   "runs": [
+    "hm_fut2full_m41c3_s0",
+    "hm_fut2full_m41c3_s1",
+    "hm_fut2full_m41c3_s2",
+    "hm_fut2full_m41c3_s3",
+    "hm_fut2full_m41c3_s4",
+    "hm_fut2full_m41c3_s5"
+   ]
+  },
+  {
+   "line": "hm_fut2full_m40c3",
+   "weight": 6.0,
+   "runs": [
+    "hm_fut2full_m40c3_s0",
+    "hm_fut2full_m40c3_s1",
+    "hm_fut2full_m40c3_s2",
+    "hm_fut2full_m40c3_s3",
+    "hm_fut2full_m40c3_s4",
+    "hm_fut2full_m40c3_s5"
+   ]
+  },
+  {
+   "line": "hm_fut2full_m42c3",
+   "weight": 6.0,
+   "runs": [
+    "hm_fut2full_m42c3_s0",
+    "hm_fut2full_m42c3_s1",
+    "hm_fut2full_m42c3_s2",
+    "hm_fut2full_m42c3_s3",
+    "hm_fut2full_m42c3_s4",
+    "hm_fut2full_m42c3_s5"
+   ]
+  },
+  {
+   "line": "hm_fut2full_m47c3",
+   "weight": 3.0,
+   "runs": [
+    "hm_fut2full_m47c3_s0",
+    "hm_fut2full_m47c3_s1",
+    "hm_fut2full_m47c3_s2",
+    "hm_fut2full_m47c3_s3",
+    "hm_fut2full_m47c3_s4",
+    "hm_fut2full_m47c3_s5"
+   ]
+  }
+ ],
+ "extra_test": [
+  {
+   "path": "ext/codex_v11.parquet",
+   "weight": 1.5556
+  }
+ ],
+ "z_eps": 0.6,
+ "correction": {
+  "ver": "leak4",
+  "avg_with": [
+   "leak3",
+   "leak5"
+  ],
+  "k": 0.3,
+  "ext": true
+ },
+ "reference": {
+  "val_base": {
+   "val_all": 0.398298,
+   "val_codex_tune": 0.395115,
+   "val_early": 0.39844,
+   "val_late": 0.398157
+  },
+  "val_corr": {
+   "val_all": 0.400558,
+   "val_codex_tune": 0.396212,
+   "val_early": 0.400875,
+   "val_late": 0.400241
+  },
+  "last_feeds_corr": {
+   "all": 0.400558,
+   "last": 0.399005,
+   "notlast": 0.431846,
+   "last_early": 0.398726,
+   "last_late": 0.399282
+  },
+  "submission_md5": "f926d3196b7a4768e56906b635841d02",
+  "public": 0.3937667627
+ }
+}

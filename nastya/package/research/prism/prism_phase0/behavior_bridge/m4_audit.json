@@ -1,0 +1,195 @@
+{
+  "k_min": 30,
+  "n_graph_nodes": 2925850,
+  "n_train_bank": 2753373,
+  "chosen_graph": "SVD_raw",
+  "warm_graph_val_svd_raw": {
+    "wf_auc": 0.53367,
+    "wcat_auc": 0.52175
+  },
+  "warm_graph_val_prone": {
+    "wf_auc": 0.53245,
+    "wcat_auc": 0.52086
+  },
+  "t_theta_train_metrics": {
+    "ep": 11,
+    "val_z_cos": 0.4268,
+    "val_knn_z_cos": 0.4161,
+    "val_u_cos": 0.9553,
+    "val_knn_u_cos": 0.9477,
+    "val_r_prod_corr": 0.1862,
+    "val_knn_r_prod_corr": 0.1665,
+    "val_q_ctr_corr": 0.1146,
+    "val_knn_q_ctr_corr": 0.0715
+  },
+  "val_segment_audit": {
+    "ALL": {
+      "rows": 1389971,
+      "row_pct": 100.0,
+      "baseline_raw128_hist_max": {
+        "wf_auc": 0.64474,
+        "wcat_auc": 0.6066
+      },
+      "m1_pure_hist_max": {
+        "wf_auc": 0.65374,
+        "wcat_auc": 0.61328
+      },
+      "bb_ind_hist_max": {
+        "wf_auc": 0.61681,
+        "wcat_auc": 0.58393
+      },
+      "bb_ind_hist_decay": {
+        "wf_auc": 0.6024,
+        "wcat_auc": 0.56102
+      },
+      "bb_hyb_hist_max": {
+        "wf_auc": 0.59411,
+        "wcat_auc": 0.56063
+      },
+      "bb_u_aud_cos": {
+        "wf_auc": 0.62199,
+        "wcat_auc": 0.59118
+      },
+      "bb_r_prod_hat": {
+        "wf_auc": 0.49137,
+        "wcat_auc": 0.49727
+      },
+      "bb_q_ctr_hat": {
+        "wf_auc": 0.53675,
+        "wcat_auc": 0.51406
+      },
+      "bb_knn_sim1": {
+        "wf_auc": 0.52169,
+        "wcat_auc": 0.52095
+      }
+    },
+    "WARM_in_train": {
+      "rows": 988814,
+      "row_pct": 71.14,
+      "baseline_raw128_hist_max": {
+        "wf_auc": 0.62315,
+        "wcat_auc": 0.59034
+      },
+      "m1_pure_hist_max": {
+        "wf_auc": 0.63099,
+        "wcat_auc": 0.59582
+      },
+      "bb_ind_hist_max": {
+        "wf_auc": 0.59966,
+        "wcat_auc": 0.57332
+      },
+      "bb_ind_hist_decay": {
+        "wf_auc": 0.58931,
+        "wcat_auc": 0.55569
+      },
+      "bb_hyb_hist_max": {
+        "wf_auc": 0.57524,
+        "wcat_auc": 0.54777
+      },
+      "bb_u_aud_cos": {
+        "wf_auc": 0.60507,
+        "wcat_auc": 0.58015
+      },
+      "bb_r_prod_hat": {
+        "wf_auc": 0.49576,
+        "wcat_auc": 0.4954
+      },
+      "bb_q_ctr_hat": {
+        "wf_auc": 0.53306,
+        "wcat_auc": 0.51421
+      },
+      "bb_knn_sim1": {
+        "wf_auc": 0.51106,
+        "wcat_auc": 0.51395
+      }
+    },
+    "COLD_unseen_in_train": {
+      "rows": 401157,
+      "row_pct": 28.86,
+      "baseline_raw128_hist_max": {
+        "wf_auc": 0.68745,
+        "wcat_auc": 0.64066
+      },
+      "m1_pure_hist_max": {
+        "wf_auc": 0.69832,
+        "wcat_auc": 0.64891
+      },
+      "bb_ind_hist_max": {
+        "wf_auc": 0.65249,
+        "wcat_auc": 0.61456
+      },
+      "bb_ind_hist_decay": {
+        "wf_auc": 0.63449,
+        "wcat_auc": 0.58548
+      },
+      "bb_hyb_hist_max": {
+        "wf_auc": 0.65225,
+        "wcat_auc": 0.61457
+      },
+      "bb_u_aud_cos": {
+        "wf_auc": 0.65786,
+        "wcat_auc": 0.6199
+      },
+      "bb_r_prod_hat": {
+        "wf_auc": 0.49988,
+        "wcat_auc": 0.50491
+      },
+      "bb_q_ctr_hat": {
+        "wf_auc": 0.54445,
+        "wcat_auc": 0.5057
+      },
+      "bb_knn_sim1": {
+        "wf_auc": 0.53042,
+        "wcat_auc": 0.53039
+      }
+    },
+    "COLD_zero_any_history": {
+      "rows": 366335,
+      "row_pct": 26.36,
+      "baseline_raw128_hist_max": {
+        "wf_auc": 0.6861,
+        "wcat_auc": 0.64345
+      },
+      "m1_pure_hist_max": {
+        "wf_auc": 0.69669,
+        "wcat_auc": 0.64834
+      },
+      "bb_ind_hist_max": {
+        "wf_auc": 0.65047,
+        "wcat_auc": 0.61293
+      },
+      "bb_ind_hist_decay": {
+        "wf_auc": 0.63128,
+        "wcat_auc": 0.5869
+      },
+      "bb_hyb_hist_max": {
+        "wf_auc": 0.65047,
+        "wcat_auc": 0.61293
+      },
+      "bb_u_aud_cos": {
+        "wf_auc": 0.66016,
+        "wcat_auc": 0.62249
+      },
+      "bb_r_prod_hat": {
+        "wf_auc": 0.49998,
+        "wcat_auc": 0.50449
+      },
+      "bb_q_ctr_hat": {
+        "wf_auc": 0.54105,
+        "wcat_auc": 0.50302
+      },
+      "bb_knn_sim1": {
+        "wf_auc": 0.52386,
+        "wcat_auc": 0.52931
+      }
+    }
+  },
+  "val_ndcg_summary": {
+    "raw128_hist_max": 0.34228,
+    "m1_pure_hist_max": 0.34518,
+    "bb_ind_hist_max": 0.33359,
+    "bb_hyb_hist_max": 0.32784,
+    "five_signal_combo": 0.33574
+  },
+  "total_elapsed_sec": 469.4
+}

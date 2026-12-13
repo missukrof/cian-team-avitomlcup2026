@@ -1,0 +1,17 @@
+{
+  "tag": "r2_cf_full_s82",
+  "mode": "cf_full",
+  "cf_drop_auto": 0.6761,
+  "warm_items_full": 250000,
+  "steps": 97538,
+  "val_fresh": 0.381438,
+  "val_k4_pub": 0.381039,
+  "val_k7_priv": 0.380693,
+  "elapsed_sec": 20562.9,
+  "exports": {
+    "val": "<workdir>/run_r2_cf_full_s82/out/r2_cf_full_s82_val.parquet",
+    "val_k4": "<workdir>/run_r2_cf_full_s82/out/r2_cf_full_s82_val_k4.parquet",
+    "val_k7": "<workdir>/run_r2_cf_full_s82/out/r2_cf_full_s82_val_k7.parquet",
+    "test": "<workdir>/run_r2_cf_full_s82/out/r2_cf_full_s82_test.parquet"
+  }
+}

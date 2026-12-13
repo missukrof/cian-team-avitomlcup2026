@@ -1,0 +1,19 @@
+# Быстрый 1-сидовый fine-tune на синхронизированном кэше fresh_k3c3_sync (0.00000 ± 0.00004 vs 3 seeds).
+
+file_tag = "n2cpv3s1"
+
+n_folds = 5
+seeds = 1
+
+learning_rate = 5e-5
+extras_learning_rate_multiplier = 10.0
+weight_decay = 0.02
+gradient_clip = 1.0
+
+epochs = 4
+warmup_steps = 30
+ema_decay = 0.99
+ema_start_epoch = 0.5
+
+max_feeds = 128
+max_candidates = 8192

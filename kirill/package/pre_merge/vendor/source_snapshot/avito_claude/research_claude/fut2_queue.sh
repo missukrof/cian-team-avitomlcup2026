@@ -1,0 +1,8 @@
+cd ~/avito_claude
+[ -f runs/fut2full_m30c3_s0/test_scores.npy ] || /opt/conda/bin/python research_claude/ft_fut2.py --src seed130_preM30k/snapshots/c3 --run fut2full_m30c3_s0 --seed 0 --full-p 1.0 >> logs/fut2full_m30c3_s0.log 2>&1; echo "$(date -u +%H:%M:%S) fut2full_m30c3_s0 $?" >> logs/fut2_queue.log
+[ -f runs/fut2full_m30c3_s1/test_scores.npy ] || /opt/conda/bin/python research_claude/ft_fut2.py --src seed130_preM30k/snapshots/c3 --run fut2full_m30c3_s1 --seed 1 --full-p 1.0 >> logs/fut2full_m30c3_s1.log 2>&1; echo "$(date -u +%H:%M:%S) fut2full_m30c3_s1 $?" >> logs/fut2_queue.log
+[ -f runs/fut2mix_m30c3_s0/test_scores.npy ] || /opt/conda/bin/python research_claude/ft_fut2.py --src seed130_preM30k/snapshots/c3 --run fut2mix_m30c3_s0 --seed 0 --full-p 0.0 >> logs/fut2mix_m30c3_s0.log 2>&1; echo "$(date -u +%H:%M:%S) fut2mix_m30c3_s0 $?" >> logs/fut2_queue.log
+[ -f runs/fut2mix_m30c3_s1/test_scores.npy ] || /opt/conda/bin/python research_claude/ft_fut2.py --src seed130_preM30k/snapshots/c3 --run fut2mix_m30c3_s1 --seed 1 --full-p 0.0 >> logs/fut2mix_m30c3_s1.log 2>&1; echo "$(date -u +%H:%M:%S) fut2mix_m30c3_s1 $?" >> logs/fut2_queue.log
+[ -f runs/fut2half_m30c3_s0/test_scores.npy ] || /opt/conda/bin/python research_claude/ft_fut2.py --src seed130_preM30k/snapshots/c3 --run fut2half_m30c3_s0 --seed 0 --full-p 0.5 >> logs/fut2half_m30c3_s0.log 2>&1; echo "$(date -u +%H:%M:%S) fut2half_m30c3_s0 $?" >> logs/fut2_queue.log
+[ -f runs/fut2half_m30c3_s1/test_scores.npy ] || /opt/conda/bin/python research_claude/ft_fut2.py --src seed130_preM30k/snapshots/c3 --run fut2half_m30c3_s1 --seed 1 --full-p 0.5 >> logs/fut2half_m30c3_s1.log 2>&1; echo "$(date -u +%H:%M:%S) fut2half_m30c3_s1 $?" >> logs/fut2_queue.log
+echo DONE >> logs/fut2_queue.log

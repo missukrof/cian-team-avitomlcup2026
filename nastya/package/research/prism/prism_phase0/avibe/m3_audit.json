@@ -1,0 +1,33 @@
+{
+  "model": "configured model@101f2ec423f0ae0ad069437b40407df1896f7cfd",
+  "corr_audit": {
+    "T_browse_vs_T_pmi_spearman": 0.3092,
+    "T_browse_vs_T_pmi_pearson": 0.3565,
+    "T_contact_vs_T_pmi_spearman": 0.3153,
+    "T_browse_vs_Click_nohist_spearman": 0.099,
+    "T_browse_vs_T_pmi_rare_spearman": 0.084,
+    "E_avibe_cos_vs_128D_centroid_cos_spearman": 0.5811,
+    "P_delivery_vs_1minus_f2home_spearman": 0.3131,
+    "P_freshness_vs_neg_log_age_spearman": 0.0363,
+    "P_local_vs_f2home_spearman": 0.0793
+  },
+  "val_audit": {
+    "nohist_clicked_feeds": 1348,
+    "nohist_clicked_feed_pct": 9.35,
+    "all_feeds": {
+      "avibe_Tb_decay_wfAUC": 0.55571,
+      "avibe_Ecos_decay_wfAUC": 0.58676,
+      "emp_Tpmi_decay_wfAUC": 0.49839,
+      "hybrid_cross_wfAUC": 0.54909
+    },
+    "zero_history_rows_only": {
+      "avibe_Tb_max_wfAUC": 0.52463,
+      "avibe_Tb_decay_wfAUC": 0.51656,
+      "avibe_Tc_decay_wfAUC": 0.52178,
+      "avibe_Ecos_decay_wfAUC": 0.51878,
+      "emp_Tpmi_decay_wfAUC": 0.5123,
+      "hybrid_cross_wfAUC": 0.52585
+    }
+  },
+  "elapsed_sec": 60.5
+}

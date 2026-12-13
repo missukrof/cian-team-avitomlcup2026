@@ -1,0 +1,54 @@
+paths:
+  data_root: ../files/competition
+  artifacts: artifacts_smoke
+  template: ../files/sample_submission.parquet
+features:
+  version: v0
+  half_life: 32.0
+  n_event_types: 11
+sample:
+  train_files: 2
+  max_negatives: 40
+  seed: 2026
+validation:
+  val_b_from_day: 20720
+  es_fraction: 0.2
+  seed: 7
+lgbm:
+  objective: lambdarank
+  metric: ndcg
+  eval_at:
+  - 300
+  learning_rate: 0.08
+  num_leaves: 63
+  min_data_in_leaf: 200
+  feature_fraction: 0.8
+  bagging_fraction: 0.8
+  bagging_freq: 1
+  lambda_l2: 5.0
+  lambdarank_truncation_level: 300
+  num_threads: 8
+  verbose: -1
+  seed: 42
+  num_rounds: 30
+  early_stopping_rounds: 10
+finetune:
+  learning_rate: 0.02
+  num_rounds: 20
+  early_stopping_rounds: 10
+  val_weights:
+  - 5
+  - 20
+ips:
+  clip: 10.0
+  powers:
+  - 1.0
+  - 0.5
+pos_cut: 50
+pos_fill_values:
+- 0
+- 10
+- 30
+- 60
+- 100
+pos_rel_fill_values: [0.0, 0.1, 0.25, 0.5, 0.75]

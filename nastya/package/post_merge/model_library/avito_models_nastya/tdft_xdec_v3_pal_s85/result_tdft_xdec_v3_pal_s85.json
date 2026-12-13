@@ -1,0 +1,22 @@
+{
+  "tag": "tdft_xdec_v3_pal_s85",
+  "arch": "xdec_v2",
+  "d": 384,
+  "base_metrics": {
+    "val_k4": 0.392951,
+    "val_k7": 0.392254,
+    "val_k7_x2off": 0.392862
+  },
+  "tdft_metrics": {
+    "val": 0.397692,
+    "val_k4": 0.397314,
+    "val_k7": 0.397213,
+    "val_k7_x2off": 0.396454
+  },
+  "delta": {
+    "val_k4": 0.004363,
+    "val_k7": 0.004959,
+    "val_k7_x2off": 0.003592
+  },
+  "elapsed_sec": 3312.9
+}

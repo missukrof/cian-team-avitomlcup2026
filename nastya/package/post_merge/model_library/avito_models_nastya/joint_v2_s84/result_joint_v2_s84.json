@@ -1,0 +1,23 @@
+{
+  "tag": "joint_v2_s84",
+  "arch": "joint_v2",
+  "d": 384,
+  "seed": 84,
+  "steps": 190000,
+  "best_step": 150000,
+  "metrics": {
+    "val": 0.395689,
+    "val_k4": 0.395222,
+    "val_k7": 0.39576,
+    "val_k7_x2off": 0.395612
+  },
+  "elapsed_sec": 56867.0,
+  "exports": {
+    "val": "runs/avito/run_joint_v2_s84/out/joint_v2_s84_val.parquet",
+    "val_k4": "runs/avito/run_joint_v2_s84/out/joint_v2_s84_val_k4.parquet",
+    "val_k7": "runs/avito/run_joint_v2_s84/out/joint_v2_s84_val_k7.parquet",
+    "val_k7_x2off": "runs/avito/run_joint_v2_s84/out/joint_v2_s84_val_k7_x2off.parquet",
+    "test": "runs/avito/run_joint_v2_s84/out/joint_v2_s84_test.parquet",
+    "test_x2off": "runs/avito/run_joint_v2_s84/out/joint_v2_s84_test_x2off.parquet"
+  }
+}

@@ -1,0 +1,8 @@
+{
+ "packed": "work/tmp/avito_claude/packed",
+ "runs": "~/avito_claude/runs",
+ "adjustments": "~/avito_claude/research_claude/adj",
+ "f5_buckets": "~/avito_claude/research_fable",
+ "extra_root": "~/avito_claude",
+ "sample_submission": "~/avito_jupyter_bundle/work/data/competition/sample_submission.parquet"
+}

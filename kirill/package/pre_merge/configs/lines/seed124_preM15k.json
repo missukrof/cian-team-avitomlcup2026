@@ -1,0 +1,213 @@
+{
+ "run": "seed124_preM15k",
+ "script": "fable_overnight3p.py",
+ "env": {},
+ "config": {
+  "arch": "unified",
+  "d": 384,
+  "heads": 8,
+  "layers": 6,
+  "dropout": 0.1,
+  "stats": true,
+  "head": "dcn",
+  "attn_dropout": 0.0,
+  "mlm": 0.3,
+  "nce": 0.3,
+  "span": 0.5,
+  "cut": 0.0,
+  "cut_ssl_only": false,
+  "cut_types": "",
+  "cut_set": false,
+  "nce_excl": 0,
+  "nce_win": 0,
+  "run": "seed124_preM15k",
+  "init": "",
+  "resume": true,
+  "cycles": 3,
+  "peak": 0.0003,
+  "peak_decay": 0.7,
+  "warmup": 500,
+  "micro": 64,
+  "accum": 2,
+  "maxc": 384,
+  "workers": 4,
+  "bce": 0.1,
+  "ckpt_every": 1500,
+  "compile_layers": true,
+  "eval_every": 6000,
+  "max_bad": 50,
+  "seed": 124,
+  "amp": "bf16",
+  "smoke": false,
+  "cycle_steps": 0,
+  "train_stats": "c_stats_lag.npy",
+  "train_from_day": 0.0,
+  "local_only": true,
+  "ssl_extra": "val,test",
+  "ssl_every": 4,
+  "pretrain": 15000,
+  "pretrain_every": 2,
+  "pretrain_peak": null,
+  "pretrain_nce": 1.0,
+  "pretrain_mlm": 0.3,
+  "pretrain_cut": 0.0,
+  "pretrain_span": null,
+  "device": "cuda"
+ },
+ "parent": null,
+ "reference": {
+  "snapshots": [
+   {
+    "cycle": 1,
+    "val_all": 0.387048,
+    "val_early": 0.386787,
+    "val_late": 0.38731
+   },
+   {
+    "cycle": 2,
+    "val_all": 0.388773,
+    "val_early": 0.38821,
+    "val_late": 0.389335
+   },
+   {
+    "cycle": 3,
+    "val_all": 0.390266,
+    "val_early": 0.389965,
+    "val_late": 0.390566
+   }
+  ],
+  "eval": [
+   {
+    "step": 6000,
+    "val_all": 0.379217,
+    "val_early": 0.379672,
+    "val_late": 0.378762
+   },
+   {
+    "step": 12000,
+    "val_all": 0.382832,
+    "val_early": 0.382402,
+    "val_late": 0.38326
+   },
+   {
+    "step": 18000,
+    "val_all": 0.385665,
+    "val_early": 0.38472,
+    "val_late": 0.386608
+   },
+   {
+    "step": 24000,
+    "val_all": 0.387148,
+    "val_early": 0.387217,
+    "val_late": 0.387079
+   },
+   {
+    "step": 30000,
+    "val_all": 0.385647,
+    "val_early": 0.384459,
+    "val_late": 0.386832
+   },
+   {
+    "step": 36000,
+    "val_all": 0.38632,
+    "val_early": 0.385711,
+    "val_late": 0.386928
+   },
+   {
+    "step": 42000,
+    "val_all": 0.38774,
+    "val_early": 0.386269,
+    "val_late": 0.389207
+   },
+   {
+    "step": 48000,
+    "val_all": 0.389146,
+    "val_early": 0.388345,
+    "val_late": 0.389945
+   },
+   {
+    "step": 54000,
+    "val_all": 0.387916,
+    "val_early": 0.386872,
+    "val_late": 0.388958
+   },
+   {
+    "step": 60000,
+    "val_all": 0.388237,
+    "val_early": 0.387374,
+    "val_late": 0.389097
+   },
+   {
+    "step": 66000,
+    "val_all": 0.389056,
+    "val_early": 0.389065,
+    "val_late": 0.389047
+   },
+   {
+    "step": 72000,
+    "val_all": 0.389961,
+    "val_early": 0.389731,
+    "val_late": 0.39019
+   }
+  ],
+  "restarts": 2,
+  "steps_per_cycle": 24619,
+  "params": 12755570
+ },
+ "finetunes": {
+  "ftval_m24c2_lo_s0": {
+   "script": "finetune_t4v10.py",
+   "args": {
+    "src": "seed124_preM15k/snapshots/c2",
+    "run": "ftval_m24c2_lo_s0",
+    "epochs": 1,
+    "lr": 1e-05,
+    "batch": 32,
+    "seed": 0,
+    "train_days": 0.0,
+    "train_feeds": 30000,
+    "train_stats": "c_stats.npy"
+   },
+   "horizon_matched": false,
+   "reference": {
+    "before": {
+     "val_all": 0.388793,
+     "val_early": 0.388204,
+     "val_late": 0.38938
+    },
+    "after_oof": {
+     "val_all": 0.390017,
+     "val_early": 0.389642,
+     "val_late": 0.390392
+    }
+   }
+  },
+  "ftval_m24c2_lo_s1": {
+   "script": "finetune_t4v10.py",
+   "args": {
+    "src": "seed124_preM15k/snapshots/c2",
+    "run": "ftval_m24c2_lo_s1",
+    "epochs": 1,
+    "lr": 1e-05,
+    "batch": 32,
+    "seed": 1,
+    "train_days": 0.0,
+    "train_feeds": 30000,
+    "train_stats": "c_stats.npy"
+   },
+   "horizon_matched": false,
+   "reference": {
+    "before": {
+     "val_all": 0.388793,
+     "val_early": 0.388204,
+     "val_late": 0.38938
+    },
+    "after_oof": {
+     "val_all": 0.389904,
+     "val_early": 0.389299,
+     "val_late": 0.390507
+    }
+   }
+  }
+ }
+}

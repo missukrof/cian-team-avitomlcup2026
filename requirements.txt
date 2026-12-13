@@ -1,0 +1,11 @@
+# Unified default verification venv (Linux x86_64, Python 3.11; polars==1.14.0 produces byte-identical parquet):
+#   PY / PY_TORCH / PY_ARROW all work from this single environment.
+#   (m1a builder and Kirill's check were also verified on an alternative newer venv: numpy 2.4.6, pandas 3.1.2, pyarrow 26.0.1, polars 2.2.0, scipy 1.17.1.)
+# Training of the models: see sasha/package/requirements.txt, kirill/package/pre_merge/requirements-*.txt, nastya/package/pre_merge/best-solution/requirements.txt
+numpy==1.26.4
+polars==1.14.0
+click
+scipy==1.17.1
+torch==2.6.0
+pandas
+pyarrow

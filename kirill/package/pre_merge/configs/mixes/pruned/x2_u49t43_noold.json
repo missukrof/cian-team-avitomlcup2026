@@ -1,0 +1,141 @@
+{
+ "name": "x2_u49t43_noold",
+ "note": "u49_t43_h49w6 без старых 16 прогонов; собрано 12.11.2026, на public не отправлялось",
+ "lines": [
+  {
+   "line": "hm_fut2full_m30c3",
+   "weight": 1.0,
+   "runs": [
+    "hm_fut2full_m30c3_s0",
+    "hm_fut2full_m30c3_s1",
+    "hm_fut2full_m30c3_s2",
+    "hm_fut2full_m30c3_s3",
+    "hm_fut2full_m30c3_s4",
+    "hm_fut2full_m30c3_s5"
+   ]
+  },
+  {
+   "line": "hm_fut2full_m33c3",
+   "weight": 1.0,
+   "runs": [
+    "hm_fut2full_m33c3_s0",
+    "hm_fut2full_m33c3_s1",
+    "hm_fut2full_m33c3_s2",
+    "hm_fut2full_m33c3_s3",
+    "hm_fut2full_m33c3_s4",
+    "hm_fut2full_m33c3_s5"
+   ]
+  },
+  {
+   "line": "hm_fut2full_m37c3",
+   "weight": 6.0,
+   "runs": [
+    "hm_fut2full_m37c3_s0",
+    "hm_fut2full_m37c3_s1",
+    "hm_fut2full_m37c3_s2",
+    "hm_fut2full_m37c3_s3",
+    "hm_fut2full_m37c3_s4",
+    "hm_fut2full_m37c3_s5"
+   ]
+  },
+  {
+   "line": "hm_fut2full_m39c3",
+   "weight": 6.0,
+   "runs": [
+    "hm_fut2full_m39c3_s0",
+    "hm_fut2full_m39c3_s1",
+    "hm_fut2full_m39c3_s2",
+    "hm_fut2full_m39c3_s3",
+    "hm_fut2full_m39c3_s4",
+    "hm_fut2full_m39c3_s5"
+   ]
+  },
+  {
+   "line": "hm_fut2full_m41c3",
+   "weight": 6.0,
+   "runs": [
+    "hm_fut2full_m41c3_s0",
+    "hm_fut2full_m41c3_s1",
+    "hm_fut2full_m41c3_s2",
+    "hm_fut2full_m41c3_s3",
+    "hm_fut2full_m41c3_s4",
+    "hm_fut2full_m41c3_s5"
+   ]
+  },
+  {
+   "line": "hm_fut2full_m40c3",
+   "weight": 6.0,
+   "runs": [
+    "hm_fut2full_m40c3_s0",
+    "hm_fut2full_m40c3_s1",
+    "hm_fut2full_m40c3_s2",
+    "hm_fut2full_m40c3_s3",
+    "hm_fut2full_m40c3_s4",
+    "hm_fut2full_m40c3_s5"
+   ]
+  },
+  {
+   "line": "hm_fut2full_m42c3",
+   "weight": 6.0,
+   "runs": [
+    "hm_fut2full_m42c3_s0",
+    "hm_fut2full_m42c3_s1",
+    "hm_fut2full_m42c3_s2",
+    "hm_fut2full_m42c3_s3",
+    "hm_fut2full_m42c3_s4",
+    "hm_fut2full_m42c3_s5"
+   ]
+  },
+  {
+   "line": "hm_fut2full_m43c3",
+   "weight": 6.0,
+   "runs": [
+    "hm_fut2full_m43c3_s0",
+    "hm_fut2full_m43c3_s1",
+    "hm_fut2full_m43c3_s2",
+    "hm_fut2full_m43c3_s3",
+    "hm_fut2full_m43c3_s4",
+    "hm_fut2full_m43c3_s5"
+   ]
+  },
+  {
+   "line": "hm_fut2full_m49c3",
+   "weight": 6.0,
+   "runs": [
+    "hm_fut2full_m49c3_s0",
+    "hm_fut2full_m49c3_s1",
+    "hm_fut2full_m49c3_s2",
+    "hm_fut2full_m49c3_s3",
+    "hm_fut2full_m49c3_s4",
+    "hm_fut2full_m49c3_s5"
+   ]
+  }
+ ],
+ "extra_test": [
+  {
+   "path": "ext/codex_v11.parquet",
+   "weight": 1.5556
+  }
+ ],
+ "z_eps": 0.6,
+ "correction": {
+  "ver": "leak4",
+  "avg_with": [
+   "leak3",
+   "leak5"
+  ],
+  "k": 0.3,
+  "ext": true
+ },
+ "reference": {
+  "submission_md5": "14df43fbc180b5c1a75c3698ceac6ae1",
+  "reported": {
+   "val_all": 0.401057,
+   "val_early": 0.401433,
+   "val_late": 0.400682,
+   "last": 0.399592,
+   "last_early": 0.399351,
+   "last_late": 0.399832
+  }
+ }
+}

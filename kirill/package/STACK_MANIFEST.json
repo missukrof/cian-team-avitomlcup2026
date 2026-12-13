@@ -1,0 +1,35 @@
+{
+  "schema_version": 2,
+  "format": "unified_team_package_avito_cup2026",
+  "created_utc": "2026-12-09 21:58:01 UTC",
+  "owner": "Kirill Sergeev",
+  "solo_best_public_lb": 0.4042396924,
+  "team_podium_private_lb": {
+    "rank": 3,
+    "public": 0.4048762,
+    "private": 0.4035904,
+    "file": "SUB3_NO_XT_LPM15_PE5_exactleak.parquet"
+  },
+  "file_count": 1333,
+  "total_bytes": 5469140223,
+  "weights_present_count": 67,
+  "weights_inventory_rows": 78,
+  "key_checksums": {
+    "model_submissions/pre_merge/full_solo_submissions/c51b_warmC_p9_v33_a45_fut116.parquet": "ae0f0a3d5fb80efa3ecf7a139624b22b",
+    "model_submissions/pre_merge/full_solo_submissions/c51b_warmC_p9_v33_a45.parquet": "968ae1367ef9fb0a98cd3f2d6306959b",
+    "model_submissions/pre_merge/full_solo_submissions/c51b_zs_fut116_test.parquet": "dbf46d5f5ae8f55fa964865dc155ca73",
+    "model_submissions/pre_merge/full_solo_submissions/c46a_ensk3_pure_add06.parquet": "fb7b3102d0baa8c1b3482a2c9fd5b674",
+    "model_submissions/pre_merge/full_solo_submissions/c36_fk3_f5pure5w85_pp5sync_w1820.parquet": "4de4868d9e900017a4b15666cb11e02a",
+    "model_submissions/pre_merge/family_blends/zero_p9_v33_test.parquet": "85426a1758114b0ca500d32de278f537",
+    "model_submissions/pre_merge/family_blends/c46a_main_test.parquet": "0d74435fafac7fa4c7b72769cdb1b4b6",
+    "model_submissions/post_merge/team_stacks_kirill/m1a_3pil_c46_zp9_sA11.parquet": "9f738f030ae1bc590a0555d7e9300620",
+    "model_submissions/post_merge/team_stacks_kirill/m2a_zs_3pil_c46zs_zp9_sA11.parquet": "3867f356e090a5235d3ab4a0a72d1a4d",
+    "model_submissions/post_merge/team_stacks_kirill/m3a_3pil_sA11_j2w06.parquet": "6a53d8e0ae5ad2fcc68d55abf4254e42",
+    "model_submissions/post_merge/team_stacks_kirill/m3b_zs_3pil_sA11_j2w06.parquet": "6e43f0f5baf3633fc6fd94b83157345f",
+    "post_merge/prism_16d/P_reg.npy": "28905faf4f6ce356e6d21aed76a744bd",
+    "post_merge/prism_16d/U_reg_128x16.npy": "cb158b2ff778ffc34ee365a7c8e709de",
+    "model_submissions/post_merge/cross_models/cross4_ab23/cross4_eq_test.parquet": "f91e57a056f8d63580a64f2cf6a13b84",
+    "model_submissions/post_merge/cross_models/cross_zero3/crosszero3_eq_test.parquet": "e0c3b714e633789d6c59d3b2d87ececc",
+    "model_submissions/post_merge/cross_models/w2a_pool4/W2A_POOL4_test.parquet": "df163cd819b7471a53d882b479811e3c"
+  }
+}

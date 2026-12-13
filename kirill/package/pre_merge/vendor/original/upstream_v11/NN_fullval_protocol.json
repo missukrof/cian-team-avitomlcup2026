@@ -1,0 +1,15 @@
+{
+  "source_sha256": "45ca2a4a90c4ba5e06455cedd8266bfc7d7351380beb5e7b49bde73d076db7ed",
+  "selection_report_sha256": "49f97dc4db0301b2571414855adb2d43cb3f419298ecc1ee63389d69b11dcd0a",
+  "initial_H_sha256": "3c9afd00ae45e845dc97e0a9feb7d08963d844a7785b737bc8a11378d556bd5c",
+  "initial_Set5_sha256": "9f2f6f6796d9cf47927167d6d9e373cf7380103b0d83a405a5a629d417610d7c",
+  "V4_sha256": "520b862b0d172bd5dfee3ee5113b10def09ecf421ccbb25a1c66bd9687f08c51",
+  "historical_NN_training": "FixedSet5 trained5fullpasses/all512shards/all246745836rows; H module then1fullhistoricalpass. Uses neither failedpositionexperiment nor failedsequencepretextmodel.",
+  "refit": "All14423randomizedvalfeeds/1389971actualcandidaterows,2fixedepochs,micro32splitofsame128bucketstream,seed42/lr1e-4/wd1e-4. Base+Htrainable,base.eval behavior identical to validated recipe.",
+  "holdout_contract": "Previouslyusedholdout nowtrainingONLY after fixedregimechoice; no holdout/validation score or checkpoint selection.",
+  "ensemble": "Onefixed50/50sumofwithinfeedaverageranks of COMPLETE NN and COMPLETE V4; primaryties refinedbyV4rank via primary*(4*n)+V4rank. V4score contains historicalteacher+prioronce, NNcontainsSetbase+Honce. No arithmeticdouble residual add orweightgrid.",
+  "caution": "Allselectionfolds reused/adaptive. ConditionalCI not search-corrected, public/private gain unknown; smalloriginaltune gain. Numericalcontrolthreshold and continuationgate implementation corrections are recorded in selectionreport lineage.",
+  "training_budget_seconds": 300,
+  "test_labels_read": false,
+  "upload_authorized": false
+}

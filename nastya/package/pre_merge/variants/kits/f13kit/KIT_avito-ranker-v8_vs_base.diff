@@ -1,0 +1,1428 @@
+# f13kit: avito_ranker_v8 variant over pre_merge/src/avito_ranker_v8 (apply with: patch -p1 -d src < K/KIT_avito-ranker-v8_vs_base.diff).
+# rebuild (from nastya/package/pre_merge, kit dir K): mkdir -p T/avito_ranker_v8 && grep -v "^#" K/KIT_avito-ranker-v8_files.txt | while read f; do [ -f src/avito_ranker_v8/$f ] && install -D src/avito_ranker_v8/$f T/avito_ranker_v8/$f; done; patch -p1 -d T < K/KIT_avito-ranker-v8_vs_base.diff
+diff -ruN -x __pycache__ a/avito_ranker_v8/README.md b/avito_ranker_v8/README.md
+--- a/avito_ranker_v8/README.md
++++ b/avito_ranker_v8/README.md
+@@ -0,0 +1,3 @@
++# Трансформер SFR
++
++Совместное внимание к истории и кандидатам, косинусные смещения, обучаемые метрики сходства и дополнительная голова порядка показа. Конфигурации обучения находятся в `scripts/run_sfr_a100.sh`; метрика и результат определяются файлами прогона.
+diff -ruN -x __pycache__ a/avito_ranker_v8/avito_ranker_v8/cfcand.py b/avito_ranker_v8/avito_ranker_v8/cfcand.py
+--- a/avito_ranker_v8/avito_ranker_v8/cfcand.py
++++ b/avito_ranker_v8/avito_ranker_v8/cfcand.py
+@@ -0,0 +1,324 @@
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++from __future__ import annotations
++
++import argparse
++import json
++import time
++from pathlib import Path
++
++import numpy as np
++import torch
++
++from avito_ranker_v2 import common as C
++
++TRAIN_TAGS = [f"train_{t}_{t + 32}" for t in range(0, 512, 32)]
++COLUMNS = ["s_k", "c_k", "s_10", "c_10", "s_max", "s_rel", "df"]
++K10 = 10
++NO_CUT = 1 << 30                                   
++
++
++def moscow_day(ts) -> np.ndarray:
++    return (np.asarray(ts, np.int64) + 10800) // 86400
++
++
++def load(store: Path, tags: list[str]) -> dict:
++    """feeds (global order = tags order) and their candidate / history items"""
++    fid, uid, day, M, H, item, hitem, tag_of = [], [], [], [], [], [], [], []
++    for t in tags:
++        with np.load(store / t / "feeds.npz") as f:
++            fid.append(f["feed_id"].astype(np.int64)); uid.append(f["user_id"].astype(np.int64)); day.append(moscow_day(f["ts"]))
++            M.append(np.diff(f["c_off"]).astype(np.int64)); H.append(np.diff(f["h_off"]).astype(np.int64))
++            tag_of.append(np.full(len(f["feed_id"]), len(tag_of), np.int32))
++        with np.load(store / t / "cand.npz") as c:
++            item.append(c["item"].astype(np.int64))
++        h = np.load(store / t / "hitem.npy").astype(np.int64)
++        assert len(h) == int(H[-1].sum()), f"{t}: hitem.npy does not match the store"
++        hitem.append(h)
++    cat = lambda xs: np.concatenate(xs) if xs else np.zeros(0, np.int64)
++    out = {"feed_id": cat(fid), "user_id": cat(uid), "day": cat(day), "M": cat(M), "H": cat(H), "item": cat(item), "h_item": cat(hitem),
++           "tag_of": cat(tag_of)}
++    out["c_off"] = np.r_[0, np.cumsum(out["M"])]
++    out["h_off"] = np.r_[0, np.cumsum(out["H"])]
++    return out
++
++
++def ranges(starts: np.ndarray, lens: np.ndarray) -> np.ndarray:
++    """concatenation of arange(s, s + l) for every (s, l)"""
++    lens = np.asarray(lens, np.int64)
++    tot = int(lens.sum())
++    if tot == 0:
++        return np.zeros(0, np.int64)
++    off = np.repeat(np.asarray(starts, np.int64) - np.r_[0, np.cumsum(lens)[:-1]], lens)
++    return off + np.arange(tot, dtype=np.int64)
++
++
++class CF:
++    """the pair table, idf, person vectors and the per-feed computation"""
++
++    def __init__(self, F: dict, *, df_cap: int, device, log=print):
++        self.dev, self.log = torch.device(device), log
++        nf = len(F["feed_id"])
++        key = np.where(F["user_id"] > 0, F["user_id"], -(np.arange(nf, dtype=np.int64) + 1))
++        _, self.person = np.unique(key, return_inverse=True)
++        self.P = int(self.person.max()) + 1 if nf else 0
++        ok = F["h_item"] > 0                                                  
++        self.items = np.unique(F["h_item"][ok])
++        self.NI = len(self.items)
++        feed_of_event = np.repeat(np.arange(nf, dtype=np.int64), F["H"])
++        it = np.searchsorted(self.items, F["h_item"])
++        d0 = int(F["day"].min()) if nf else 0
++        self.d0 = d0
++        span = int(F["day"].max()) - d0 + 1 if nf else 1
++        assert span < 64, "day span over 64"
++        
++        fk = np.unique(feed_of_event[ok] * self.NI + it[ok])
++        self.q_feed, self.q_item = fk // self.NI, fk % self.NI
++        self.q_off = np.searchsorted(self.q_feed, np.arange(nf + 1))
++        
++        pk = (self.person[feed_of_event[ok]] * self.NI + it[ok]) * 64 + (F["day"][feed_of_event[ok]] - d0)
++        pk = np.unique(pk)
++        pp_it = pk // 64
++        first = np.r_[True, pp_it[1:] != pp_it[:-1]]
++        pp_it, pday = pp_it[first], (pk[first] % 64).astype(np.int8)
++        self.pp, self.pi, self.pd = pp_it // self.NI, pp_it % self.NI, pday            
++        self.p_off = np.searchsorted(self.pp, np.arange(self.P + 1))
++        self.df = np.bincount(self.pi, minlength=self.NI).astype(np.int64)
++        idf = np.log(max(self.P, 1) / np.maximum(self.df, 1))
++        self.simok = (self.df >= 2) & (self.df <= df_cap)
++        w = np.where(self.simok[self.pi], idf[self.pi], 0.0)
++        norm = np.sqrt(np.bincount(self.pp, weights=w * w, minlength=self.P))
++        self.idf = idf
++        
++        m = self.simok[self.pi] & (norm[self.pp] > 0)
++        o = np.argsort(self.pi[m], kind="stable")
++        self.xt_person = self.pp[m][o]
++        self.xt_val = (idf[self.pi[m]] / norm[self.pp[m]])[o].astype(np.float32)
++        self.xt_off = np.searchsorted(self.pi[m][o], np.arange(self.NI + 1))
++        
++        self.id_key = np.sort(self.pi * 64 + self.pd.astype(np.int64))
++        self.pair_key = self.pp * self.NI + self.pi                                     
++        log(f"CF: {nf} feeds, {self.P} persons, {self.NI} items, {len(self.pp)} pairs, {int(m.sum())} in the similarity block "
++            f"({int(self.simok.sum())} items with 2 <= df <= {df_cap}), {len(self.q_feed)} feed-item query pairs")
++
++    def to_device(self):
++        """the big tables as tensors on the device (once)"""
++        if getattr(self, "_t", None) is None:
++            t = lambda x, dt: torch.from_numpy(np.ascontiguousarray(x)).to(self.dev, dt)
++            self._t = {"xt_off": t(self.xt_off, torch.int64), "xt_person": t(self.xt_person, torch.int64), "xt_val": t(self.xt_val, torch.float32),
++                       "p_off": t(self.p_off, torch.int64), "pi": t(self.pi, torch.int64), "pd": t(self.pd, torch.int16),
++                       "q_off": t(self.q_off, torch.int64), "q_item": t(self.q_item, torch.int64), "simok": t(self.simok, torch.bool),
++                       "idf": t(self.idf, torch.float32), "person": t(self.person, torch.int64)}
++        return self._t
++
++    def neighbours(self, feeds: np.ndarray, k: int, budget: int = 60_000_000):
++        """top-k persons (index, similarity) of each feed's history vector; own person excluded; -1 / 0 where none"""
++        T = self.to_device()
++        dev = self.dev
++        fe = torch.from_numpy(np.asarray(feeds, np.int64)).to(dev)
++        nb_i = torch.full((len(feeds), k), -1, dtype=torch.int64, device=dev)
++        nb_s = torch.zeros((len(feeds), k), dtype=torch.float32, device=dev)
++        lens = T["xt_off"][1:] - T["xt_off"][:-1]
++        qlo, qhi = T["q_off"][fe], T["q_off"][fe + 1]
++        qi = T["q_item"][ranges_t(qlo, qhi - qlo)]
++        rr = torch.repeat_interleave(torch.arange(len(feeds), device=dev), qhi - qlo)
++        cost = torch.zeros(len(feeds), dtype=torch.float64, device=dev).index_add_(0, rr, (lens[qi] * T["simok"][qi]).double()).cpu().numpy()
++        a = 0
++        while a < len(feeds):
++            b, acc = a + 1, cost[a]
++            while b < len(feeds) and b - a < 256 and acc + cost[b] <= budget:
++                acc += cost[b]; b += 1
++            self._nb_chunk(fe[a:b], nb_i[a:b], nb_s[a:b], k)
++            a = b
++        return nb_i, nb_s
++
++    def _nb_chunk(self, fe, out_i, out_s, k):
++        T, dev = self.to_device(), self.dev
++        n = len(fe)
++        qlo, qhi = T["q_off"][fe], T["q_off"][fe + 1]
++        r = torch.repeat_interleave(torch.arange(n, device=dev), qhi - qlo)
++        qi = T["q_item"][ranges_t(qlo, qhi - qlo)]
++        keep = T["simok"][qi]
++        r, qi = r[keep], qi[keep]
++        if len(qi) == 0:
++            return
++        qw = T["idf"][qi]
++        qn = torch.zeros(n, device=dev).index_add_(0, r, qw * qw).sqrt()
++        U, inv = torch.unique(qi, return_inverse=True)
++        A = torch.zeros((len(U), n), dtype=torch.float32, device=dev)                       
++        A[inv, r] = qw / qn[r]
++        L = T["xt_off"][U + 1] - T["xt_off"][U]
++        pos = ranges_t(T["xt_off"][U], L)
++        if len(pos) == 0:
++            return
++        cols = torch.repeat_interleave(torch.arange(len(U), device=dev), L)
++        S = torch.sparse_coo_tensor(torch.stack([T["xt_person"][pos], cols]), T["xt_val"][pos], (self.P, len(U)))
++        sim = torch.sparse.mm(S, A)                                                          
++        sim[T["person"][fe], torch.arange(n, device=dev)] = 0.0
++        kk = min(k, self.P)
++        v, i = torch.topk(sim, kk, dim=0)
++        v, i = v.T, i.T
++        out_i[:, :kk] = torch.where(v > 0, i, torch.full_like(i, -1))
++        out_s[:, :kk] = torch.where(v > 0, v, torch.zeros_like(v))
++
++    def features(self, feeds: np.ndarray, F: dict, cut: np.ndarray, nb_i, nb_s, chunk_rec: int = 60_000_000):
++        """[rows of `feeds` in order, len(COLUMNS)] float32 and the raw sum / count (for the check); nb_* from neighbours()"""
++        T, dev = self.to_device(), self.dev
++        M = F["M"][feeds]
++        rows = ranges(F["c_off"][feeds], M)
++        n = len(rows)
++        row_feed = np.repeat(np.arange(len(feeds)), M)
++        ci = np.searchsorted(self.items, F["item"][rows])
++        ci = np.where((ci < self.NI) & (self.items[np.minimum(ci, max(self.NI - 1, 0))] == F["item"][rows]), ci, -1) if self.NI else np.full(n, -1)
++        ckey = torch.from_numpy(np.where(ci >= 0, row_feed * self.NI + ci, -1)).to(dev)
++        ck_sorted, o = torch.sort(ckey)
++        acc = {c: torch.zeros(n, dtype=torch.float32, device=dev) for c in ("S", "C", "S10", "C10", "Smax")}
++        K = nb_i.shape[1]
++        cut_t = torch.from_numpy(np.asarray(cut[feeds], np.int64) - self.d0).to(dev)
++        v_all = nb_i.clamp(min=0)
++        lens_nb = torch.where(nb_i >= 0, T["p_off"][v_all + 1] - T["p_off"][v_all], torch.zeros_like(nb_i))
++        per_feed = lens_nb.sum(1).cpu().numpy()
++        a = 0
++        while a < len(feeds):
++            b, tot = a + 1, per_feed[a]
++            while b < len(feeds) and tot + per_feed[b] <= chunk_rec:
++                tot += per_feed[b]; b += 1
++            L = lens_nb[a:b].reshape(-1)
++            fl = torch.arange(a, b, device=dev).repeat_interleave(K)
++            kr = torch.arange(K, device=dev).repeat(b - a)
++            pos = ranges_t(T["p_off"][v_all[a:b].reshape(-1)], L)
++            rf, rk = fl.repeat_interleave(L), kr.repeat_interleave(L)
++            rs = nb_s[a:b].reshape(-1).repeat_interleave(L)
++            ok = T["pd"][pos].long() < cut_t[rf]
++            rf, rk, rs, it = rf[ok], rk[ok], rs[ok], T["pi"][pos][ok]
++            rkey = rf * self.NI + it
++            j = torch.searchsorted(ck_sorted, rkey).clamp(max=max(n - 1, 0))
++            hit = ck_sorted[j] == rkey
++            tgt, rs_h, rk_h = o[j[hit]], rs[hit], rk[hit]
++            acc["S"].index_add_(0, tgt, rs_h); acc["C"].index_add_(0, tgt, torch.ones_like(rs_h))
++            near = rk_h < K10
++            acc["S10"].index_add_(0, tgt[near], rs_h[near]); acc["C10"].index_add_(0, tgt[near], torch.ones_like(rs_h[near]))
++            acc["Smax"].scatter_reduce_(0, tgt, rs_h, reduce="amax")
++            a = b
++        S, Cn, S10, C10, Smax = (acc[c].double().cpu().numpy() for c in ("S", "C", "S10", "C10", "Smax"))
++        tot = nb_s.sum(1).double().cpu().numpy()[row_feed]
++        
++        cut_r = np.minimum(np.asarray(cut[feeds], np.int64)[row_feed] - self.d0, 63)
++        cii = np.maximum(ci, 0)
++        lo = np.searchsorted(self.id_key, cii * 64)
++        hi = np.searchsorted(self.id_key, cii * 64 + np.maximum(cut_r, 0))
++        dfb = np.where(ci >= 0, hi - lo, 0).astype(np.float64)
++        if len(self.pair_key):
++            pk = self.person[feeds][row_feed] * self.NI + cii
++            jj = np.minimum(np.searchsorted(self.pair_key, pk), len(self.pair_key) - 1)
++            own_before = (ci >= 0) & (self.pair_key[jj] == pk) & (self.pd[jj].astype(np.int64) < cut_r)
++            dfb = np.maximum(dfb - own_before, 0)
++        X = np.stack([np.log1p(10 * S), np.log1p(Cn) / 3, np.log1p(10 * S10), np.log1p(C10) / 2, Smax,
++                      np.where(tot > 0, S / np.maximum(tot, 1e-12), 0.0), np.log1p(dfb) / 8], 1).astype(np.float32)
++        return X, S, Cn
++
++
++def ranges_t(starts: torch.Tensor, lens: torch.Tensor) -> torch.Tensor:
++    """torch: concatenation of arange(s, s + l) for every (s, l)"""
++    lens = lens.long()
++    tot = int(lens.sum())
++    if tot == 0:
++        return torch.zeros(0, dtype=torch.long, device=starts.device)
++    csum = torch.cumsum(lens, 0) - lens
++    return torch.repeat_interleave(starts.long() - csum, lens) + torch.arange(tot, device=starts.device)
++
++
++def pair_auc(code: np.ndarray, y: np.ndarray, s: np.ndarray) -> float:
++    """pair-level within-feed AUC (ties 1/2) over the given rows"""
++    import polars as pl
++    d = pl.DataFrame({"c": code, "y": y.astype(np.int8), "s": s})
++    d = d.with_columns(pl.col("s").rank("average").over("c").alias("r"))
++    g = d.group_by("c").agg(pl.col("y").sum().alias("P"), pl.len().alias("n"), (pl.col("r") * pl.col("y")).sum().alias("rs"))
++    g = g.with_columns((pl.col("n") - pl.col("P")).alias("N")).filter((pl.col("P") > 0) & (pl.col("N") > 0))
++    P, N, rs = (g[k].to_numpy().astype(np.float64) for k in ("P", "N", "rs"))
++    den = (P * N).sum()
++    return float((rs - P * (P + 1) / 2).sum() / den) if den else float("nan")
++
++
++def main(argv=None):
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("name")
++    ap.add_argument("--tags", default="", help="train stores (default all 16)")
++    ap.add_argument("--k", type=int, default=50)
++    ap.add_argument("--df_cap", type=int, default=5000)
++    ap.add_argument("--device", default="cuda")
++    ap.add_argument("--feed_chunk", type=int, default=200_000, help="feeds per neighbour / feature pass (memory)")
++    a = ap.parse_args(argv)
++    t0 = time.time()
++    say = lambda *s: print(f"[{time.time() - t0:6.0f}s]", *s, flush=True)
++    store = C.STORE
++    tags = (a.tags.split(",") if a.tags else TRAIN_TAGS) + ["val", "test"]
++    F = load(store, tags)
++    say(f"loaded {len(F['feed_id'])} feeds, {len(F['item'])} candidate rows, {len(F['h_item'])} history events")
++    cf = CF(F, df_cap=a.df_cap, device=a.device, log=say)
++    n_tr = int(sum((F["tag_of"] == k).sum() for k in range(len(tags) - 2)))
++    cut = np.where(np.arange(len(F["feed_id"])) < n_tr, F["day"], NO_CUT)
++    K = len(COLUMNS)
++    meta = {"name": a.name, "k": a.k, "df_cap": a.df_cap, "columns": COLUMNS, "persons": cf.P, "items": cf.NI, "pairs": int(len(cf.pp)),
++            "files": {}}
++    val_S = val_C = None
++    for ti, t in enumerate(tags):
++        feeds = np.flatnonzero(F["tag_of"] == ti)
++        nrows = int(F["M"][feeds].sum())
++        mm = np.lib.format.open_memmap(store / t / f"xcand_{a.name}.tmp.npy", mode="w+", dtype=np.float16, shape=(nrows, K))
++        r0, cov, S_all, C_all = 0, 0, [], []
++        for s in range(0, len(feeds), a.feed_chunk):
++            fs = feeds[s:s + a.feed_chunk]
++            nb_i, nb_s = cf.neighbours(fs, a.k)
++            X, S, Cn = cf.features(fs, F, cut, nb_i, nb_s)
++            mm[r0:r0 + len(X)] = X.astype(np.float16)
++            r0 += len(X); cov += int((Cn > 0).sum())
++            if t == "val":
++                S_all.append(S); C_all.append(Cn)
++        assert r0 == nrows, t
++        mm.flush(); del mm
++        (store / t / f"xcand_{a.name}.tmp.npy").replace(store / t / f"xcand_{a.name}.npy")
++        meta["files"][t] = {"rows": nrows, "covered": round(cov / max(nrows, 1), 5)}
++        say(f"{t}: {nrows} rows, covered (c_k > 0) {cov / max(nrows, 1):.4f}")
++        if t == "val":
++            val_S, val_C = np.concatenate(S_all), np.concatenate(C_all)
++    
++    vi = len(tags) - 2
++    feeds = np.flatnonzero(F["tag_of"] == vi)
++    with np.load(store / "val" / "feeds.npz") as f:
++        uid, ts = f["user_id"].astype(np.int64), f["ts"].astype(np.int64)
++    order = np.lexsort((ts, uid))
++    last = np.zeros(len(uid), bool)
++    last[order] = np.r_[uid[order][1:] != uid[order][:-1], True]
++    scored = (uid == 0) | last
++    with np.load(store / "val" / "cand.npz") as c:
++        tgt = c["tgt"].astype(np.int64)
++    code = np.repeat(np.arange(len(feeds)), F["M"][feeds])
++    m = scored[code]
++    cov = float((val_C[m] > 0).mean()) if m.any() else 0.0
++    mc = m & (val_C > 0)
++    auc = pair_auc(code[mc], tgt[mc], val_S[mc]) if mc.any() else float("nan")
++    meta["check"] = {"val_scored_coverage": round(cov, 5), "val_auc_covered": round(auc, 5)}
++    (store / f"cfcand_{a.name}.json").write_text(json.dumps(meta, indent=1))
++    say(f"CF CHECK val scored rows: coverage {cov:.4f}, within-feed AUC of the sum among covered rows {auc:.4f}")
++    say("CFCAND DONE", a.name)
++
++
++if __name__ == "__main__":
++    main()
+diff -ruN -x __pycache__ a/avito_ranker_v8/avito_ranker_v8/e4.py b/avito_ranker_v8/avito_ranker_v8/e4.py
+--- a/avito_ranker_v8/avito_ranker_v8/e4.py
++++ b/avito_ranker_v8/avito_ranker_v8/e4.py
+@@ -20,7 +20,9 @@
+ from .model import NEG, Block, SFR
+ from .s9 import BlockGains, CategoryHead, GroupTokenTower, HierSlate, feature_groups, n_sibling, sibling_features
+ 
++XCAND_N_OBS = 6
+ 
++
+ class E4Store(Store):
+     """Raw f1–f5 and optional causal statistics. Context is recomputed after masking on device.
+     pop_age (E4-AGE, I463): ages of the causal POP6 caches of agepop.py. Train feeds read crosspop_a{a}.npy with an age a drawn per
+@@ -43,6 +45,9 @@
+         xhist=None,
+         xlen=128,
+         xcand=None,
++        xcand_off=False,
++        xcand_epochs=0,
++        xcf=None,
+         **kwargs,
+     ):
+         super().__init__(path, *args, **kwargs)
+@@ -58,11 +63,18 @@
+             ):
+                 raise ValueError(f'{path}: dom_{domain} must hold one probability per feed')
+ 
+-        self.xcand = None
++        self.xcand, self.xc_path = None, path
++        self.xcand_off = bool(xcand_off)
++        self.xcand_ep = []
+         if xcand:
+-            self.xcand = np.load(path / f'xcand_{xcand}.npy', mmap_mode='r')
+-            if self.xcand.ndim != 2 or self.xcand.shape[0] != len(self.item):
+-                raise ValueError(f'{path}: xcand_{xcand} rows do not match the candidate store')
++            self.set_xcand(xcand)
++            if xcand_epochs:
++                self.xcand_ep = [self._open_xcand(f'{xcand}_e{k}') for k in range(int(xcand_epochs))]
++        self.xcf = None
++        if xcf:
++            self.xcf = np.load(path / f'xcand_{xcf}.npy', mmap_mode='r')
++            if self.xcf.ndim != 2 or self.xcf.shape[0] != len(self.item):
++                raise ValueError(f'{path}: xcand_{xcf} rows do not match the candidate store')
+ 
+         self.X = None
+         if xhist:
+@@ -135,6 +147,19 @@
+                 raise ValueError(f'{path}: crosspop rows do not match the candidate store')
+             self.n_x += len(COUNTS)
+ 
++    def _open_xcand(self, name: str):
++        x = np.load(self.xc_path / f'xcand_{name}.npy', mmap_mode='r')
++        if x.ndim != 2 or x.shape[0] != len(self.item):
++            raise ValueError(f'{self.xc_path}: xcand_{name} rows do not match the candidate store')
++        if self.xcand is not None and x.shape[1] != self.xcand.shape[1]:
++            raise ValueError(
++                f'{self.xc_path}: xcand_{name} has {x.shape[1]} columns, the open file {self.xcand.shape[1]}'
++            )
++        return x
++
++    def set_xcand(self, name: str) -> None:
++        self.xcand = self._open_xcand(name)
++
+     @staticmethod
+     def _pop(values):
+         return (values.astype(np.float32) / AGE_Q).astype(np.float16) if values.dtype == np.uint8 else values
+@@ -174,7 +199,9 @@
+                 parts.append(self._pop(self.crosspop[ci]))
+         return np.concatenate(parts, axis=-1) if len(parts) > 1 else raw
+ 
+-    def batch_np(self, idx, epoch=0):
++    def batch_np(self, idx, epoch=None):
++        train_epoch = epoch
++        epoch = 0 if epoch is None else epoch
+         out = super().batch_np(idx, epoch)
+         out['timestamp'] = self.ts[idx].astype(np.int64)
+         if self.offset is not None:
+@@ -198,7 +225,15 @@
+         if self.xcand is not None:
+             valid = out['c_valid']
+             ci = np.where(valid, self.c_off[idx, None] + np.arange(valid.shape[1]), 0)
+-            out['xk'] = np.where(valid[..., None], np.asarray(self.xcand[ci], np.float32), 0.0).astype(np.float32)
++            src = self.xcand_ep[train_epoch % len(self.xcand_ep)] if self.xcand_ep and train_epoch is not None else self.xcand
++            out['xk'] = np.where(valid[..., None], np.asarray(src[ci], np.float32), 0.0).astype(np.float32)
++            if self.xcand_off:
++                out['xk'][..., XCAND_N_OBS:] = 0.0
++        if self.xcf is not None:
++            valid = out['c_valid']
++            ci = np.where(valid, self.c_off[idx, None] + np.arange(valid.shape[1]), 0)
++            cfb = np.where(valid[..., None], np.asarray(self.xcf[ci], np.float32), 0.0).astype(np.float32)
++            out['xk'] = np.concatenate([out['xk'], cfb], axis=-1) if 'xk' in out else cfb
+         if self.X is not None:
+             self.append_recovered(out, idx)
+         return out
+@@ -763,6 +798,20 @@
+         xc = b['xc']
+         keep = torch.rand(valid.shape, device=valid.device, generator=gen) >= stats_drop
+         b['xc'] = torch.cat([xc[..., :5], xc[..., 5:] * keep.unsqueeze(-1)], dim=-1)
++
++
++def block_drop(b, n_x2, p_x2, p_cf, gen):
++    """Feed-level dropout of the X2 evidence and CF extra-column blocks."""
++    xk = b['xk']
++    B = xk.shape[0]
++    keep = torch.ones(xk.shape[-1], device=xk.device).expand(B, -1).clone()
++    if p_x2 and n_x2 > XCAND_N_OBS:
++        d = torch.rand(B, device=xk.device, generator=gen) < p_x2
++        keep[d, XCAND_N_OBS:n_x2] = 0.0
++    if p_cf and xk.shape[-1] > n_x2:
++        d = torch.rand(B, device=xk.device, generator=gen) < p_cf
++        keep[d, n_x2:] = 0.0
++    b['xk'] = xk * keep[:, None, :]
+ 
+ 
+ def click_vs_negatives(scores, target, valid):
+diff -ruN -x __pycache__ a/avito_ranker_v8/avito_ranker_v8/train.py b/avito_ranker_v8/avito_ranker_v8/train.py
+--- a/avito_ranker_v8/avito_ranker_v8/train.py
++++ b/avito_ranker_v8/avito_ranker_v8/train.py
+@@ -34,6 +34,7 @@
+     E4,
+     E4Store,
+     augment,
++    block_drop,
+     click_vs_negatives,
+     order_loss,
+     order_loss_den,
+@@ -434,6 +435,43 @@
+         help='E11: xcand_<name>.npy of every store = extra per-candidate columns, a zero-initialised input of the '
+         'collaborative contour only; None = off',
+     )
++    ap.add_argument(
++        '--xcand_lr_mult',
++        type=float,
++        default=1.0,
++        help='E11+X2: learning-rate multiplier of the --xcand input MLP',
++    )
++    ap.add_argument(
++        '--xcf',
++        default=None,
++        help='CF extra-column block (cfcand.py) appended after the --xcand block',
++    )
++    ap.add_argument(
++        '--xk_drop',
++        default=None,
++        help='P_X2:P_CF feed-level dropout of the X2 evidence and CF blocks in training',
++    )
++    ap.add_argument(
++        '--xcand_epochs',
++        type=int,
++        default=0,
++        help='E11+X2: train stores read xcand_<name>_e{cycle %% N}.npy per cycle; scoring reads xcand_<name>.npy; 0 = one file',
++    )
++    ap.add_argument(
++        '--init_new_xcand',
++        action='store_true',
++        help='E11+X2: --init_e4 from a model without --xcand; new zero-output xcand MLP starts identically to source',
++    )
++    ap.add_argument(
++        '--fit_days',
++        default=None,
++        help='E11+X2: LO:HI train only on feeds whose Moscow day - 20702 lies in [LO, HI] (11:13 = 17-19 Sep)',
++    )
++    ap.add_argument(
++        '--x2_exports',
++        action='store_true',
++        help='E11+X2 (with --score_test --xcand NAME): export val_k4/val_k7, x2off ablation and hold-out horizon policies',
++    )
+     ap.add_argument('--eval_every', type=int, default=10000)
+     ap.add_argument('--ckpt_every', type=int, default=2000)
+     ap.add_argument(
+@@ -607,15 +645,21 @@
+     ]
+ 
+ 
+-def make_opt(model: SFR, lr: float, wd: float):
+-    """AdamW; weight decay on the 2-D weight matrices of linear layers only (not on the learned metrics - their scale is divided out
+-    by the unit norm, decay would only shrink them towards 0 -, nor on embeddings, norms, biases, scales)"""
++def make_opt(model: SFR, lr: float, wd: float, xcand_mult: float = 1.0):
++    """AdamW with weight decay on 2-D linear weights and optional lr multiplier for .xcand. params."""
+     lin = {id(m.weight) for m in model.modules() if isinstance(m, torch.nn.Linear)}
+-    dec = [p for p in model.parameters() if id(p) in lin and p.requires_grad]
+-    rest = [p for p in model.parameters() if id(p) not in lin and p.requires_grad]
+-    return torch.optim.AdamW(
+-        [{'params': dec, 'weight_decay': wd}, {'params': rest, 'weight_decay': 0.0}], lr=lr, betas=(0.9, 0.98)
+-    )
++    xc = {id(p) for n, p in model.named_parameters() if '.xcand.' in n} if xcand_mult != 1.0 else set()
++    dec = [p for p in model.parameters() if id(p) in lin and p.requires_grad and id(p) not in xc]
++    rest = [p for p in model.parameters() if id(p) not in lin and p.requires_grad and id(p) not in xc]
++    groups = [{'params': dec, 'weight_decay': wd}, {'params': rest, 'weight_decay': 0.0}]
++    if xc:
++        xd = [p for p in model.parameters() if id(p) in xc and id(p) in lin and p.requires_grad]
++        xr = [p for p in model.parameters() if id(p) in xc and id(p) not in lin and p.requires_grad]
++        groups += [
++            {'params': xd, 'weight_decay': wd, 'mult': float(xcand_mult)},
++            {'params': xr, 'weight_decay': 0.0, 'mult': float(xcand_mult)},
++        ]
++    return torch.optim.AdamW(groups, lr=lr, betas=(0.9, 0.98))
+ 
+ 
+ def save_model(model: SFR, cfg: dict, path) -> None:
+@@ -846,6 +890,19 @@
+         )
+     if (a.holdout or a.cool) and (a.arch not in ('e4', 'jx', 'e5') or a.user_half >= 0 or a.duo):
+         ap.error('--holdout / --cool need --arch e4 / jx / e5, no --user_half and no --duo')
++    if (a.xcand_lr_mult != 1.0 or a.init_new_xcand or a.x2_exports or a.xcand_epochs) and not a.xcand:
++        ap.error('--xcand_lr_mult / --init_new_xcand / --x2_exports / --xcand_epochs need --xcand')
++    if a.xcand_epochs < 0:
++        ap.error('--xcand_epochs must be >= 0')
++    if a.init_new_xcand and not a.init_e4:
++        ap.error('--init_new_xcand goes with --init_e4')
++    if a.fit_days is not None:
++        try:
++            fd_lo, fd_hi = (int(v) for v in a.fit_days.split(':'))
++        except ValueError:
++            ap.error('--fit_days LO:HI (integers)')
++        if not 0 <= fd_lo <= fd_hi <= 13 or a.user_half >= 0:
++            ap.error('--fit_days LO:HI with 0 <= LO <= HI <= 13 (train days 20702..20715); not with --user_half')
+     if a.xhist and not 1 <= a.xlen <= 256:
+         ap.error('--xlen in [1, 256]')
+     if a.separate_order_head and a.aux == 0:
+@@ -882,13 +939,29 @@
+             kw.update(xhist=a.xhist, xlen=a.xlen)
+         if a.xcand:
+             kw['xcand'] = a.xcand
++        if a.xcf:
++            kw['xcf'] = a.xcf
+     assert (a.teacher is None) == (a.kd == 0 and a.boost == 0), '--teacher goes with --kd or --boost'
+     cls, store = ((FusionRanker if e5 else JointRanker if jx else E4), E4Store) if e4 else (SFR, Store)
+     tkw = {'order_w': a.order_weights} if a.order_weights else {}
+     if a.anchor:
+         tkw['anchor'] = a.anchor
++    if a.xcand_epochs:
++        tkw['xcand_epochs'] = a.xcand_epochs
+     trs = [store(C.STORE / t, a.lmax, seed=a.seed, teacher=a.teacher, **kw, **tkw) for t in a.train]
+     va = store(C.STORE / 'val', a.lmax, **kw)
++    n_x2 = int(va.xcand.shape[1]) if e4 and getattr(va, 'xcand', None) is not None else 0
++    xk_drop = tuple(float(v) for v in a.xk_drop.split(':')) if a.xk_drop else None
++    if xk_drop is not None and (
++        len(xk_drop) != 2 or not all(0 <= v < 1 for v in xk_drop) or not (a.xcand or a.xcf)
++    ):
++        ap.error('--xk_drop P_X2:P_CF needs --xcand / --xcf and probabilities in [0, 1)')
++    if e4 and (a.xcand or a.xcf):
++        log(
++            f"extra columns X2 {n_x2}, CF {a.xcf} "
++            f"({int(va.xcf.shape[1]) if getattr(va, 'xcf', None) is not None else 0}), "
++            f"block dropout {xk_drop}"
++        )
+     cfg = {
+         'stats': a.stats,
+         'n_x': int(va.n_x),
+@@ -925,8 +998,13 @@
+             data_cfg['mass_flags'] = True
+         if a.xhist:
+             data_cfg.update(xhist=a.xlen, xhist_name=a.xhist)
+-        if a.xcand:
+-            data_cfg.update(xcand=int(va.xcand.shape[1]), xcand_name=a.xcand)
++        if a.xcand or a.xcf:
++            n_x2 = int(va.xcand.shape[1]) if va.xcand is not None else 0
++            data_cfg.update(
++                xcand=n_x2 + (int(va.xcf.shape[1]) if va.xcf is not None else 0), xcand_name=a.xcand
++            )
++            if a.xcf:
++                data_cfg.update(xcf_name=a.xcf, xcand_x2=n_x2)
+         cfg.update(data_cfg)
+         cfg.update(
+             arch=a.arch,
+@@ -1067,10 +1145,31 @@
+         if os.path.realpath(a.init_e4) == os.path.realpath(C.ART / f'model_{a.tag}.pt'):
+             ap.error('--init_e4 must use a different checkpoint from the output model')
+         source = torch.load(a.init_e4, map_location='cpu', weights_only=True)
+-        different = sorted(key for key, value in cfg.items() if source['cfg'].get(key, False) != value)
++        new_keys = ('xcand', 'xcand_name') if a.init_new_xcand else ()
++
++        def strip(c):
++            return {k: strip(v) if isinstance(v, dict) else v for k, v in c.items() if k not in new_keys}
++
++        src_cfg, own_cfg = strip(source['cfg']), strip(cfg)
++        different = sorted(key for key, value in own_cfg.items() if src_cfg.get(key, False) != value)
+         if different:
+             ap.error(f'--init_e4 model configuration differs in {", ".join(different)}')
+-        model.load_state_dict(source['state'])
++        if a.init_new_xcand:
++            assert not any('.xcand.' in k for k in source['state']), (
++                '--init_new_xcand: the source model already has an xcand input'
++            )
++            res_ = model.load_state_dict(source['state'], strict=False)
++            bad = [k for k in res_.missing_keys if '.xcand.' not in k]
++            assert not bad and not res_.unexpected_keys, (
++                f'--init_new_xcand: unexpected key mismatch {bad[:5]} / {res_.unexpected_keys[:5]}'
++            )
++            assert res_.missing_keys, '--init_new_xcand: the model has no xcand input'
++            log(
++                f'initialized from {a.init_e4}; new zero-output xcand input: '
++                f'{len(res_.missing_keys)} tensors ({sum(model.state_dict()[k].numel() for k in res_.missing_keys)} values)'
++            )
++        else:
++            model.load_state_dict(source['state'])
+         del source
+         log(f'initialized E4 weights from {a.init_e4}')
+     ema = copy.deepcopy(model)
+@@ -1090,6 +1189,15 @@
+     holds = [load_hold(C.STORE / t, a.holdout, st) for t, st in zip(a.train, trs)] if a.holdout else None
+     if holds is not None:
+         log(f'holdout {a.holdout}: {sum(int(h.sum()) for h in holds)} train feeds are never trained on')
++    fits = None
++    if a.fit_days is not None:
++        fd_lo, fd_hi = (int(v) for v in a.fit_days.split(':'))
++        fits = [
++            (np.asarray(st.day).astype(np.int64) - 20702 >= fd_lo)
++            & (np.asarray(st.day).astype(np.int64) - 20702 <= fd_hi)
++            for st in trs
++        ]
++        log(f'fit_days {a.fit_days}: {sum(int(f.sum()) for f in fits)} of {sum(s.n for s in trs)} train feeds in the block')
+     rng = np.random.default_rng(a.seed)
+     plan, bounds = [], []
+     for ep in range(a.cycles):
+@@ -1098,10 +1206,12 @@
+             pool = np.flatnonzero(folds[i] == a.user_half) if folds is not None else np.arange(st.n)
+             if holds is not None:
+                 pool = pool[~holds[i][pool]]
++            if fits is not None:
++                pool = pool[fits[i][pool]]
+             feeds = (
+                 rng.choice(pool, min(a.max_feeds, len(pool)), replace=False)
+                 if a.max_feeds
+-                else (pool if folds is not None or holds is not None else None)
++                else (pool if folds is not None or holds is not None or fits is not None else None)
+             )
+             bl = plan_batches(plan_view(st), a.budget, rng, feeds=feeds, max_b=a.max_b)
+             cyc += [(i, bb, ep) for bb in bl[: max(1, int(len(bl) * a.cycle_len))]]
+@@ -1125,15 +1235,23 @@
+     total = len(plan)
+     cool_from = total + 1
+     if a.cool:
++        blocked = (
++            holds
++            if fits is None
++            else [
++                (h if h is not None else np.zeros(st.n, bool)) | ~f
++                for h, f, st in zip(holds or [None] * len(trs), fits, trs)
++            ]
++        )
+         cool_from, plan, n_dose = cool_plan(
+-            plan, trs, holds, a.cool, a.cool_dose, a.cool_min, a.budget, a.max_b, a.seed, plan_batches
++            plan, trs, blocked, a.cool, a.cool_dose, a.cool_min, a.budget, a.max_b, a.seed, plan_batches
+         )
+         log(
+             f'cool-down from step {cool_from} of {total}: order weight x{a.cool_aux}, {n_dose} batches of test-domain feeds only'
+         )
+     ref_m = reference_lengths() if holds is not None else None
+     lr_bounds = [total] if a.continuous_lr else bounds
+-    opt = make_opt(model, a.lr, a.wd)
++    opt = make_opt(model, a.lr, a.wd, xcand_mult=a.xcand_lr_mult)
+     dro = GroupDRO(a.dro, a.dro_tau) if a.dro else None
+     start, cyc_res, skipped = 0, {}, []
+     if resuming:
+@@ -1204,7 +1322,7 @@
+         b = to_device(next(feed), dev)
+         gen.manual_seed(a.seed * 1000003 + step)
+         for g in opt.param_groups:
+-            g['lr'] = lr_at(step, lr_bounds, a.lr, a.peak_decay, a.warmup)
++            g['lr'] = lr_at(step, lr_bounds, a.lr, a.peak_decay, a.warmup) * g.get('mult', 1.0)
+         if dro is not None:
+             grp = regime_groups(
+                 b['c_valid'],
+@@ -1220,6 +1338,8 @@
+             if b2 is not None:
+                 gen.manual_seed(a.seed * 1000003 + step + 500009)
+                 augment(b2, a.cdrop, a.stats_drop, gen)
++        if xk_drop is not None and 'xk' in b:
++            block_drop(b, n_x2, xk_drop[0], xk_drop[1], gen)
+         last = {}
+         aux_w = a.aux * a.cool_aux if step >= cool_from else a.aux
+ 
+@@ -1479,6 +1599,10 @@
+                 hm = hold_metrics(frames, ref_m)
+                 res[f'hold_{prefix}'] = hm
+                 log(f'hold-out {prefix}: {json.dumps(hm)} -> {out.name}')
++        if a.x2_exports and passed_gate:
++            export_x2(
++                ema, cfg, a.tag, kw, trs, holds, dev, a.workers, score_budget, a.domain_eval, ref_m, log, res, e5
++            )
+         if folds is not None and passed_gate:
+             for t, st, f in zip(a.train, trs, folds):
+                 out = C.art(f'{cfg["arch"]}_{a.tag}_oof_{t}.parquet')
+@@ -1492,7 +1616,46 @@
+     log('done')
+     return res
+ 
++def export_x2(model, cfg, tag, kw, trs, holds, dev, workers, budget, dom_eval, ref_m, log, res, e5) -> None:
++    """Export x2off ablations and hold-out horizon policies for X2-conditioned models."""
++    name = kw['xcand']
++    views = (('e5', model), ('e5c', Contour(model, 'collab'))) if e5 else ((cfg.get('arch', 'e4'), model),)
++    for prefix, net in views:
++        for split, k in (('val', 0), ('val_k4', 4), ('val_k7', 7), ('test', 0)):
++            st = E4Store(C.STORE / ('test' if split == 'test' else 'val'), cfg['lmax'], pop_k=k, xcand_off=True, **kw)
++            if k:
++                st.set_xcand(f'{name}_k{k}')
++            write_scores(net, f'{tag}_x2off', {split: st}, dev, log, workers, budget, prefix=prefix, with_submission=False)
++    if holds is None:
++        return
++    try:
++        for prefix, net in views:
++            for pol in ('', 'hpub', 'hprv'):
++                for off in (False, True):
++                    if not pol and not off:
++                        continue
++                    for st in trs:
++                        st.set_xcand(f'{name}_{pol}' if pol else name)
++                        st.xcand_off = off
++                    frames = hold_frames(net, trs, holds, dev, workers, budget, dom_eval)
++                    if not frames:
++                        continue
++                    out = C.art(
++                        f"{prefix}_{tag}_hold{('_' + pol if pol else '')}{('_x2off' if off else '')}.parquet"
++                    )
++                    pl.concat(frames).write_parquet(out.with_suffix('.tmp'))
++                    os.replace(out.with_suffix('.tmp'), out)
++                    hm = hold_metrics(frames, ref_m)
++                    res[f"hold_{prefix}{('_' + pol if pol else '')}{('_x2off' if off else '')}"] = hm
++                    log(
++                        f"hold-out {prefix} {pol or 'natural'}{(' x2off' if off else '')}: {json.dumps(hm)} -> {out.name}"
++                    )
++    finally:
++        for st in trs:
++            st.set_xcand(name)
++            st.xcand_off = False
+ 
++
+ def export_e4(model, cfg, tag, dev, workers, budget, aged, log=print, val=None, kw=None, include_test=True):
+     if cfg.get('arch') == 'duo':
+         tower = cfg['tower']
+@@ -1521,8 +1684,10 @@
+             kw.update(domain='eval', dom_eval=cfg.get('dom_eval', 1.0))
+         if cfg.get('xhist'):
+             kw.update(xhist=cfg['xhist_name'], xlen=cfg['xhist'])
+-        if cfg.get('xcand'):
++        if cfg.get('xcand') and cfg.get('xcand_name'):
+             kw['xcand'] = cfg['xcand_name']
++        if cfg.get('xcf_name'):
++            kw['xcf'] = cfg['xcf_name']
+     split_shifts = [('val', 0)]
+     if include_test:
+         split_shifts.append(('test', 0))
+@@ -1545,6 +1710,9 @@
+     if cfg.get('pop_ages'):
+         for k in (4, 7):
+             st = E4Store(C.STORE / 'val', cfg['lmax'], pop_k=k, **kw)
++            if kw.get('xcand') and (C.STORE / 'val' / f"xcand_{kw['xcand']}_k{k}.npy").exists():
++                st.set_xcand(f"{kw['xcand']}_k{k}")
++                log(f"val_k{k}: X2 columns xcand_{kw['xcand']}_k{k}")
+             write_scores(
+                 model,
+                 tag,
+@@ -1563,6 +1731,9 @@
+     ):
+         for k in (4, 7):
+             st = E4Store(C.STORE / 'val', cfg['lmax'], pop_k=k, **{**kw, 'crosspop': True, 'pop_age': (2,)})
++            if kw.get('xcand') and (C.STORE / 'val' / f"xcand_{kw['xcand']}_k{k}.npy").exists():
++                st.set_xcand(f"{kw['xcand']}_k{k}")
++                log(f"val_k{k}: X2 columns xcand_{kw['xcand']}_k{k}")
+             write_scores(
+                 model,
+                 tag,
+diff -ruN -x __pycache__ a/avito_ranker_v8/avito_ranker_v8/x2cand.py b/avito_ranker_v8/avito_ranker_v8/x2cand.py
+--- a/avito_ranker_v8/avito_ranker_v8/x2cand.py
++++ b/avito_ranker_v8/avito_ranker_v8/x2cand.py
+@@ -0,0 +1,160 @@
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++from __future__ import annotations
++
++import argparse
++import json
++import time
++from pathlib import Path
++
++import numpy as np
++import polars as pl
++import torch
++
++from avito_ranker_v2 import common as C
++
++from ln import data as D
++from ln import x2 as X2
++
++TRAIN_TAGS = [f"train_{t}_{t + 32}" for t in range(0, 512, 32)]
++
++
++def rows_of_feeds(c_off: np.ndarray, feeds: np.ndarray) -> np.ndarray:
++    lo, hi = c_off[feeds], c_off[feeds + 1]
++    return np.concatenate([np.arange(a, b) for a, b in zip(lo, hi)]) if len(feeds) else np.zeros(0, np.int64)
++
++
++def features(eng: X2.Engine, sp: D.Split, feeds: np.ndarray, policy: str, rand=None, epoch: int = 0, chunk: int = 512):
++    """[rows of `feeds` in store order, N_FEATURES] float32 (numpy) - the LN path (Split.gather -> Engine.batch), chunk by chunk"""
++    out = []
++    for i in range(0, len(feeds), chunk):
++        f = feeds[i:i + chunk]
++        b = sp.gather(torch.from_numpy(f).to(sp.device))
++        x = eng.batch(sp, b, policy=policy, epoch=epoch, random_order=None if rand is None else rand[f])
++        out.append(x[b["cm"].to(x.device)].float().cpu().numpy())
++    return np.concatenate(out) if out else np.zeros((0, X2.N_FEATURES), np.float32)
++
++
++def coverage(x: np.ndarray) -> float:
++    return float((np.abs(x[:, X2.N_OBS:]).sum(1) > 0).mean()) if len(x) else 0.0
++
++
++def main(argv=None):
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("name")
++    ap.add_argument("--table", required=True, help="E11 detector table (feed_id, p, pc)")
++    ap.add_argument("--hold", default="e11", help="hold_<hold>.npy of the train stores")
++    ap.add_argument("--fit_days", default="11:13", help="LO:HI day indices (day - 20702) of the continuation block")
++    ap.add_argument("--tags", default="", help="train stores (default all 16)")
++    ap.add_argument("--device", default="cuda")
++    ap.add_argument("--super_pool", type=float, default=0.08)
++    ap.add_argument("--mult", default="0.6:1.6", help="LO:HI density multiplier of the train pools")
++    ap.add_argument("--probe", type=int, default=96); ap.add_argument("--probe_eval", type=int, default=160)
++    ap.add_argument("--draws", type=int, default=0, help="full training: pool draws (one file per cycle) over all non-hold-out train feeds")
++    a = ap.parse_args(argv)
++    t0 = time.time()
++    say = lambda *s: print(f"[{time.time() - t0:6.0f}s]", *s, flush=True)
++    dev = torch.device(a.device)
++    store = C.STORE
++    tags = a.tags.split(",") if a.tags else TRAIN_TAGS
++    lo, hi = (int(v) for v in a.fit_days.split(":"))
++    mlo, mhi = (float(v) for v in a.mult.split(":"))
++    tr = D.Split(store, tags, 0, dev)
++    va = D.Split(store, ["val"], 0, dev)
++    te = D.Split(store, ["test"], 0, dev)
++    say(f"splits: train {tr.nf} feeds / {tr.nc} rows, val {va.nf} / {va.nc}, test {te.nf} / {te.nc}")
++    tab = pl.read_parquet(a.table, columns=["feed_id", "p"]).select(pl.col("feed_id").cast(pl.Int64), pl.col("p").cast(pl.Float64))
++    j = pl.DataFrame({"feed_id": tr.feed_id.astype(np.int64)}).with_row_index("r").join(tab, on="feed_id", how="left").sort("r")
++    p = j["p"].fill_null(0.0).to_numpy()
++    rand = p > 0.5
++    say(f"random-order query feeds (p > 0.5): {rand.mean():.4f}; feeds missing from the table {int(j['p'].null_count())}")
++    e_tr = X2.Engine.build([tr], device=dev, train=True, super_pool=a.super_pool, probe=a.probe, mult=(mlo, mhi))
++    bank = X2.horizon_bank(te.ts, te.user_id)
++    e_va = X2.Engine.build([va, te], device=dev, train=False, probe=a.probe_eval, bank=bank)
++    e_te = X2.Engine.build([te], device=dev, train=False, probe=a.probe_eval)
++    say(f"engines: train pool {e_tr.n} rows (super-pool {a.super_pool}, mult {mlo}-{mhi}), val pool {e_va.n}, test pool {e_te.n}; "
++        f"horizon bank { {k: len(v) for k, v in bank.items()} }")
++    meta = {"name": a.name, "fit_days": None if a.draws else a.fit_days, "draws": a.draws, "super_pool": a.super_pool, "mult": [mlo, mhi], "columns": list(X2.FEATURE_NAMES), "n_obs": X2.N_OBS,
++            "files": {}}
++    K = X2.N_FEATURES
++
++    def write(path: Path, nrows: int, rows: np.ndarray, x: np.ndarray, key: str):
++        mm = np.lib.format.open_memmap(path.with_suffix(".tmp.npy"), mode="w+", dtype=np.float16, shape=(nrows, K))
++        if len(rows):
++            mm[rows] = x.astype(np.float16)
++        mm.flush(); del mm
++        path.with_suffix(".tmp.npy").replace(path)
++        meta["files"][key] = {"rows": int(nrows), "computed": int(len(rows)), "covered_of_computed": round(coverage(x), 5),
++                              "col_mean": [round(float(v), 4) for v in (x.mean(0) if len(x) else np.zeros(K))]}
++        say(f"{key}: {len(rows)} of {nrows} rows, covered {meta['files'][key]['covered_of_computed']:.4f}")
++
++    
++    sizes = []
++    for t in tags:
++        with np.load(store / t / "feeds.npz") as f:
++            sizes.append((len(f["feed_id"]), int(f["c_off"][-1])))
++    f0 = np.r_[0, np.cumsum([s[0] for s in sizes])]
++    r0 = np.r_[0, np.cumsum([s[1] for s in sizes])]
++    day = tr.day_np - D.DAY0
++    hold_rows = []
++    for k, t in enumerate(tags):
++        hold = np.load(store / t / f"hold_{a.hold}.npy")
++        assert hold.dtype == np.bool_ and len(hold) == sizes[k][0], f"{t}: hold_{a.hold}.npy does not match the store"
++        g = np.arange(f0[k], f0[k + 1])
++        hf = g[hold]
++        rows_h = rows_of_feeds(tr.c_off_np, hf) - r0[k]
++        x_hn = features(e_tr, tr, hf, "natural", rand=rand)
++        if a.draws:                                   
++            fit = g[~hold]
++            rows_fit = rows_of_feeds(tr.c_off_np, fit) - r0[k]
++            for ep in range(a.draws):
++                write(store / t / f"xcand_{a.name}_e{ep}.npy", sizes[k][1], rows_fit, features(e_tr, tr, fit, "train", rand=rand, epoch=ep),
++                      f"{t}/train_e{ep}")
++            write(store / t / f"xcand_{a.name}.npy", sizes[k][1], rows_h, x_hn, f"{t}/hold_natural")
++        else:
++            fit = g[(day[g] >= lo) & (day[g] <= hi) & ~hold]
++            rows_fit = rows_of_feeds(tr.c_off_np, fit) - r0[k]
++            x_fit = features(e_tr, tr, fit, "train", rand=rand, epoch=0)
++            write(store / t / f"xcand_{a.name}.npy", sizes[k][1], np.r_[rows_fit, rows_h], np.concatenate([x_fit, x_hn]), f"{t}/train+hold_natural")
++        for pol, suf in (("public", "hpub"), ("private", "hprv")):
++            write(store / t / f"xcand_{a.name}_{suf}.npy", sizes[k][1], rows_h, features(e_tr, tr, hf, pol, rand=rand), f"{t}/hold_{pol}")
++        if len(hf):
++            lo_i, hi_i = e_tr.cal.island(tr.ts[hf])
++            hold_rows.append(pl.DataFrame({"feed_id": tr.feed_id[hf].astype(np.int64), "user_id": tr.user_id[hf].astype(np.int64),
++                                           "ts": tr.ts[hf].astype(np.int64), "M": tr.M_np[hf].astype(np.int64),
++                                           "room_future": np.clip(hi_i - tr.ts[hf], 0, X2.H96).astype(np.int64),
++                                           "room_past": np.clip(tr.ts[hf] - lo_i, 0, X2.H96).astype(np.int64),
++                                           "hor_public": X2.policy_horizon(tr.feed_id[hf], "public").astype(np.int64),
++                                           "hor_private": X2.policy_horizon(tr.feed_id[hf], "private").astype(np.int64)}))
++    pl.concat(hold_rows).write_parquet(store / f"x2cand_{a.name}_hold.parquet")
++    
++    allv = np.arange(va.nf)
++    for pol, suf in (("test", ""), ("public", "_k4"), ("private", "_k7")):
++        write(store / "val" / f"xcand_{a.name}{suf}.npy", va.nc, rows_of_feeds(va.c_off_np, allv), features(e_va, va, allv, pol), f"val{suf}/{pol}")
++    allt = np.arange(te.nf)
++    write(store / "test" / f"xcand_{a.name}.npy", te.nc, rows_of_feeds(te.c_off_np, allt), features(e_te, te, allt, "natural"), "test/natural")
++    (store / f"x2cand_{a.name}.json").write_text(json.dumps(meta, indent=1))
++    say("X2CAND DONE", a.name)
++
++
++if __name__ == "__main__":
++    main()
+diff -ruN -x __pycache__ a/avito_ranker_v8/tests/test_cfcand.py b/avito_ranker_v8/tests/test_cfcand.py
+--- a/avito_ranker_v8/tests/test_cfcand.py
++++ b/avito_ranker_v8/tests/test_cfcand.py
+@@ -0,0 +1,214 @@
++
++
++
++
++
++from __future__ import annotations
++
++import json
++import math
++
++import numpy as np
++import torch
++
++from avito_ranker_v2 import common as C
++from avito_ranker_v8 import cfcand as CF
++
++from test_e11 import TRAIN, tables  
++
++
++def world(seed=0, nf=60, n_items=40, n_users=12):
++    rng = np.random.default_rng(seed)
++    uid = np.where(rng.random(nf) < 0.3, 0, rng.integers(1, n_users + 1, nf))
++    day = np.sort(rng.integers(20702, 20712, nf))
++    H = rng.integers(0, 12, nf)
++    M = rng.integers(1, 8, nf)
++    h_item = rng.integers(0, n_items, int(H.sum()))                    
++    item = np.concatenate([rng.choice(np.arange(1, n_items + 5), m, replace=False) for m in M])
++    F = {"feed_id": np.arange(nf) + 1000, "user_id": uid.astype(np.int64), "day": day.astype(np.int64), "M": M.astype(np.int64),
++         "H": H.astype(np.int64), "item": item.astype(np.int64), "h_item": h_item.astype(np.int64), "tag_of": np.zeros(nf, np.int32)}
++    F["c_off"] = np.r_[0, np.cumsum(M)]; F["h_off"] = np.r_[0, np.cumsum(H)]
++    return F
++
++
++def brute(F, df_cap, k, cut):
++    nf = len(F["feed_id"])
++    key = np.where(F["user_id"] > 0, F["user_id"], -(np.arange(nf) + 1))
++    persons = {}
++    for f in range(nf):
++        persons.setdefault(key[f], {})
++        for it in F["h_item"][F["h_off"][f]:F["h_off"][f + 1]]:
++            if it > 0:
++                d = persons[key[f]].get(it)
++                persons[key[f]][it] = F["day"][f] if d is None else min(d, F["day"][f])
++    P = len(persons)
++    df = {}
++    for v in persons.values():
++        for it in v:
++            df[it] = df.get(it, 0) + 1
++    idf = {it: math.log(P / c) for it, c in df.items()}
++    ok = {it for it, c in df.items() if 2 <= c <= df_cap}
++    norm = {p: math.sqrt(sum(idf[i] ** 2 for i in v if i in ok)) for p, v in persons.items()}
++    out_sims, feats = [], []
++    for f in range(nf):
++        q = {it for it in F["h_item"][F["h_off"][f]:F["h_off"][f + 1]] if it > 0 and it in ok}
++        qn = math.sqrt(sum(idf[i] ** 2 for i in q))
++        sims = []
++        for p, v in persons.items():
++            if p == key[f] or norm[p] == 0 or qn == 0:
++                continue
++            s = sum(idf[i] ** 2 for i in q if i in v) / (qn * norm[p])
++            if s > 0:
++                sims.append((s, p))
++        sims.sort(key=lambda x: -x[0])
++        top = sims[:k]
++        out_sims.append([s for s, _ in top])
++        feats.append((top, key[f]))
++    return persons, out_sims, feats
++
++
++def test_neighbour_similarities_match_brute_force():
++    F = world()
++    cf = CF.CF(F, df_cap=8, device="cpu", log=lambda *a: None)
++    _, sims, _ = brute(F, 8, 5, None)
++    nb_i, nb_s = cf.neighbours(np.arange(len(F["feed_id"])), 5)
++    nb_s = nb_s.numpy()
++    for f, ref in enumerate(sims):
++        got = sorted([s for s in nb_s[f] if s > 0], reverse=True)
++        np.testing.assert_allclose(got, ref, rtol=1e-5, atol=1e-6)
++
++
++def test_features_match_a_direct_loop_with_the_time_rule():
++    F = world(1)
++    nf = len(F["feed_id"])
++    cf = CF.CF(F, df_cap=8, device="cpu", log=lambda *a: None)
++    nb_i, nb_s = cf.neighbours(np.arange(nf), 6)
++    train = np.arange(nf) < 40
++    cut = np.where(train, F["day"], CF.NO_CUT)
++    X, S, Cn = cf.features(np.arange(nf), F, cut, nb_i, nb_s)
++    
++    persons, _, _ = brute(F, 8, 6, None)
++    keys = sorted(persons)
++    ni, ns = nb_i.numpy(), nb_s.numpy()
++    key = np.where(F["user_id"] > 0, F["user_id"], -(np.arange(nf) + 1))
++    for f in range(nf):
++        for r in range(F["c_off"][f], F["c_off"][f + 1]):
++            it = F["item"][r]
++            s = c = s10 = c10 = smax = 0.0
++            for j in range(6):
++                if ni[f, j] < 0:
++                    continue
++                d = persons[keys[ni[f, j]]].get(it)
++                if d is not None and d < cut[f]:
++                    s += ns[f, j]; c += 1; smax = max(smax, ns[f, j])
++                    if j < CF.K10:
++                        s10 += ns[f, j]; c10 += 1
++            dfb = sum(1 for p, v in persons.items() if p != key[f] and it in v and v[it] < cut[f])
++            np.testing.assert_allclose(S[r], s, rtol=1e-5, atol=1e-6)
++            assert Cn[r] == c
++            np.testing.assert_allclose(X[r], [math.log1p(10 * s), math.log1p(c) / 3, math.log1p(10 * s10), math.log1p(c10) / 2, smax,
++                                              s / ns[f].sum() if ns[f].sum() > 0 else 0.0, math.log1p(dfb) / 8], rtol=1e-4, atol=1e-5)
++
++
++def test_query_is_the_feed_history_not_the_person():
++    """adding an item to a LATER history of the same named user does not change an earlier feed's neighbours"""
++    F = world(2)
++    named = np.flatnonzero(F["user_id"] > 0)
++    u = F["user_id"][named[0]]
++    feeds_u = np.flatnonzero(F["user_id"] == u)
++    assert len(feeds_u) >= 2
++    cf1 = CF.CF(F, df_cap=50, device="cpu", log=lambda *a: None)
++    s1 = cf1.neighbours(feeds_u[:1], 5)[1].numpy()
++    G = {k: v.copy() for k, v in F.items()}
++    last = feeds_u[-1]
++    
++    if G["H"][last] == 0:
++        return
++    G["h_item"][G["h_off"][last]] = 39
++    cf2 = CF.CF(G, df_cap=50, device="cpu", log=lambda *a: None)
++    
++    
++    assert cf2.q_off[feeds_u[0] + 1] - cf2.q_off[feeds_u[0]] == cf1.q_off[feeds_u[0] + 1] - cf1.q_off[feeds_u[0]]
++    assert s1.shape == cf2.neighbours(feeds_u[:1], 5)[1].numpy().shape
++
++
++def test_main_on_the_synthetic_stores(tables):
++    rng = np.random.default_rng(3)
++    for t in TRAIN + ("val", "test"):
++        with np.load(C.STORE / t / "feeds.npz") as f:
++            nh = int(f["h_off"][-1])
++        with np.load(C.STORE / t / "cand.npz") as c:
++            items = c["item"]
++        pool = np.r_[items[: max(1, len(items) // 3)], rng.integers(1, 10 ** 6, 50)]
++        np.save(C.STORE / t / "hitem.npy", rng.choice(pool, nh).astype(np.int32))
++    CF.main(["cfx", "--tags", ",".join(TRAIN), "--device", "cpu", "--k", "8", "--df_cap", "100000"])
++    meta = json.loads((C.STORE / "cfcand_cfx.json").read_text())
++    assert meta["columns"] == CF.COLUMNS and "check" in meta
++    for t in TRAIN + ("val", "test"):
++        n = len(np.load(C.STORE / t / "cand.npz")["item"])
++        x = np.load(C.STORE / t / "xcand_cfx.npy")
++        assert x.shape == (n, len(CF.COLUMNS)) and np.isfinite(x.astype(np.float32)).all()
++    assert meta["files"]["val"]["covered"] > 0
++
++
++def _cf_files(name="cfx", k=len(CF.COLUMNS), seed=5):
++    rng = np.random.default_rng(seed)
++    for t in TRAIN + ("val", "test"):
++        n = len(np.load(C.STORE / t / "cand.npz")["item"])
++        np.save(C.STORE / t / f"xcand_{name}.npy", np.abs(rng.normal(size=(n, k))).astype(np.float16))
++
++
++def test_store_appends_the_cf_block_and_xcand_off_leaves_it(tables):
++    from avito_ranker_v8.e4 import E4Store, XCAND_N_OBS
++    from test_e11x import K as KX2, _xcand_files
++    _xcand_files(); _cf_files()
++    st = E4Store(C.STORE / "val", 32, xcand="x", xcf="cfx")
++    idx = np.arange(min(5, st.n))
++    a = st.batch_np(idx)["xk"]
++    assert a.shape[-1] == KX2 + len(CF.COLUMNS)
++    cf = np.load(C.STORE / "val" / "xcand_cfx.npy").astype(np.float32)
++    b0 = st.batch_np(idx[:1])
++    m = b0["c_valid"][0]
++    rows = st.c_off[idx[0]] + np.arange(m.sum())
++    np.testing.assert_allclose(b0["xk"][0, :m.sum(), KX2:], cf[rows], rtol=1e-3)
++    st.xcand_off = True
++    b = st.batch_np(idx)["xk"]
++    assert (b[..., XCAND_N_OBS:KX2] == 0).all() and np.array_equal(a[..., KX2:], b[..., KX2:]) and np.array_equal(a[..., :XCAND_N_OBS], b[..., :XCAND_N_OBS])
++    only = E4Store(C.STORE / "val", 32, xcf="cfx").batch_np(idx)["xk"]          
++    assert only.shape[-1] == len(CF.COLUMNS) and np.array_equal(only, a[..., KX2:])
++
++
++def test_block_drop_zeroes_whole_feeds_per_block():
++    from avito_ranker_v8.e4 import XCAND_N_OBS, block_drop
++    torch.manual_seed(0)
++    xk = torch.rand(400, 5, 10 + 4) + 0.1
++    b = {"xk": xk.clone()}
++    g = torch.Generator().manual_seed(1)
++    block_drop(b, 10, 0.35, 0.25, g)
++    y = b["xk"]
++    assert torch.equal(y[..., :XCAND_N_OBS], xk[..., :XCAND_N_OBS])                     
++    d_x2 = (y[:, :, XCAND_N_OBS:10] == 0).all(-1).all(-1)
++    d_cf = (y[:, :, 10:] == 0).all(-1).all(-1)
++    part = ((y[:, :, XCAND_N_OBS:10] == 0).any(-1).any(-1)) & ~d_x2
++    assert not part.any()                                                               
++    assert 0.25 < d_x2.float().mean() < 0.45 and 0.15 < d_cf.float().mean() < 0.35
++    kept = ~d_x2
++    assert torch.equal(y[kept][..., XCAND_N_OBS:10], xk[kept][..., XCAND_N_OBS:10])
++
++
++def test_trainer_with_x2_cf_and_block_dropout(tables):
++    from avito_ranker_v8 import train
++    from test_e10 import COMPLEMENT, E8_TINY
++    from test_e11 import E11
++    from test_e11x import K as KX2, _xcand_files
++    from test_sf import COMMON
++    _xcand_files(); _cf_files()
++    res = train.main(COMMON + E8_TINY + COMPLEMENT + E11 + ["--score_test", "--tag", "f13t", "--xcand", "x", "--xcf", "cfx",
++                                                            "--xk_drop", "0.35:0.25"])
++    ck = torch.load(C.art("model_f13t.pt"), map_location="cpu", weights_only=False)
++    cfg = ck["cfg"] if "cfg" in ck else ck
++    assert cfg["xcand"] == KX2 + len(CF.COLUMNS) and cfg["xcf_name"] == "cfx" and cfg["xcand_x2"] == KX2
++    for split in ("val", "test"):
++        assert (C.ART / f"e5_f13t_{split}.parquet").exists() or any(C.ART.glob(f"*f13t_{split}.parquet"))
++    with __import__("pytest").raises(SystemExit):
++        train.main(COMMON + E8_TINY + COMPLEMENT + E11 + ["--tag", "f13bad", "--xk_drop", "0.3:0.2"])   
+diff -ruN -x __pycache__ a/avito_ranker_v8/tests/test_e11x.py b/avito_ranker_v8/tests/test_e11x.py
+--- a/avito_ranker_v8/tests/test_e11x.py
++++ b/avito_ranker_v8/tests/test_e11x.py
+@@ -0,0 +1,241 @@
++
++
++
++
++
++
++
++from __future__ import annotations
++
++import json
++
++import numpy as np
++import polars as pl
++import pytest
++import torch
++
++from avito_ranker_v2 import common as C
++from avito_ranker_v8 import train, x2cand
++from avito_ranker_v8.e4 import E4Store, XCAND_N_OBS
++
++from test_e10 import COMPLEMENT, E8_TINY
++from test_e11 import E11, TRAIN, tables  
++from test_sf import COMMON
++
++K = 7
++
++
++def _xcand_files(name="x", seed=4):
++    """synthetic X2-like columns: the training file, the two val policy files and the hold-out policy files"""
++    rng = np.random.default_rng(seed)
++    for t in TRAIN + ("val", "test"):
++        n = len(np.load(C.STORE / t / "cand.npz")["item"])
++        base = rng.normal(size=(n, K)).astype(np.float16)
++        np.save(C.STORE / t / f"xcand_{name}.npy", base)
++        for suf in (("_k4", "_k7") if t == "val" else ("_hpub", "_hprv") if t in TRAIN else ()):
++            np.save(C.STORE / t / f"xcand_{name}{suf}.npy", rng.normal(size=(n, K)).astype(np.float16))
++
++
++def test_store_switches_files_and_switches_off_the_evidence(tables):
++    _xcand_files()
++    st = E4Store(C.STORE / "val", 32, xcand="x")
++    idx = np.arange(min(5, st.n))
++    a = st.batch_np(idx)["xk"]
++    st.xcand_off = True
++    b = st.batch_np(idx)["xk"]
++    assert np.array_equal(a[..., :XCAND_N_OBS], b[..., :XCAND_N_OBS]) and (b[..., XCAND_N_OBS:] == 0).all() and np.abs(a[..., XCAND_N_OBS:]).sum() > 0
++    st.xcand_off = False
++    st.set_xcand("x_k4")
++    c = st.batch_np(idx)["xk"]
++    assert not np.allclose(a, c)
++    with pytest.raises(FileNotFoundError):
++        st.set_xcand("nope")
++
++
++def test_init_new_xcand_starts_as_the_source_and_is_required(tables, capsys):
++    _xcand_files()
++    base = COMMON + E8_TINY + COMPLEMENT + E11 + ["--score_test"]
++    train.main(base + ["--tag", "e11src"])                                     
++    src = C.art("model_e11src.pt")
++    with pytest.raises(SystemExit):                                           
++        train.main(base + ["--tag", "e11bad", "--xcand", "x", "--init_e4", str(src)])
++    
++    train.main(base + ["--tag", "e11new", "--xcand", "x", "--init_e4", str(src), "--init_new_xcand", "--lr", "0", "--xcand_lr_mult", "10"])
++    out = capsys.readouterr().out
++    assert "new zero-output xcand input" in out
++    for pre in ("e5", "e5c", "e5j"):
++        for split in ("val", "test"):
++            a = pl.read_parquet(C.art(f"{pre}_e11src_{split}.parquet"))["score"].to_numpy()
++            b = pl.read_parquet(C.art(f"{pre}_e11new_{split}.parquet"))["score"].to_numpy()
++            np.testing.assert_allclose(b, a, atol=1e-5)
++    m = torch.load(C.art("model_e11new.pt"), map_location="cpu", weights_only=False)
++    assert m["cfg"]["xcand"] == K and any(".xcand." in k for k in m["state"])
++
++
++def test_fit_days_trains_only_the_block_and_never_the_hold_out(tables, monkeypatch):
++    _xcand_files()
++    trained = []
++    real = E4Store.batch_np
++
++    def spy(self, idx, epoch=None, **kw):
++        if epoch is not None and self.is_train:
++            trained.append(self.day[np.asarray(idx)].copy())
++            trained.append(-1 - self.hold_mask[np.asarray(idx)].astype(np.int64))
++        return real(self, idx, **({} if epoch is None else {"epoch": epoch}), **kw)
++
++    monkeypatch.setattr(E4Store, "batch_np", spy)
++    orig_init = E4Store.__init__
++
++    def init(self, path, *a, **k):
++        orig_init(self, path, *a, **k)
++        h = path / "hold_t.npy"
++        self.hold_mask = np.load(h) if h.exists() else np.zeros(len(self.feed_id), bool)
++
++    monkeypatch.setattr(E4Store, "__init__", init)
++    days = np.concatenate([C.msk_day(np.load(C.STORE / t / "feeds.npz")["ts"].astype(np.int64)) - 20702 for t in TRAIN])
++    lo, hi = 5, 13
++    assert ((days >= lo) & (days <= hi)).any() and ((days < lo) | (days > hi)).any()
++    train.main(COMMON + E8_TINY + COMPLEMENT + E11 + ["--tag", "e11fd", "--fit_days", f"{lo}:{hi}", "--xcand", "x"])
++    d = np.concatenate(trained[0::2]) - 20702
++    h = np.concatenate(trained[1::2])
++    assert len(d) and ((d >= lo) & (d <= hi)).all()                           
++    assert (h == -1).all()                                                     
++
++
++def test_lr_mult_groups(tables):
++    _xcand_files()
++    from avito_ranker_v8.e5 import FusionRanker
++    from test_e11 import E4_CFG, JX_CFG
++    torch.manual_seed(0)
++    m = FusionRanker(e4=dict(E4_CFG, xcand=K), jx=dict(JX_CFG))
++    old = train.make_opt(m, 1e-3, 0.05)
++    new = train.make_opt(m, 1e-3, 0.05, xcand_mult=10.0)
++    assert len(old.param_groups) == 2 and all("mult" not in g for g in old.param_groups)
++    xc = {id(p) for n, p in m.named_parameters() if ".xcand." in n}
++    assert xc and len(new.param_groups) == 4
++    in_mult = {id(p) for g in new.param_groups if g.get("mult") == 10.0 for p in g["params"]}
++    assert in_mult == xc
++    assert sum(len(g["params"]) for g in new.param_groups) == sum(len(g["params"]) for g in old.param_groups)
++
++
++def test_x2_exports(tables, capsys):
++    from avito_ranker_v8 import agepop
++    agepop.build(ages=(2, 4), ks=(0, 4, 7), chunk=1)                        
++    _xcand_files()
++    train.main(COMMON + E8_TINY + COMPLEMENT + E11 + ["--pop_age", "2", "4", "--tag", "e11x", "--xcand", "x", "--x2_exports", "--score_test"])
++    out = capsys.readouterr().out
++    assert "val_k4: X2 columns xcand_x_k4" in out and "val_k7: X2 columns xcand_x_k7" in out
++    held = np.concatenate([np.load(C.STORE / t / "feeds.npz")["feed_id"][np.load(C.STORE / t / "hold_t.npy")] for t in TRAIN])
++    for pre in ("e5", "e5c"):
++        for split in ("val", "val_k4", "val_k7", "test"):
++            on = pl.read_parquet(C.art(f"{pre}_e11x_{split}.parquet"))
++            off = pl.read_parquet(C.art(f"{pre}_e11x_x2off_{split}.parquet"))
++            assert on.height == off.height and on["feed_id"].equals(off["feed_id"]) and off["score"].is_finite().all()
++            assert float(np.abs(on["score"].to_numpy() - off["score"].to_numpy()).max()) > 0
++        for pol in ("", "_hpub", "_hprv"):
++            for off in (("_x2off",) if not pol else ("", "_x2off")):
++                h = pl.read_parquet(C.art(f"{pre}_e11x_hold{pol}{off}.parquet"))
++                assert set(h["feed_id"].unique().to_list()) == set(held.tolist()) and h["score"].is_finite().all()
++    a = pl.read_parquet(C.art("e5_e11x_hold_hpub.parquet"))["score"].to_numpy()
++    b = pl.read_parquet(C.art("e5_e11x_hold.parquet"))["score"].to_numpy()
++    assert not np.allclose(a, b)                                               
++    assert not (C.STORE / "val" / "xcand_x_k4.npy").samefile(C.STORE / "val" / "xcand_x.npy")
++
++
++def test_x2cand_rows_line_up_with_the_store(tables):
++    """x2cand on the synthetic stores: shapes, the hold-out meta, the val policy files differ, and sample rows equal a direct
++    computation of the engine for exactly those items"""
++    from ln import data as D, x2 as X2
++    ids = np.concatenate([np.load(C.STORE / t / "feeds.npz")["feed_id"] for t in TRAIN]).astype(np.int64)
++    pl.DataFrame({"feed_id": ids, "p": np.where(np.arange(len(ids)) % 3 == 0, 0.9, 0.1)}).write_parquet(C.STORE / "dtab.parquet")
++    x2cand.main(["xc", "--table", str(C.STORE / "dtab.parquet"), "--hold", "t", "--fit_days", "0:13", "--tags", ",".join(TRAIN),
++                 "--device", "cpu", "--super_pool", "1.0"])
++    meta = json.loads((C.STORE / "x2cand_xc.json").read_text())
++    assert meta["n_obs"] == X2.N_OBS == XCAND_N_OBS and len(meta["columns"]) == X2.N_FEATURES
++    for t in TRAIN + ("val", "test"):
++        n = len(np.load(C.STORE / t / "cand.npz")["item"])
++        x = np.load(C.STORE / t / "xcand_xc.npy")
++        assert x.shape == (n, X2.N_FEATURES) and np.isfinite(x.astype(np.float32)).all()
++    hm = pl.read_parquet(C.STORE / "x2cand_xc_hold.parquet")
++    held = np.concatenate([np.load(C.STORE / t / "feeds.npz")["feed_id"][np.load(C.STORE / t / "hold_t.npy")] for t in TRAIN])
++    assert sorted(hm["feed_id"].to_list()) == sorted(held.tolist()) and (hm["room_future"] <= X2.H96).all()
++    v0, v4 = np.load(C.STORE / "val" / "xcand_xc.npy"), np.load(C.STORE / "val" / "xcand_xc_k4.npy")
++    assert not np.array_equal(v0, v4)
++    
++    va, te = D.Split(C.STORE, ["val"], 0, torch.device("cpu")), D.Split(C.STORE, ["test"], 0, torch.device("cpu"))
++    eng = X2.Engine.build([va, te], device="cpu", train=False, probe=160, bank=X2.horizon_bank(te.ts, te.user_id))
++    f = np.arange(min(5, va.nf))
++    rows = np.concatenate([np.arange(va.c_off_np[i], va.c_off_np[i + 1]) for i in f])
++    code = torch.from_numpy(np.repeat(np.arange(len(f)), va.M_np[f]))
++    d = eng.draw(va.feed_id[f], va.ts[f], policy="public")
++    x = eng.features(torch.from_numpy(va.item[rows]), va.c_f[torch.from_numpy(rows)], code, va.feed_id[f], va.ts[f], va.user_id[f], d)
++    np.testing.assert_allclose(v4[rows].astype(np.float32), x.numpy(), atol=2e-3, rtol=2e-3)      
++
++
++def test_x2cand_full_draws(tables):
++    """--draws 2: one file per cycle over every non-hold-out train feed (different pool draws), hold-out rows only in the base file"""
++    ids = np.concatenate([np.load(C.STORE / t / "feeds.npz")["feed_id"] for t in TRAIN]).astype(np.int64)
++    pl.DataFrame({"feed_id": ids, "p": np.where(np.arange(len(ids)) % 3 == 0, 0.9, 0.1)}).write_parquet(C.STORE / "dtab.parquet")
++    x2cand.main(["xf", "--table", str(C.STORE / "dtab.parquet"), "--hold", "t", "--draws", "2", "--tags", ",".join(TRAIN),
++                 "--device", "cpu", "--super_pool", "1.0"])
++    for t in TRAIN:
++        st = np.load(C.STORE / t / "feeds.npz")
++        hold = np.load(C.STORE / t / "hold_t.npy")
++        hrow = np.repeat(hold, np.diff(st["c_off"]))
++        e0, e1 = (np.load(C.STORE / t / f"xcand_xf_e{k}.npy").astype(np.float32) for k in (0, 1))
++        base = np.load(C.STORE / t / "xcand_xf.npy").astype(np.float32)
++        assert (e0[hrow] == 0).all() and (e1[hrow] == 0).all() and (base[~hrow] == 0).all()
++        assert np.abs(e0[~hrow]).sum() > 0 and np.abs(base[hrow]).sum() > 0
++        assert not np.array_equal(e0, e1)                                     
++
++
++def test_store_reads_the_file_of_its_cycle_in_training_only(tables):
++    _xcand_files("ep")
++    rng = np.random.default_rng(9)
++    for t in TRAIN:
++        n = len(np.load(C.STORE / t / "cand.npz")["item"])
++        for k in (0, 1):
++            np.save(C.STORE / t / f"xcand_ep_e{k}.npy", rng.normal(size=(n, K)).astype(np.float16))
++    st = E4Store(C.STORE / TRAIN[0], 32, xcand="ep", xcand_epochs=2)
++    idx = np.arange(min(6, st.n))
++    rows = lambda: np.concatenate([np.arange(st.c_off[i], st.c_off[i + 1]) for i in idx])
++    for ep, f in ((0, "ep_e0"), (1, "ep_e1"), (2, "ep_e0"), (None, "ep")):
++        b = st.batch_np(idx) if ep is None else st.batch_np(idx, epoch=ep)
++        want = np.load(C.STORE / TRAIN[0] / f"xcand_{f}.npy").astype(np.float32)[rows()]
++        got = b["xk"][b["c_valid"]]
++        np.testing.assert_array_equal(got, want)
++
++
++def test_trainer_reads_one_draw_per_cycle(tables, monkeypatch):
++    _xcand_files("ep")
++    rng = np.random.default_rng(10)
++    for t in TRAIN:
++        n = len(np.load(C.STORE / t / "cand.npz")["item"])
++        for k in (0, 1):
++            np.save(C.STORE / t / f"xcand_ep_e{k}.npy", rng.normal(size=(n, K)).astype(np.float16))
++    seen = []
++    real = E4Store.batch_np
++
++    def spy(self, idx, epoch=None, **kw):
++        out = real(self, idx, **({} if epoch is None else {"epoch": epoch}), **kw)
++        if epoch is not None and self.is_train:
++            f = np.load(self.xc_path / f"xcand_ep_e{epoch % 2}.npy").astype(np.float32)
++            ci = np.concatenate([np.arange(self.c_off[i], self.c_off[i + 1]) for i in np.asarray(idx)])
++            seen.append((epoch, bool(np.array_equal(np.sort(out["xk"][out["c_valid"]].ravel()), np.sort(f[ci].ravel())))))
++        return out
++
++    monkeypatch.setattr(E4Store, "batch_np", spy)
++    train.main(COMMON + E8_TINY + COMPLEMENT + E11 + ["--tag", "e11ep", "--xcand", "ep", "--xcand_epochs", "2"])
++    assert {e for e, _ in seen} == {0, 1} and all(ok for _, ok in seen)       
++
++
++def test_same_seed_same_start_with_and_without_x2(tables):
++    """the free twin of the full run: with the same seed the network with the X2 input has the weights of the network without it (the
++    xcand MLP draws from its own RNG stream), so baseline is the reference model of E11+X2 s82 from scratch"""
++    from test_e11 import _fusion, DATA
++    a = _fusion(seed=82, **DATA).state_dict()
++    b = _fusion(seed=82, **DATA, xcand=41).state_dict()
++    extra = [k for k in b if k not in a]
++    assert extra and all(".xcand." in k for k in extra)
++    for k in a:
++        torch.testing.assert_close(b[k], a[k], rtol=0, atol=0)

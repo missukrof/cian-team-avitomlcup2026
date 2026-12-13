@@ -1,0 +1,139 @@
+{
+  "extra": {
+    "e9j": "e9_results_2026-11-24/x/e5j_e9_s29_{}.parquet"
+  },
+  "views": {
+    "e7v3": "e7v3_s29:e5",
+    "e7v3j": "e7v3_s29:e5j",
+    "s9": "s9_s60:e4",
+    "dro": "e7_dro_s52:e4",
+    "e9j": "e9_s29:e5j"
+  },
+  "teachers": {
+    "96": "new5"
+  },
+  "bases": {
+    "92": {
+      "members": [
+        "e7v3",
+        "e7v3j",
+        "s9",
+        "dro"
+      ],
+      "dose": 0.65,
+      "file": "submissions/cand_probe1_q3_2026_11_22.parquet",
+      "sha": "5820ae0d66d93bd91b42d6720bb79ae120d9fb9c0c32340821e37101596cc53d",
+      "public": 0.3964217662289032,
+      "insight": "I545"
+    },
+    "95": {
+      "members": [
+        "e7v3",
+        "e7v3j",
+        "s9",
+        "dro",
+        "e9j"
+      ],
+      "dose": 0.65,
+      "file": "submissions/cand_zf4_pe9j_2026_11_24.parquet",
+      "sha": "1a8e02a1ee0e130fbe4a0a5463f1d420d787d9e3c3fac90a922bb45a25aa8ac3",
+      "public": 0.39677243602803525,
+      "insight": "I580"
+    },
+    "96": {
+      "members": [
+        "e7v3",
+        "e7v3j",
+        "s9",
+        "dro",
+        "e9j"
+      ],
+      "dose": 0.75,
+      "file": "submissions/cand_zf4_d75_2026_11_24.parquet",
+      "sha": "027fee5cc46f28380e4201b12218761ae7ca3ebab05b03cbfc4c34c9b6ef206f",
+      "public": 0.39693556999290025,
+      "insight": "I583"
+    },
+    "alt05": {
+      "members": [
+        "e7v3",
+        "e7v3j",
+        "s9",
+        "dro",
+        "e9j"
+      ],
+      "dose": 0.75,
+      "layer": [
+        "f5t2",
+        0.3,
+        "pos"
+      ],
+      "file": "submissions/alt05_base96_f5pos.parquet",
+      "sha": "8aca52f525e9c7a34b62cfb576ab469c396d64c7a3ed65b33dba512a71dfae59",
+      "public": 0.3974112932560294,
+      "insight": "I615"
+    },
+    "alt09": {
+      "members": [
+        "e7v3",
+        "e7v3j",
+        "s9",
+        "dro",
+        "e9j"
+      ],
+      "dose": 0.75,
+      "layer": [
+        [
+          "f5t2",
+          0.3,
+          "pos"
+        ],
+        [
+          "e10j80",
+          0.05,
+          "z"
+        ]
+      ],
+      "file": "submissions/alt09_alt05_e10j05.parquet",
+      "sha": "4ae04ca7a6fcc87c77e9a65e251d5217beba9d412a6a4dfa1ca4502728f4456a",
+      "public": 0.3977086,
+      "insight": "I627"
+    },
+    "alt10": {
+      "members": [
+        "e7v3",
+        "e7v3j",
+        "s9",
+        "dro",
+        "e9j"
+      ],
+      "dose": 0.75,
+      "layer": [
+        [
+          "f5t2",
+          0.3,
+          "pos"
+        ],
+        [
+          "e10j80",
+          0.05,
+          "z"
+        ],
+        [
+          "e11j82",
+          0.2,
+          "z>120"
+        ]
+      ],
+      "file": "submissions/alt10_alt09_e11jlong20.parquet",
+      "sha": "85e24c606015243c104e04fe69f2a8f54a8da59ad3f8ad55248695776c8a1131",
+      "public": 0.39790992508660195,
+      "insight": "I629"
+    }
+  },
+  "layers": {
+    "f5t2": "alt_results/f5t2/f5t2_{}.parquet",
+    "e10j80": "alt_results/e10j80/e10j80_{}.parquet",
+    "e11j82": "alt_results/e11j82/e11j82_{}.parquet"
+  }
+}

@@ -1,0 +1,24 @@
+model = "popularity_light_noenc"
+
+[targets]
+teacher = "div16"
+teacher_weight = 0.5
+position_weight = 0.5
+position_weight_end = 0.1
+position_temperature = 10.0
+
+[schedule]
+epochs = 10
+learning_rate = 2e-3
+weight_decay = 0.02
+warmup_steps = 500
+cooldown_fraction = 0.2
+exploration_probability = 0.02
+
+[batches]
+max_candidates = 32768
+max_feeds = 512
+
+[holdout]
+feeds = 0
+eval_every = 2500

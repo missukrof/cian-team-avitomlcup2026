@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "updated_msk": "2026-12-10 00:10",
+  "owner": "Kirill Sergeev",
+  "shared_showcase_root": "../kirill/package",
+  "before_merge_final": {
+    "submission": "c51b_warmC_p9_v33_a45_fut116.parquet",
+    "public_lb": 0.4042396924,
+    "md5": "ae0f0a3d5fb80efa3ecf7a139624b22b",
+    "stages": 328,
+    "shared_scores_dir": "$SHARED/kirill/avito_latest_1206",
+    "showcase_dir": "../kirill/package/01_before_merge"
+  },
+  "after_merge": {
+    "showcase_dir": "../kirill/package/02_after_merge",
+    "team_stacks_built_by_kirill": {
+      "m1a_3pil_c46_zp9_sA11.parquet": {
+        "public_lb": 0.40451754,
+        "md5": "9f738f030ae1bc590a0555d7e9300620",
+        "formula": "0.28*z(c46a) + 0.30*z(zero_p9_v33) + 0.42*z(sasha_FULL_ALL11_w490_PRELEAK) + leak_sub + leak_link_sub",
+        "role_in_team_final": "Base foundation for SUB1, SUB2A (0.404799 LB), SUB3, SUB4B, SUB5"
+      },
+      "m2a_zs_3pil_c46zs_zp9_sA11.parquet": {
+        "md5": "3867f356e090a5235d3ab4a0a72d1a4d",
+        "formula": "0.26*z(c46a_zs) + 0.32*z(zero_p9_v33) + 0.42*z(sasha_FULL_ALL11_w490_PRELEAK) + leak_sub + leak_link_sub",
+        "role_in_team_final": "0% val-FT private insurance"
+      },
+      "m3a_3pil_sA11_j2w06.parquet": {
+        "public_lb": 0.4044313913,
+        "md5": "6a53d8e0ae5ad2fcc68d55abf4254e42",
+        "formula": "0.94*z(m1a_pre) + 0.06*z(sasha_JOINT2_s1801) + leak_sub + leak_link_sub"
+      },
+      "m3b_zs_3pil_sA11_j2w06.parquet": {
+        "md5": "6e43f0f5baf3633fc6fd94b83157345f",
+        "formula": "0.94*z(m2a_zs_pre) + 0.06*z(sasha_JOINT2_s1801) + leak_sub + leak_link_sub"
+      }
+    },
+    "shared_features_exported_for_team": {
+      "avito_feats_1206": {
+        "path": "$SHARED/kirill/avito_feats_1206",
+        "size_approx": "47G",
+        "families": ["f5w", "ist2c", "covis2", "cf", "hpop", "zero_p9_v33/ab_counts", "classic41", "train_prandom_fixed"],
+        "used_in": ["sasha_KFEAT59 (KP in SUB2A..SUB5)", "SUB2A..SUB5 (test_ab_counts_AB.npy)", "V8 M3/M4 (SUB5)"]
+      },
+      "avito_cross_feats_1206": {
+        "path": "$SHARED/kirill/avito_cross_feats_1206",
+        "size_approx": "11G",
+        "files_md5": {
+          "train_ab23_fr.npy": "447d36f7beb7830a9762dc1d87b0f83b",
+          "val_ab23_A.npy": "5564029ceb1b3cf094fea766051a0c83",
+          "val_ab23_B.npy": "3ce8f690c206e95c634b64170ea586bc",
+          "test_ab23_A.npy": "9b0a4c7f1f9ec86211db0c99955d397f",
+          "test_ab23_B.npy": "69b314657c716909dd78f01667549b14"
+        },
+        "used_in": ["Cross4", "V8 M3/M4 (SUB5)"]
+      },
+      "avito_prism_1207": {
+        "path": "$SHARED/kirill/avito_prism_1207",
+        "files_md5": {
+          "P_reg.npy": "28905faf4f6ce356e6d21aed76a744bd",
+          "U_reg_128x16.npy": "cb158b2ff778ffc34ee365a7c8e709de",
+          "U_reg_xcat_feed_128x16.npy": "0cfbd72e750bf4ca8231f8c6985372de",
+          "U_reg_xcat_hist_128x16.npy": "db0f0014662b04ba4bd2a4e7b23f8374",
+          "cat_mu_train_54x128.npy": "65f711af434795a275d613430ca49c43",
+          "cat_to_vertical_54.npy": "73341e215be37e4a88ef7c4909474b6a",
+          "prism_spec.json": "89e76adb9e9afecbad70722ebc1c3683"
+        },
+        "used_in": ["V8 M1/M2/M3/M4 (SUB5B/SUB5D)"]
+      }
+    },
+    "completed_cross_models": {
+      "cross4_ab23": {
+        "shared_dir": "$SHARED/kirill/avito_cross_preds_1206",
+        "files_md5": {
+          "cross4_eq_val.parquet": "71e03dc4ee3db09831c13c2e0bb48fa8",
+          "cross4_eq_test.parquet": "f91e57a056f8d63580a64f2cf6a13b84",
+          "cross_j2_d384_ab23v2_s2001_val.parquet": "f13fde4943b0642fbdfec7dfe2aac214",
+          "cross_j2_d384_ab23v2_s2001_test.parquet": "34fd2970d353f30f3ce2e34d91b57a3c",
+          "cross_j2_d384_had_ab23v2_s2002_val.parquet": "28f28071c7023f2234bfa64b1db552be",
+          "cross_j2_d384_had_ab23v2_s2002_test.parquet": "4f00e4d367e38c5163f5fba13a3c7cc2",
+          "cross_pe5_d320_ab23v2_s2101_val.parquet": "d87b59e295f1f8ba277bda41f301523c",
+          "cross_pe5_d320_ab23v2_s2101_test.parquet": "ec739af3fbe3697a1214cd8ccdbf8938",
+          "cross_pe5_d384_had_ab23v2_s2102_val.parquet": "d1942cda50ec9e2beaa3e731cf5dd1cc",
+          "cross_pe5_d384_had_ab23v2_s2102_test.parquet": "6bfe774926eb63d7d89a061fefadb420"
+        }
+      },
+      "cross_zero3": {
+        "shared_dir": "$SHARED/kirill/avito_cross_preds_1206",
+        "files_md5": {
+          "crosszero3_eq_val.parquet": "be840d52be6a776ebd2c04c7b1c86ab1",
+          "crosszero3_eq_test.parquet": "e0c3b714e633789d6c59d3b2d87ececc",
+          "cross5090_tabr_v33_s1_val.parquet": "f432aab41e50392aa2ce9a98b44c1fbe",
+          "cross5090_tabr_v33_s1_test.parquet": "68dbed61da6434bd64f3a9884129f23f",
+          "cross5090_pg_v33_s1_val.parquet": "00451a0dc6e5b7f76af3a95018b99b80",
+          "cross5090_pg_v33_s1_test.parquet": "f51055811921f2f50eed237584042a3b",
+          "cross5090_unet_v3_s1_val.parquet": "a45b6191bc17d0f2e0013641b653a34a",
+          "cross5090_unet_v3_s1_test.parquet": "7cf4285dc76e8e4379206e76762c4276"
+        }
+      },
+      "w2a_pool4": {
+        "shared_dir": "$SHARED/kirill/avito_4x5090_night_0812",
+        "files_md5": {
+          "W2A_POOL4_val.parquet": "33474a4c5f631fade31c98bba831aa2a",
+          "W2A_POOL4_test.parquet": "df163cd819b7471a53d882b479811e3c",
+          "ckpts/w2a_g0_pe5_d384_f5cfpop_s6001_ema.pt": "2aa8483f466b277008570664801529a0",
+          "ckpts/w2a_g1_j2_d384_f5cfpop_s6001_ema.pt": "ac369c2d6c94cdf0b15dfe40dd5e8327",
+          "ckpts/w2a_g2_pg_d320_f5cfpop_cir35_s6001_ema.pt": "b19ca6e130a2845f201e5d14ee419525",
+          "ckpts/w2a_g3_pe5_d384_f5cfpop_cir35_s6002_ema.pt": "85dc3f33e7c536eda35de7ff0950979c"
+        }
+      }
+    }
+  }
+}

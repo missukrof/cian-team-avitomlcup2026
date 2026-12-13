@@ -1,0 +1,23 @@
+{
+  "tag": "hstu_rf_s82",
+  "arch": "hstu_rf",
+  "d": 384,
+  "seed": 82,
+  "steps": 195072,
+  "best_step": 195072,
+  "metrics": {
+    "val": 0.382087,
+    "val_k4": 0.381503,
+    "val_k7": 0.381246,
+    "val_k7_x2off": 0.381401
+  },
+  "elapsed_sec": 13764.1,
+  "exports": {
+    "val": "<workdir>/v2_work/out/run_hstu_rf_s82/out/hstu_rf_s82_val.parquet",
+    "val_k4": "<workdir>/v2_work/out/run_hstu_rf_s82/out/hstu_rf_s82_val_k4.parquet",
+    "val_k7": "<workdir>/v2_work/out/run_hstu_rf_s82/out/hstu_rf_s82_val_k7.parquet",
+    "val_k7_x2off": "<workdir>/v2_work/out/run_hstu_rf_s82/out/hstu_rf_s82_val_k7_x2off.parquet",
+    "test": "<workdir>/v2_work/out/run_hstu_rf_s82/out/hstu_rf_s82_test.parquet",
+    "test_x2off": "<workdir>/v2_work/out/run_hstu_rf_s82/out/hstu_rf_s82_test_x2off.parquet"
+  }
+}

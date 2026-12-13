@@ -1,0 +1,21 @@
+# Б10 карточка 18: учитель пятого поколения a — среднее по ленте оценок train 11 учеников: student_noenc 951–955,
+# второго поколения 971, 972, третьего 981, 982, четвёртого 991, 992. Пишется в [teachers] sall11 файла
+# l4/paths_l4.toml командой 05_build_teacher.py average; суммы групп — 05_build_teacher.py dump.
+
+name = "sall11"
+
+[[dumps]]
+file = "student_noenc_a"
+members = ["s_noenc_s951", "s_noenc_s952", "s_noenc_s953", "s_noenc_s954"]
+
+[[dumps]]
+file = "student_gen2_a"
+members = ["s2_noenc_s971", "s2_noenc_s972"]
+
+[[dumps]]
+file = "student_gen3_a"
+members = ["s3_noenc_s981", "s3_noenc_s982"]
+
+[[dumps]]
+file = "student_gen4_a"
+members = ["s_noenc_s955", "s4_noenc_s991", "s4_noenc_s992"]

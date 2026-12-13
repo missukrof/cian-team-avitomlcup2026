@@ -1,0 +1,135 @@
+{
+ "run": "main_t4c4",
+ "script": "overnight_t4.py",
+ "env": {},
+ "config": {
+  "arch": "unified",
+  "d": 384,
+  "heads": 8,
+  "layers": 6,
+  "dropout": 0.1,
+  "stats": true,
+  "head": "dcn",
+  "attn_dropout": 0.0,
+  "mlm": 0.3,
+  "run": "main_t4c4",
+  "init": "runs/night_dcn_mlm/snapshots/c3/model.pt",
+  "resume": true,
+  "cycles": 1,
+  "peak": 0.000103,
+  "peak_decay": 0.7,
+  "warmup": 500,
+  "micro": 64,
+  "accum": 2,
+  "maxc": 384,
+  "workers": 6,
+  "bce": 0.1,
+  "ckpt_every": 1500,
+  "eval_every": 6000,
+  "max_bad": 50,
+  "seed": 47,
+  "amp": "fp16",
+  "smoke": false,
+  "cycle_steps": 0,
+  "train_stats": "c_stats.npy",
+  "train_from_day": 0.0,
+  "local_only": true,
+  "deadline_utc": "02:00"
+ },
+ "parent": "night_dcn_mlm",
+ "reference": {
+  "snapshots": [
+   {
+    "cycle": 1,
+    "val_all": 0.381412,
+    "val_early": 0.382893,
+    "val_late": 0.379934
+   }
+  ],
+  "eval": [
+   {
+    "step": 6000,
+    "val_all": 0.381012,
+    "val_early": 0.382284,
+    "val_late": 0.379743
+   },
+   {
+    "step": 12000,
+    "val_all": 0.380235,
+    "val_early": 0.381595,
+    "val_late": 0.378878
+   },
+   {
+    "step": 18000,
+    "val_all": 0.381177,
+    "val_early": 0.382513,
+    "val_late": 0.379844
+   },
+   {
+    "step": 24000,
+    "val_all": 0.38114,
+    "val_early": 0.382483,
+    "val_late": 0.379801
+   }
+  ],
+  "restarts": 0,
+  "steps_per_cycle": 24619,
+  "params": 12657010
+ },
+ "finetunes": {
+  "ftval_t4c4_s0": {
+   "script": "finetune_t4.py",
+   "args": {
+    "src": "main_t4c4/snapshots/c1",
+    "run": "ftval_t4c4_s0",
+    "epochs": 1,
+    "lr": 3e-05,
+    "batch": 32,
+    "seed": 0,
+    "train_days": 0.0,
+    "train_feeds": 30000,
+    "train_stats": "c_stats.npy"
+   },
+   "horizon_matched": false,
+   "reference": {
+    "before": {
+     "val_all": 0.381412,
+     "val_early": 0.382893,
+     "val_late": 0.379934
+    },
+    "after_oof": {
+     "val_all": 0.386255,
+     "val_early": 0.384945,
+     "val_late": 0.387561
+    }
+   }
+  },
+  "ftval_t4c4_s1": {
+   "script": "finetune_t4.py",
+   "args": {
+    "src": "main_t4c4/snapshots/c1",
+    "run": "ftval_t4c4_s1",
+    "epochs": 1,
+    "lr": 3e-05,
+    "batch": 32,
+    "seed": 1,
+    "train_days": 0.0,
+    "train_feeds": 30000,
+    "train_stats": "c_stats.npy"
+   },
+   "horizon_matched": false,
+   "reference": {
+    "before": {
+     "val_all": 0.381412,
+     "val_early": 0.382893,
+     "val_late": 0.379934
+    },
+    "after_oof": {
+     "val_all": 0.38646,
+     "val_early": 0.385582,
+     "val_late": 0.387337
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,36 @@
+{
+  "source_sha256": "fe6006195645c82d755e2abde25b60e066c2a353beeb9147a0b77532f1c3d154",
+  "selection_sha256": "f7357cee33d9c0525058c241725ac2f99cc7b253ddc6dc4a177ac96e4f5d7c3a",
+  "selection_deltas": {
+    "original_tune": 0.00017153113304917042,
+    "early_50_75": 0.0009987018014786556,
+    "early_75_100": 0.001275336065035969
+  },
+  "formula": "SameimmutableV9/V10COMPLETE NN +alpha*feedcenter(COMPLETEV4teacher31plus12treeR). AlgebraequalsV10+alpha*centerR; T/R/NN eachONCE. Directcomponentdoublecentering avoids oldV10 Float32 intermediate rounding; no secondNN/extraT/weightgrid.",
+  "alpha_fixed_existing_V10_fullval": 2.0640996865098367,
+  "new_calibration": false,
+  "new_training": false,
+  "test_labels_read": false,
+  "old_holdout_labels_read": false,
+  "upload_authorized": false,
+  "source_files": {
+    "NN": [
+      "runs_next/gpu_micro32_finalize_v1/test_components.parquet",
+      "36d19b8018309bef41dc5bd8196798ff419ef7e5d79bfe53ec56f284634280a8"
+    ],
+    "V4": [
+      "runs_next/prior_residual/submission_prior_residual.parquet",
+      "520b862b0d172bd5dfee3ee5113b10def09ecf421ccbb25a1c66bd9687f08c51"
+    ],
+    "T": [
+      "runs_next/full_data/control/submission_full_candidate.parquet",
+      "d52b5de504f4665016e98207ef3d75ed1bc22061ccb1592e45be77028387cd88"
+    ],
+    "V10": [
+      "runs_next/score_magnitude_finalize_v1/submission_score_magnitude.parquet",
+      "766d8c6fc3f08e86fa5d8ae332d2271803a0674b40645b861ade3336a3169350"
+    ]
+  },
+  "fullvalNN_model_sha256": "24c90efc8d761e62cc6b31c96dd9dae06478bd456364fd79d8131bec26b8f8f1",
+  "cautions": "All3windowsadaptive/reused; allCIinclude0 and originaldeltaweak. No public/privategainclaim. Priorwasnegativeinoldrankblendpublicroute; rawmarginroute differs."
+}

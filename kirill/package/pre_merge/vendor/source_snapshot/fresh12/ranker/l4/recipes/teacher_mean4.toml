@@ -1,0 +1,13 @@
+# Б10: учитель учеников student_noenc.toml — среднее по ленте оценок train четырёх сетей teacher_noenc.toml
+# (сиды 951–954) вместо их 11 сетей. Пишется в [teachers] mean4 файла l4/paths_l4.toml командой
+# 05_build_teacher.py average; суммы групп — 05_build_teacher.py dump (через l4/hv_l4.py).
+
+name = "mean4"
+
+[[dumps]]
+file = "teacher_noenc_a"
+members = ["t_noenc_s951", "t_noenc_s952"]
+
+[[dumps]]
+file = "teacher_noenc_b"
+members = ["t_noenc_s953", "t_noenc_s954"]

@@ -1,0 +1,20 @@
+{
+  "primary": "s42_q41_h40w6_h42w6",
+  "references": [
+    {
+      "name": "s42_q41_h40w6_h42w6",
+      "public_reported": 0.3975541334454577,
+      "sha256": "3c9d0aac87ce882cf6b63d58347eeef48851e478eb51f705f797b709e2fe4a0d",
+      "path": "artifacts/reference/sub_s42_q41_h40w6_h42w6.parquet",
+      "provenance": "Localsubmittedfile matchescanonicalserver SHA. Publicscore fromuser/journal; latestm43 association contextual, notODSdownloadproof."
+    },
+    {
+      "name": "t43_s42_h43w6",
+      "public_reported": 0.3969882556,
+      "sha256": "da8025a7621c0f399756f332427e4015b8d5734d80ba4d8fe62affdc012fff7b",
+      "path": "artifacts/reference/sub_t43_s42_h43w6.parquet",
+      "provenance": "Localsubmittedfile matchescanonicalserver SHA. Publicscore fromuser/journal; latestm43 association contextual, notODSdownloadproof."
+    }
+  ],
+  "snapshot_started_unix": 1794228706.959481
+}

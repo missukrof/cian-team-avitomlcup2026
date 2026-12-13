@@ -1,0 +1,762 @@
+{
+  "1": {
+    "en_name": "item_view",
+    "ru_name": "просмотр объявления",
+    "funnel_stage": 1,
+    "is_deep": false,
+    "evidence": "51.9% share, prec=0.712, entry point from feed/search S1/S2",
+    "empirical": {
+      "count": 302792976,
+      "share_pct": 51.885,
+      "reclick_rate_pct": 100.0,
+      "reclick_cands": 1,
+      "funnel_prec_frac": 0.712,
+      "top_followed_by": [
+        [
+          3,
+          8507301
+        ],
+        [
+          4,
+          7275076
+        ],
+        [
+          2,
+          7160449
+        ],
+        [
+          5,
+          2915838
+        ]
+      ],
+      "top_preceded_by": [
+        [
+          2,
+          3340052
+        ],
+        [
+          3,
+          2956036
+        ],
+        [
+          4,
+          2557518
+        ]
+      ],
+      "top_cat_lifts": [
+        [
+          53,
+          1.56
+        ],
+        [
+          52,
+          1.4
+        ],
+        [
+          26,
+          1.2
+        ],
+        [
+          2,
+          1.19
+        ],
+        [
+          4,
+          1.18
+        ]
+      ],
+      "top_sources": [
+        [
+          1,
+          0.634
+        ],
+        [
+          2,
+          0.248
+        ],
+        [
+          0,
+          0.041
+        ],
+        [
+          4,
+          0.031
+        ],
+        [
+          5,
+          0.015
+        ]
+      ]
+    }
+  },
+  "2": {
+    "en_name": "card_interact_a",
+    "ru_name": "изучение карточки и фотографий объявления",
+    "funnel_stage": 2,
+    "is_deep": false,
+    "evidence": "11.6% share, src=0, symmetric ping-pong with T3 (18M), peaks in travel/phones/services",
+    "empirical": {
+      "count": 67901385,
+      "share_pct": 11.635,
+      "reclick_rate_pct": 0.0,
+      "reclick_cands": 0,
+      "funnel_prec_frac": 0.49,
+      "top_followed_by": [
+        [
+          3,
+          17934409
+        ],
+        [
+          1,
+          3340052
+        ],
+        [
+          5,
+          3257824
+        ],
+        [
+          6,
+          2386779
+        ]
+      ],
+      "top_preceded_by": [
+        [
+          3,
+          18931152
+        ],
+        [
+          1,
+          7160449
+        ],
+        [
+          5,
+          2100299
+        ],
+        [
+          6,
+          2041223
+        ]
+      ],
+      "top_cat_lifts": [
+        [
+          19,
+          2.19
+        ],
+        [
+          29,
+          1.99
+        ],
+        [
+          50,
+          1.9
+        ],
+        [
+          41,
+          1.79
+        ],
+        [
+          42,
+          1.53
+        ]
+      ],
+      "top_sources": [
+        [
+          0,
+          1.0
+        ]
+      ]
+    }
+  },
+  "3": {
+    "en_name": "card_interact_b",
+    "ru_name": "переход к деталям и условиям в карточке",
+    "funnel_stage": 2,
+    "is_deep": false,
+    "evidence": "10.8% share, src=0, symmetric ping-pong with T2 (19M), feeds into T5/T7",
+    "empirical": {
+      "count": 63156885,
+      "share_pct": 10.822,
+      "reclick_rate_pct": 0.0,
+      "reclick_cands": 0,
+      "funnel_prec_frac": 0.47,
+      "top_followed_by": [
+        [
+          2,
+          18931152
+        ],
+        [
+          5,
+          3281104
+        ],
+        [
+          1,
+          2956036
+        ]
+      ],
+      "top_preceded_by": [
+        [
+          2,
+          17934409
+        ],
+        [
+          1,
+          8507301
+        ],
+        [
+          7,
+          2462008
+        ]
+      ],
+      "top_cat_lifts": [
+        [
+          1,
+          9.24
+        ],
+        [
+          48,
+          1.94
+        ],
+        [
+          19,
+          1.85
+        ],
+        [
+          50,
+          1.7
+        ],
+        [
+          37,
+          1.54
+        ]
+      ],
+      "top_sources": [
+        [
+          0,
+          1.0
+        ]
+      ]
+    }
+  },
+  "4": {
+    "en_name": "favorite_add",
+    "ru_name": "добавление объявления в избранное",
+    "funnel_stage": 3,
+    "is_deep": true,
+    "evidence": "9.3% share, prec=0.392, available from feed S1/S2/S3, peaks 2.9x in real estate & hotels",
+    "empirical": {
+      "count": 54223978,
+      "share_pct": 9.292,
+      "reclick_rate_pct": 0.0,
+      "reclick_cands": 0,
+      "funnel_prec_frac": 0.392,
+      "top_followed_by": [
+        [
+          1,
+          2557518
+        ],
+        [
+          3,
+          1989436
+        ],
+        [
+          2,
+          1339864
+        ]
+      ],
+      "top_preceded_by": [
+        [
+          1,
+          7275076
+        ],
+        [
+          3,
+          1670107
+        ],
+        [
+          2,
+          1594950
+        ]
+      ],
+      "top_cat_lifts": [
+        [
+          52,
+          2.89
+        ],
+        [
+          11,
+          2.86
+        ],
+        [
+          10,
+          2.67
+        ],
+        [
+          25,
+          2.5
+        ],
+        [
+          31,
+          2.33
+        ]
+      ],
+      "top_sources": [
+        [
+          1,
+          0.413
+        ],
+        [
+          2,
+          0.218
+        ],
+        [
+          0,
+          0.144
+        ],
+        [
+          3,
+          0.143
+        ],
+        [
+          7,
+          0.028
+        ]
+      ]
+    }
+  },
+  "5": {
+    "en_name": "delivery_cart_a",
+    "ru_name": "добавление товара в корзину или переход к доставке",
+    "funnel_stage": 3,
+    "is_deep": true,
+    "evidence": "4.4% share, peaks 2.65x in Books/Beauty/Kids clothes (Avito Delivery), precedes T8 10M vs 5.7M",
+    "empirical": {
+      "count": 25707726,
+      "share_pct": 4.405,
+      "reclick_rate_pct": 0.0,
+      "reclick_cands": 0,
+      "funnel_prec_frac": 0.501,
+      "top_followed_by": [
+        [
+          6,
+          13854051
+        ],
+        [
+          8,
+          10039948
+        ],
+        [
+          3,
+          2330014
+        ]
+      ],
+      "top_preceded_by": [
+        [
+          6,
+          14368860
+        ],
+        [
+          8,
+          5722423
+        ],
+        [
+          3,
+          3281104
+        ]
+      ],
+      "top_cat_lifts": [
+        [
+          28,
+          2.65
+        ],
+        [
+          33,
+          2.47
+        ],
+        [
+          15,
+          2.3
+        ],
+        [
+          32,
+          1.98
+        ],
+        [
+          43,
+          1.97
+        ]
+      ],
+      "top_sources": [
+        [
+          0,
+          1.0
+        ]
+      ]
+    }
+  },
+  "6": {
+    "en_name": "delivery_cart_b",
+    "ru_name": "просмотр условий Авито Доставки и оформление",
+    "funnel_stage": 3,
+    "is_deep": true,
+    "evidence": "4.1% share, symmetric with T5 (14M), peaks 2.62x in Books/Beauty/Kids, precedes T8 8.1M vs 4.0M",
+    "empirical": {
+      "count": 24009008,
+      "share_pct": 4.114,
+      "reclick_rate_pct": 0.0,
+      "reclick_cands": 0,
+      "funnel_prec_frac": 0.523,
+      "top_followed_by": [
+        [
+          5,
+          14368860
+        ],
+        [
+          8,
+          8059195
+        ],
+        [
+          2,
+          2041223
+        ]
+      ],
+      "top_preceded_by": [
+        [
+          5,
+          13854051
+        ],
+        [
+          8,
+          4022269
+        ],
+        [
+          1,
+          2753014
+        ]
+      ],
+      "top_cat_lifts": [
+        [
+          28,
+          2.62
+        ],
+        [
+          33,
+          2.51
+        ],
+        [
+          15,
+          2.3
+        ],
+        [
+          32,
+          2.03
+        ],
+        [
+          43,
+          1.98
+        ]
+      ],
+      "top_sources": [
+        [
+          0,
+          1.0
+        ]
+      ]
+    }
+  },
+  "7": {
+    "en_name": "contact_intent",
+    "ru_name": "открытие контактов, показ телефона или отклик",
+    "funnel_stage": 4,
+    "is_deep": true,
+    "evidence": "3.7% share, available from feed S1/S2/S3, peaks 3.0x in Services/Vacancies/Resumes, feeds into T9",
+    "empirical": {
+      "count": 21409468,
+      "share_pct": 3.669,
+      "reclick_rate_pct": 0.0,
+      "reclick_cands": 0,
+      "funnel_prec_frac": 0.483,
+      "top_followed_by": [
+        [
+          3,
+          2462008
+        ],
+        [
+          1,
+          1217130
+        ],
+        [
+          9,
+          1094359
+        ]
+      ],
+      "top_preceded_by": [
+        [
+          1,
+          2240023
+        ],
+        [
+          3,
+          1520554
+        ],
+        [
+          2,
+          1115486
+        ]
+      ],
+      "top_cat_lifts": [
+        [
+          50,
+          2.97
+        ],
+        [
+          48,
+          2.88
+        ],
+        [
+          49,
+          2.84
+        ],
+        [
+          36,
+          2.58
+        ],
+        [
+          38,
+          2.53
+        ]
+      ],
+      "top_sources": [
+        [
+          2,
+          0.287
+        ],
+        [
+          1,
+          0.224
+        ],
+        [
+          0,
+          0.204
+        ],
+        [
+          3,
+          0.202
+        ],
+        [
+          5,
+          0.025
+        ]
+      ]
+    }
+  },
+  "8": {
+    "en_name": "delivery_checkout",
+    "ru_name": "подтверждение заказа с Авито Доставкой или чат по доставке",
+    "funnel_stage": 4,
+    "is_deep": true,
+    "evidence": "2.6% share, prec=0.363 (terminal of T5/T6 delivery cluster), peaks 2.45x in Beauty/Books/Kids",
+    "empirical": {
+      "count": 14890109,
+      "share_pct": 2.551,
+      "reclick_rate_pct": 0.0,
+      "reclick_cands": 0,
+      "funnel_prec_frac": 0.363,
+      "top_followed_by": [
+        [
+          5,
+          5722423
+        ],
+        [
+          6,
+          4022269
+        ],
+        [
+          2,
+          1197965
+        ]
+      ],
+      "top_preceded_by": [
+        [
+          5,
+          10039948
+        ],
+        [
+          6,
+          8059195
+        ],
+        [
+          2,
+          1859169
+        ]
+      ],
+      "top_cat_lifts": [
+        [
+          33,
+          2.45
+        ],
+        [
+          28,
+          2.44
+        ],
+        [
+          15,
+          2.26
+        ],
+        [
+          13,
+          2.01
+        ],
+        [
+          32,
+          1.84
+        ]
+      ],
+      "top_sources": [
+        [
+          0,
+          1.0
+        ]
+      ]
+    }
+  },
+  "9": {
+    "en_name": "direct_contact",
+    "ru_name": "звонок или сообщение продавцу",
+    "funnel_stage": 5,
+    "is_deep": true,
+    "evidence": "1.2% share, prec=0.400, follows T7 (1.09M vs 0.77M), peaks 4.6x in Animals/Resumes",
+    "empirical": {
+      "count": 6936534,
+      "share_pct": 1.189,
+      "reclick_rate_pct": 0.0,
+      "reclick_cands": 0,
+      "funnel_prec_frac": 0.4,
+      "top_followed_by": [
+        [
+          3,
+          830041
+        ],
+        [
+          7,
+          767420
+        ],
+        [
+          4,
+          209284
+        ]
+      ],
+      "top_preceded_by": [
+        [
+          7,
+          1094359
+        ],
+        [
+          3,
+          772695
+        ],
+        [
+          2,
+          539406
+        ]
+      ],
+      "top_cat_lifts": [
+        [
+          36,
+          4.6
+        ],
+        [
+          38,
+          4.28
+        ],
+        [
+          49,
+          4.26
+        ],
+        [
+          50,
+          3.0
+        ],
+        [
+          37,
+          2.37
+        ]
+      ],
+      "top_sources": [
+        [
+          0,
+          1.0
+        ]
+      ]
+    }
+  },
+  "10": {
+    "en_name": "terminal_action",
+    "ru_name": "завершающий целевой контакт или заявка на сделку",
+    "funnel_stage": 6,
+    "is_deep": true,
+    "evidence": "0.44% share, prec=0.146 (strongest terminal ratio: 2.1M preceded by T1 vs 0.28M followed), peaks in Trucks/Animals/Cars",
+    "empirical": {
+      "count": 2558309,
+      "share_pct": 0.438,
+      "reclick_rate_pct": 0.0,
+      "reclick_cands": 0,
+      "funnel_prec_frac": 0.146,
+      "top_followed_by": [
+        [
+          1,
+          282973
+        ],
+        [
+          4,
+          38089
+        ],
+        [
+          3,
+          28114
+        ]
+      ],
+      "top_preceded_by": [
+        [
+          1,
+          2102651
+        ],
+        [
+          4,
+          20034
+        ],
+        [
+          3,
+          17635
+        ]
+      ],
+      "top_cat_lifts": [
+        [
+          26,
+          2.88
+        ],
+        [
+          38,
+          2.47
+        ],
+        [
+          2,
+          2.2
+        ],
+        [
+          5,
+          2.17
+        ],
+        [
+          11,
+          1.95
+        ]
+      ],
+      "top_sources": [
+        [
+          0,
+          1.0
+        ]
+      ]
+    }
+  }
+}

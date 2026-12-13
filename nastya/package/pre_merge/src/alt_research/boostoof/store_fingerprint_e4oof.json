@@ -1,0 +1,114 @@
+{
+ "train_0_32": {
+  "sha": "c594c5c7118049ec5a02271b8836a77ae736e16f3857b0334f9d44487400a61c",
+  "feeds": 196397,
+  "rows": 15307081,
+  "teacher_rows": 15307081,
+  "teacher_sha": "6909d086e010fd0c31591a134e99f0f901beef85edc4bab131eeea73882ad91b"
+ },
+ "train_32_64": {
+  "sha": "f584efdb35e04641e0e8c02466e087b6a18cf51568647d81cf7ac71d28472406",
+  "feeds": 196641,
+  "rows": 15340516,
+  "teacher_rows": 15340516,
+  "teacher_sha": "d0eeab3ea145504c5f5c7e6203b73c858616f3326919bf314e62e8c90530e19e"
+ },
+ "train_64_96": {
+  "sha": "0db9188ecbe409e282895a902005c7ccb24c0f3b04c9cf6aabaa986f31fb8ec1",
+  "feeds": 196851,
+  "rows": 15419577,
+  "teacher_rows": 15419577,
+  "teacher_sha": "52c45c622d7d1687df067dfd5257bfafc8226f7703534ce006ac32068d1aa499"
+ },
+ "train_96_128": {
+  "sha": "365496113fa276106c35b4da3d63b555db113d2f96b64cf3931df75ac6fb45b6",
+  "feeds": 197337,
+  "rows": 15486159,
+  "teacher_rows": 15486159,
+  "teacher_sha": "8c30c74b253fe7f5d4d8b3f71180086f4b446f976182b3817a3700caabe3a756"
+ },
+ "train_128_160": {
+  "sha": "59794aa17bfc5fe6c83f0f1ba2ed1512dc01566bc163de440c5ab4c44a9ecd5b",
+  "feeds": 197635,
+  "rows": 15506198,
+  "teacher_rows": 15506198,
+  "teacher_sha": "cae41ff6c623854d009229057800dfd4ccdc5da014d422ca5392a85d019d0de1"
+ },
+ "train_160_192": {
+  "sha": "5fc4685ccbfa21a60f6e1ba58c11580a99817e87ba361961155994f7a90b11a8",
+  "feeds": 197914,
+  "rows": 15499952,
+  "teacher_rows": 15499952,
+  "teacher_sha": "ea5458123f5798a1e1fdf6354482578bf846d3b2eee8f598b75b885919e9aa4b"
+ },
+ "train_192_224": {
+  "sha": "c41439dbc851ccc4bf3875f03135d6d8f27be3d926e7a5f051cfbc9ed2a440f2",
+  "feeds": 197293,
+  "rows": 15394894,
+  "teacher_rows": 15394894,
+  "teacher_sha": "a0b6eb65093d2b64e733b951f2dd386f8da44b57c55478f8b505d0f16fe7afca"
+ },
+ "train_224_256": {
+  "sha": "b0dec12bacddece7362be02e6b10f9fa60503121d482435f7e337a089ea4847b",
+  "feeds": 197496,
+  "rows": 15514559,
+  "teacher_rows": 15514559,
+  "teacher_sha": "dc86d6a5d25f3622d56df11fb731c83c7ecb14568b858cc3d7330488eb7f335d"
+ },
+ "train_256_288": {
+  "sha": "726623791b7db7fc3842835d3296eddd03d72bd3f54dbf6700ede26a6ca933af",
+  "feeds": 197243,
+  "rows": 15453454,
+  "teacher_rows": 15453454,
+  "teacher_sha": "bf942961fc5287b31e9535968ffc74f99c6736a76b639e2cc50eb17d55f3c1ef"
+ },
+ "train_288_320": {
+  "sha": "2ef9b45f510a31f562e5dd1b9e8a80a0b8df9d87b6c0d8d1036aaf99b47bc809",
+  "feeds": 196385,
+  "rows": 15357796,
+  "teacher_rows": 15357796,
+  "teacher_sha": "5fda3c991c45fd98dbdb6c796311a44883b545a5be927c42540d3ec43b6eaa40"
+ },
+ "train_320_352": {
+  "sha": "c06b509e37e7cb8b03092ff550e8a9579e66b9b28894837e63363f4cc149ac96",
+  "feeds": 196443,
+  "rows": 15408814,
+  "teacher_rows": 15408814,
+  "teacher_sha": "5ddffdeff4e958138922278863883e0eba615907f08f7014b10043b0e4ab3961"
+ },
+ "train_352_384": {
+  "sha": "87946f7b144dbcf0d1f7407cd4a49b983ba73f8ed23cbfce4d75dd57992ceb43",
+  "feeds": 196728,
+  "rows": 15426735,
+  "teacher_rows": 15426735,
+  "teacher_sha": "9672296ee723d6581edb8e2d23cd55a6b716eaf4089de1f12001c7d39d5e2340"
+ },
+ "train_384_416": {
+  "sha": "c5b849759b5c7332d114159c5dbd5245e1011e60a53290d3ce9e6b53c2169e48",
+  "feeds": 197220,
+  "rows": 15467097,
+  "teacher_rows": 15467097,
+  "teacher_sha": "85b7a5e009d1196f77216fbe8b728115c734c15ce6e1b42967d11c8bb981f149"
+ },
+ "train_416_448": {
+  "sha": "7a5d3632dea43db5743ee285a38d0c5e649b2162be004e3e365109e3d31290db",
+  "feeds": 196820,
+  "rows": 15438494,
+  "teacher_rows": 15438494,
+  "teacher_sha": "4e5edd0f29c12d3f07c90962e3b15521993efc5d9b147b5505f160ede382cec9"
+ },
+ "train_448_480": {
+  "sha": "0fad9548b2ca3a248ba9831b9f9402c3846a5144a30d3821d299ed186f4a858b",
+  "feeds": 196529,
+  "rows": 15344659,
+  "teacher_rows": 15344659,
+  "teacher_sha": "8ec56792f2e3d80902fe8df526a462b193cce1983b40f9a2f64b20851bb4ab68"
+ },
+ "train_480_512": {
+  "sha": "c63bd3d105e907f32b88230ca57f6febd0d38a98a494fc9a2a263361ee32ce1e",
+  "feeds": 196276,
+  "rows": 15379851,
+  "teacher_rows": 15379851,
+  "teacher_sha": "4a2d91f67df0390a3b9821add0c4ec5a2239f17dc2f6686b81cfbd4c8998ecb7"
+ }
+}

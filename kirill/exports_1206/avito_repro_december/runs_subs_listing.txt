@@ -1,0 +1,10 @@
+$SHARED/kirill/avito_repro_december/runs:
+c46a
+zero_v3
+
+$SHARED/kirill/avito_repro_december/subs:
+c46a_repro_after_c46a.parquet
+c46a_repro_after_pairgraph3.parquet
+c51b_warmC_p9_v33_a45_fut116_repro_after_pairgraph3.parquet
+repro_report_after_c46a.json
+repro_report_after_pairgraph3.json

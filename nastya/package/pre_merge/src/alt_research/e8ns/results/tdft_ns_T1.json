@@ -1,0 +1,67 @@
+{
+ "member": "e8_s80",
+ "out": "ns_T1",
+ "K": 3,
+ "args": {
+  "member": "e8_s80",
+  "out": "ns_T1",
+  "teacher_val": "teacher/T1_val.parquet",
+  "teacher_test": "teacher/T1_test.parquet",
+  "k": 3,
+  "transductive": false,
+  "no_test": false,
+  "epochs": 4,
+  "lr": 5e-05,
+  "wd": 0.01,
+  "warmup": 20,
+  "ema": 0.99,
+  "kd_temp": 1.0,
+  "contours": 0.5,
+  "budget": 24000,
+  "score_budget": 24000,
+  "max_b": 128,
+  "max_steps": 0,
+  "smoke": 0,
+  "views": "e5",
+  "seed": 0,
+  "workers": 4,
+  "log_every": 100,
+  "amp": "bf16",
+  "device": "auto"
+ },
+ "per_fold": [
+  {
+   "fold": 0,
+   "train_feeds": {
+    "val": 9722,
+    "test": 28595
+   },
+   "held_feeds": 4701,
+   "steps": 2175,
+   "loss_first_tenth": 7.967880628076017,
+   "loss_last_tenth": 7.950129036529822
+  },
+  {
+   "fold": 1,
+   "train_feeds": {
+    "val": 9616,
+    "test": 28595
+   },
+   "held_feeds": 4807,
+   "steps": 2170,
+   "loss_first_tenth": 8.036310850749917,
+   "loss_last_tenth": 8.043588526237945
+  },
+  {
+   "fold": 2,
+   "train_feeds": {
+    "val": 9508,
+    "test": 28595
+   },
+   "held_feeds": 4915,
+   "steps": 2165,
+   "loss_first_tenth": 7.9777198025473846,
+   "loss_last_tenth": 7.83667767379019
+  }
+ ]
+}

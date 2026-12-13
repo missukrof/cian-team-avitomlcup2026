@@ -1,0 +1,3164 @@
+{
+ "note": "Passports of every network of the fresh branch of c_noG_u49: arguments = the args dict saved in the checkpoint (non-default values only; defaults are those of the trainer), run as `cd <root>; [env] python <script> <args>`. init is <root fresh_1113>/runs/<run>/<checkpoint>. Not bit-reproducible on GPU (thread-ordered batches, unseeded colddrop RNG).",
+ "nets": {
+  "full_ist2c": {
+   "root": "fresh2_1117",
+   "script": "src/nn2.py",
+   "args": {
+    "name": "full_ist2c",
+    "d": 384,
+    "nc": 4,
+    "drop": 0.2,
+    "hmax": 256,
+    "lr": 0.0005,
+    "wd": 0.1,
+    "epochs": 12.0,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 1000,
+    "seed": 302,
+    "emb_cpu": true,
+    "warm": 4000,
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 6,
+    "ema": 0.9995,
+    "prof": true,
+    "cf": true,
+    "xf": "covis2,ist2c",
+    "xfr": "f5w",
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 125000,
+    "ema.pt": 128000
+   },
+   "env": {},
+   "init": null,
+   "recipe": "scratch",
+   "final_tags": [
+    "best",
+    "ema"
+   ],
+   "final_weight": 2,
+   "test_pred_md5": {
+    "best": "ae20d47081fd3e342e1cb4ed933af7fb",
+    "ema": "845763a45d10f97842d4cf9719db3c9f"
+   },
+   "used_as_init_by": []
+  },
+  "full5_a": {
+   "root": "fresh5_1118",
+   "script": "src/nn5.py",
+   "args": {
+    "name": "full5_a",
+    "d": 384,
+    "nc": 4,
+    "drop": 0.2,
+    "hmax": 256,
+    "lr": 0.0005,
+    "wd": 0.1,
+    "epochs": 12.0,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 1000,
+    "seed": 511,
+    "emb_cpu": true,
+    "warm": 4000,
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 5,
+    "ema": 0.9995,
+    "prof": true,
+    "cf": true,
+    "xf": "covis2,ist2c",
+    "xfr": "f5w",
+    "pos_w": 3.0,
+    "lam": 0.25,
+    "itemmlp": true,
+    "uprod": true,
+    "kp": true,
+    "pbias": true,
+    "hpop": true
+   },
+   "checkpoints": {
+    "best.pt": 132000,
+    "ema.pt": 108000
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": null,
+   "recipe": "scratch",
+   "final_tags": [
+    "best",
+    "ema"
+   ],
+   "final_weight": 16,
+   "test_pred_md5": {
+    "best": "9756cc4806527b3b6cd9500d80f3cf26",
+    "ema": "d32745e5924253a180e569d2914dcf92"
+   },
+   "used_as_init_by": []
+  },
+  "full5_b": {
+   "root": "fresh5_1118",
+   "script": "src/nn5.py",
+   "args": {
+    "name": "full5_b",
+    "d": 384,
+    "nc": 4,
+    "drop": 0.2,
+    "hmax": 256,
+    "lr": 0.0005,
+    "wd": 0.1,
+    "epochs": 12.0,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 1000,
+    "seed": 512,
+    "emb_cpu": true,
+    "warm": 4000,
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 5,
+    "ema": 0.9995,
+    "prof": true,
+    "cf": true,
+    "xf": "covis2,ist2c",
+    "xfr": "f5w",
+    "pos_w": 3.0,
+    "lam": 0.25,
+    "itemmlp": true,
+    "uprod": true,
+    "kp": true,
+    "pbias": true,
+    "hpop": true
+   },
+   "checkpoints": {
+    "best.pt": 151000,
+    "ema.pt": 132000
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": null,
+   "recipe": "scratch",
+   "final_tags": [
+    "best",
+    "ema"
+   ],
+   "final_weight": 16,
+   "test_pred_md5": {
+    "best": "b014275d2672b01f80152372610b0519",
+    "ema": "21870dc03f3d9075531feecc61e155cf"
+   },
+   "used_as_init_by": []
+  },
+  "full5_c": {
+   "root": "fresh5_1118",
+   "script": "src/nn5.py",
+   "args": {
+    "name": "full5_c",
+    "d": 384,
+    "nc": 4,
+    "drop": 0.2,
+    "hmax": 256,
+    "lr": 0.0005,
+    "wd": 0.1,
+    "epochs": 12.0,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 1000,
+    "seed": 513,
+    "emb_cpu": true,
+    "warm": 4000,
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 5,
+    "ema": 0.9995,
+    "prof": true,
+    "cf": true,
+    "xf": "covis2,ist2c",
+    "xfr": "f5w",
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 133000,
+    "ema.pt": 134000
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": null,
+   "recipe": "scratch",
+   "final_tags": [
+    "best",
+    "ema"
+   ],
+   "final_weight": 16,
+   "test_pred_md5": {
+    "best": "878098e7144791852f45f8ad0a59f754",
+    "ema": "c73c07431a9a3fd703b3f95795d43e77"
+   },
+   "used_as_init_by": []
+  },
+  "full_aa": {
+   "root": "fresh_1113",
+   "script": "src/nn.py",
+   "args": {
+    "name": "full_aa",
+    "d": 384,
+    "nh": 3,
+    "drop": 0.25,
+    "hmax": 256,
+    "lr": 0.0005,
+    "wd": 0.1,
+    "epochs": 12.0,
+    "budget": 100000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 1000,
+    "seed": 221,
+    "emb_cpu": true,
+    "warm": 4000,
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 6,
+    "ema": 0.9995,
+    "prof": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "xfr": "f5w",
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "ema.pt": 118000
+   },
+   "env": {},
+   "init": null,
+   "recipe": "scratch",
+   "final_tags": [],
+   "final_weight": 0,
+   "test_pred_md5": {},
+   "used_as_init_by": [
+    "t_cd_full_aa_ema",
+    "t_ic_full_aa_ema"
+   ]
+  },
+  "full_ab": {
+   "root": "fresh_1113",
+   "script": "src/nn.py",
+   "args": {
+    "name": "full_ab",
+    "d": 384,
+    "nc": 4,
+    "drop": 0.2,
+    "hmax": 256,
+    "lr": 0.0005,
+    "wd": 0.1,
+    "epochs": 12.0,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 1000,
+    "seed": 231,
+    "emb_cpu": true,
+    "warm": 4000,
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 6,
+    "ema": 0.9995,
+    "prof": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "xfr": "f5w",
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 123000
+   },
+   "env": {},
+   "init": null,
+   "recipe": "scratch",
+   "final_tags": [],
+   "final_weight": 0,
+   "test_pred_md5": {},
+   "used_as_init_by": [
+    "t_ab_full_ab_best_s1_c0.3_m1500000",
+    "t_ab_full_ab_best_s1_c0.5_m600000",
+    "t_ab_full_ab_best_s2_c0.3_m600000",
+    "t_ic_full_ab_best"
+   ]
+  },
+  "full_c": {
+   "root": "fresh_1113",
+   "script": "src/nn.py",
+   "args": {
+    "name": "full_c",
+    "epochs": 3.0,
+    "eta": 0.3,
+    "eval_every": 1000,
+    "seed": 7,
+    "emb_cpu": true,
+    "predict_test": true,
+    "save_last_pred": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "pos_w": 1.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 32000
+   },
+   "env": {},
+   "init": null,
+   "recipe": "scratch",
+   "final_tags": [],
+   "final_weight": 0,
+   "test_pred_md5": {},
+   "used_as_init_by": [],
+   "note": "not a head: its predictions on 400k train feeds (pred_train.py) train the f5 correction model"
+  },
+  "full_d": {
+   "root": "fresh_1113",
+   "script": "src/nn.py",
+   "args": {
+    "name": "full_d",
+    "hmax": 256,
+    "epochs": 5.0,
+    "eta": 0.3,
+    "eval_every": 1000,
+    "seed": 11,
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 6,
+    "prof": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "pos_w": 1.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 86000
+   },
+   "resumed_from": "runs/full_d/last.pt",
+   "env": {},
+   "init": null,
+   "recipe": "scratch",
+   "final_tags": [],
+   "final_weight": 0,
+   "test_pred_md5": {},
+   "used_as_init_by": [
+    "g_cd_full_d_best",
+    "g_ic_full_d_best"
+   ],
+   "note": "resumed from last.pt during training (GPU change or restart); not bit-reproducible"
+  },
+  "full_e": {
+   "root": "fresh_1113",
+   "script": "src/nn.py",
+   "args": {
+    "name": "full_e",
+    "lr": 0.0015,
+    "epochs": 12.0,
+    "budget": 150000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 500,
+    "seed": 21,
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 6,
+    "prof": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 40000
+   },
+   "env": {},
+   "init": null,
+   "recipe": "scratch",
+   "final_tags": [],
+   "final_weight": 0,
+   "test_pred_md5": {},
+   "used_as_init_by": [
+    "g_cd_full_e_best",
+    "g_ic_full_e_best"
+   ]
+  },
+  "full_g": {
+   "root": "fresh_1113",
+   "script": "src/nn.py",
+   "args": {
+    "name": "full_g",
+    "d": 384,
+    "nc": 4,
+    "epochs": 12.0,
+    "budget": 100000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 1000,
+    "seed": 31,
+    "emb_cpu": true,
+    "warm": 1500,
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 5,
+    "prof": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 44000
+   },
+   "env": {},
+   "init": null,
+   "recipe": "scratch",
+   "final_tags": [],
+   "final_weight": 0,
+   "test_pred_md5": {},
+   "used_as_init_by": [
+    "g_cd_full_g_best",
+    "g_ic_full_g_best"
+   ]
+  },
+  "full_h": {
+   "root": "fresh_1113",
+   "script": "src/nn.py",
+   "args": {
+    "name": "full_h",
+    "lr": 0.0015,
+    "epochs": 12.0,
+    "budget": 150000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 500,
+    "seed": 41,
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 5,
+    "prof": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "xfr": "f5w",
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 40000
+   },
+   "env": {},
+   "init": null,
+   "recipe": "scratch",
+   "final_tags": [],
+   "final_weight": 0,
+   "test_pred_md5": {},
+   "used_as_init_by": [
+    "t_cd_full_h_best",
+    "t_ic_full_h_best"
+   ]
+  },
+  "full_j": {
+   "root": "fresh_1113",
+   "script": "src/nn.py",
+   "args": {
+    "name": "full_j",
+    "drop": 0.2,
+    "lr": 0.0015,
+    "epochs": 16.0,
+    "budget": 150000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 1000,
+    "seed": 61,
+    "emb_cpu": true,
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 5,
+    "prof": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "subsample": 0.5,
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 49000
+   },
+   "env": {},
+   "init": null,
+   "recipe": "scratch",
+   "final_tags": [],
+   "final_weight": 0,
+   "test_pred_md5": {},
+   "used_as_init_by": [
+    "g_cd_full_j_best",
+    "g_ic_full_j_best"
+   ]
+  },
+  "full_k": {
+   "root": "fresh_1113",
+   "script": "src/nn.py",
+   "args": {
+    "name": "full_k",
+    "d": 384,
+    "nc": 4,
+    "drop": 0.2,
+    "epochs": 16.0,
+    "budget": 100000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 1000,
+    "seed": 71,
+    "emb_cpu": true,
+    "warm": 1500,
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 5,
+    "prof": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "subsample": 0.5,
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 72000
+   },
+   "env": {},
+   "init": null,
+   "recipe": "scratch",
+   "final_tags": [],
+   "final_weight": 0,
+   "test_pred_md5": {},
+   "used_as_init_by": [
+    "g_cd_full_k_best",
+    "g_ic_full_k_best"
+   ]
+  },
+  "full_l": {
+   "root": "fresh_1113",
+   "script": "src/nn.py",
+   "args": {
+    "name": "full_l",
+    "drop": 0.2,
+    "lr": 0.0015,
+    "wd": 0.1,
+    "epochs": 16.0,
+    "budget": 150000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 1000,
+    "seed": 81,
+    "emb_cpu": true,
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 5,
+    "ema": 0.9995,
+    "prof": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "xfr": "f5w",
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "ema.pt": 54000
+   },
+   "env": {},
+   "init": null,
+   "recipe": "scratch",
+   "final_tags": [],
+   "final_weight": 0,
+   "test_pred_md5": {},
+   "used_as_init_by": [
+    "t_cd_full_l_ema",
+    "t_ic_full_l_ema"
+   ]
+  },
+  "full_m": {
+   "root": "fresh_1113",
+   "script": "src/nn.py",
+   "args": {
+    "name": "full_m",
+    "drop": 0.3,
+    "lr": 0.0015,
+    "epochs": 16.0,
+    "budget": 150000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 1000,
+    "seed": 91,
+    "emb_cpu": true,
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 5,
+    "ema": 0.9995,
+    "prof": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "subsample": 0.3,
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "ema.pt": 55000
+   },
+   "env": {},
+   "init": null,
+   "recipe": "scratch",
+   "final_tags": [],
+   "final_weight": 0,
+   "test_pred_md5": {},
+   "used_as_init_by": [
+    "g_cd_full_m_ema",
+    "g_ic_full_m_ema"
+   ]
+  },
+  "full_o": {
+   "root": "fresh_1113",
+   "script": "src/nn.py",
+   "args": {
+    "name": "full_o",
+    "lr": 0.0015,
+    "epochs": 12.0,
+    "budget": 150000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 1000,
+    "seed": 101,
+    "emb_cpu": true,
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 5,
+    "ema": 0.9995,
+    "prof": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "ema.pt": 35000
+   },
+   "env": {},
+   "init": null,
+   "recipe": "scratch",
+   "final_tags": [],
+   "final_weight": 0,
+   "test_pred_md5": {},
+   "used_as_init_by": [
+    "g_cd_full_o_ema",
+    "g_ic_full_o_ema"
+   ]
+  },
+  "full_p": {
+   "root": "fresh_1113",
+   "script": "src/nn.py",
+   "args": {
+    "name": "full_p",
+    "d": 384,
+    "nc": 4,
+    "hmax": 256,
+    "epochs": 12.0,
+    "budget": 100000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 1000,
+    "seed": 121,
+    "emb_cpu": true,
+    "warm": 1500,
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 5,
+    "ema": 0.9995,
+    "prof": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "xfr": "f5w",
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "ema.pt": 93000
+   },
+   "env": {},
+   "init": null,
+   "recipe": "scratch",
+   "final_tags": [],
+   "final_weight": 0,
+   "test_pred_md5": {},
+   "used_as_init_by": [
+    "t_cd_full_p_ema",
+    "t_ic_full_p_ema"
+   ]
+  },
+  "full_q": {
+   "root": "fresh_1113",
+   "script": "src/nn.py",
+   "args": {
+    "name": "full_q",
+    "drop": 0.2,
+    "lr": 0.0015,
+    "wd": 0.1,
+    "epochs": 16.0,
+    "budget": 150000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 1000,
+    "seed": 131,
+    "emb_cpu": true,
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 5,
+    "ema": 0.9995,
+    "prof": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "xfr": "f5w",
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "ema.pt": 57000
+   },
+   "env": {},
+   "init": null,
+   "recipe": "scratch",
+   "final_tags": [],
+   "final_weight": 0,
+   "test_pred_md5": {},
+   "used_as_init_by": [
+    "t_cd_full_q_ema",
+    "t_ic_full_q_ema"
+   ]
+  },
+  "full_r": {
+   "root": "fresh_1113",
+   "script": "src/nn.py",
+   "args": {
+    "name": "full_r",
+    "drop": 0.2,
+    "hmax": 256,
+    "lr": 0.0015,
+    "wd": 0.1,
+    "epochs": 16.0,
+    "budget": 150000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 1000,
+    "seed": 141,
+    "emb_cpu": true,
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 5,
+    "ema": 0.9995,
+    "prof": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "xfr": "f5w",
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "ema.pt": 95000
+   },
+   "env": {},
+   "init": null,
+   "recipe": "scratch",
+   "final_tags": [],
+   "final_weight": 0,
+   "test_pred_md5": {},
+   "used_as_init_by": [
+    "t_cd_full_r_ema",
+    "t_ic_full_r_ema"
+   ]
+  },
+  "full_s": {
+   "root": "fresh_1113",
+   "script": "src/nn.py",
+   "args": {
+    "name": "full_s",
+    "d": 384,
+    "nc": 4,
+    "drop": 0.2,
+    "hmax": 256,
+    "wd": 0.1,
+    "epochs": 12.0,
+    "budget": 100000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 1000,
+    "seed": 151,
+    "emb_cpu": true,
+    "warm": 1500,
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 5,
+    "ema": 0.9995,
+    "prof": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "xfr": "f5w",
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 114000
+   },
+   "env": {},
+   "init": null,
+   "recipe": "scratch",
+   "final_tags": [],
+   "final_weight": 0,
+   "test_pred_md5": {},
+   "used_as_init_by": [
+    "t_cd_full_s_best",
+    "t_ic_full_s_best"
+   ]
+  },
+  "full_t": {
+   "root": "fresh_1113",
+   "script": "src/nn.py",
+   "args": {
+    "name": "full_t",
+    "d": 384,
+    "nc": 4,
+    "drop": 0.2,
+    "hmax": 256,
+    "wd": 0.1,
+    "epochs": 16.0,
+    "bmax": 768,
+    "eta": 0.3,
+    "eval_every": 3000,
+    "seed": 161,
+    "warm": 3000,
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 12,
+    "ema": 0.9995,
+    "prof": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "xfr": "f5w",
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "ema.pt": 279000
+   },
+   "resumed_from": "runs/full_t/last.pt",
+   "env": {},
+   "init": null,
+   "recipe": "scratch",
+   "final_tags": [],
+   "final_weight": 0,
+   "test_pred_md5": {},
+   "used_as_init_by": [
+    "t_cd_full_t_ema",
+    "t_ic_full_t_ema"
+   ],
+   "note": "resumed from last.pt during training (GPU change or restart); not bit-reproducible"
+  },
+  "full_u": {
+   "root": "fresh_1113",
+   "script": "src/nn.py",
+   "args": {
+    "name": "full_u",
+    "d": 512,
+    "nc": 4,
+    "drop": 0.2,
+    "hmax": 256,
+    "lr": 0.0005,
+    "wd": 0.1,
+    "epochs": 12.0,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 1000,
+    "seed": 171,
+    "emb_cpu": true,
+    "warm": 4000,
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 8,
+    "ema": 0.9995,
+    "prof": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "xfr": "f5w",
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "ema.pt": 131000
+   },
+   "env": {},
+   "init": null,
+   "recipe": "scratch",
+   "final_tags": [],
+   "final_weight": 0,
+   "test_pred_md5": {},
+   "used_as_init_by": [
+    "t_cd_full_u_ema",
+    "t_ic_full_u_ema"
+   ]
+  },
+  "full_w": {
+   "root": "fresh_1113",
+   "script": "src/nn.py",
+   "args": {
+    "name": "full_w",
+    "d": 384,
+    "nh": 3,
+    "drop": 0.25,
+    "hmax": 256,
+    "lr": 0.0005,
+    "wd": 0.1,
+    "epochs": 12.0,
+    "budget": 100000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 1000,
+    "seed": 191,
+    "emb_cpu": true,
+    "warm": 4000,
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 8,
+    "ema": 0.9995,
+    "prof": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "xfr": "f5w",
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "ema.pt": 104000
+   },
+   "env": {},
+   "init": null,
+   "recipe": "scratch",
+   "final_tags": [],
+   "final_weight": 0,
+   "test_pred_md5": {},
+   "used_as_init_by": [
+    "t_cd_full_w_ema",
+    "t_ic_full_w_ema"
+   ]
+  },
+  "full_x": {
+   "root": "fresh_1113",
+   "script": "src/nn.py",
+   "args": {
+    "name": "full_x",
+    "d": 384,
+    "nc": 4,
+    "drop": 0.2,
+    "hmax": 256,
+    "wd": 0.1,
+    "epochs": 12.0,
+    "bmax": 768,
+    "eta": 0.3,
+    "eval_every": 3000,
+    "seed": 201,
+    "warm": 3000,
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 12,
+    "ema": 0.9995,
+    "prof": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "xfr": "f5w,prev2t",
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "ema.pt": 198000
+   },
+   "resumed_from": "runs/full_x/last.pt",
+   "env": {},
+   "init": null,
+   "recipe": "scratch",
+   "final_tags": [],
+   "final_weight": 0,
+   "test_pred_md5": {},
+   "used_as_init_by": [
+    "t_cd_full_x_ema",
+    "t_ic_full_x_ema"
+   ],
+   "note": "resumed from last.pt during training (GPU change or restart); not bit-reproducible"
+  },
+  "full_y": {
+   "root": "fresh_1113",
+   "script": "src/nn.py",
+   "args": {
+    "name": "full_y",
+    "d": 384,
+    "nh": 3,
+    "drop": 0.25,
+    "hmax": 256,
+    "lr": 0.0005,
+    "wd": 0.1,
+    "epochs": 12.0,
+    "budget": 100000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 1000,
+    "seed": 201,
+    "emb_cpu": true,
+    "warm": 4000,
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 6,
+    "ema": 0.9995,
+    "prof": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "xfr": "f5w",
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 116000
+   },
+   "env": {},
+   "init": null,
+   "recipe": "scratch",
+   "final_tags": [],
+   "final_weight": 0,
+   "test_pred_md5": {},
+   "used_as_init_by": [
+    "t_cd_full_y_best",
+    "t_ic_full_y_best"
+   ]
+  },
+  "full_z": {
+   "root": "fresh_1113",
+   "script": "src/nn.py",
+   "args": {
+    "name": "full_z",
+    "d": 384,
+    "nc": 4,
+    "drop": 0.2,
+    "hmax": 256,
+    "lr": 0.0005,
+    "wd": 0.1,
+    "epochs": 12.0,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 1000,
+    "seed": 211,
+    "emb_cpu": true,
+    "warm": 4000,
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 6,
+    "ema": 0.9995,
+    "prof": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "xfr": "f5w",
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "ema.pt": 130000
+   },
+   "env": {},
+   "init": null,
+   "recipe": "scratch",
+   "final_tags": [],
+   "final_weight": 0,
+   "test_pred_md5": {},
+   "used_as_init_by": [
+    "t_cd_full_z_ema",
+    "t_ic_full_z_ema"
+   ]
+  },
+  "g_cd_full_d_best": {
+   "root": "fresh2_1117",
+   "script": "src/nn2.py",
+   "args": {
+    "name": "g_cd_full_d_best",
+    "hmax": 256,
+    "lr": 0.0001,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_d/best.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 5,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "val_budget": 40000,
+    "pos_w": 1.0,
+    "lam": 0.25,
+    "colddrop": 0.3
+   },
+   "checkpoints": {
+    "best.pt": 800
+   },
+   "env": {},
+   "init": {
+    "run": "full_d",
+    "checkpoint": "best.pt"
+   },
+   "recipe": "cd",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "51911cc460c4dbf178d0b6326c371545"
+   },
+   "used_as_init_by": []
+  },
+  "g_cd_full_e_best": {
+   "root": "fresh2_1117",
+   "script": "src/nn2.py",
+   "args": {
+    "name": "g_cd_full_e_best",
+    "lr": 0.0001,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_e/best.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 5,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25,
+    "colddrop": 0.3
+   },
+   "checkpoints": {
+    "best.pt": 1593
+   },
+   "env": {},
+   "init": {
+    "run": "full_e",
+    "checkpoint": "best.pt"
+   },
+   "recipe": "cd",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "d6c901d3580e44e044db4ae0c7f3e4b5"
+   },
+   "used_as_init_by": []
+  },
+  "g_cd_full_g_best": {
+   "root": "fresh2_1117",
+   "script": "src/nn2.py",
+   "args": {
+    "name": "g_cd_full_g_best",
+    "d": 384,
+    "nc": 4,
+    "lr": 0.0001,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_g/best.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 5,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25,
+    "colddrop": 0.3
+   },
+   "checkpoints": {
+    "best.pt": 1200
+   },
+   "env": {},
+   "init": {
+    "run": "full_g",
+    "checkpoint": "best.pt"
+   },
+   "recipe": "cd",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "7fdf9c3ecdd4da7513f369f30263bc2e"
+   },
+   "used_as_init_by": []
+  },
+  "g_cd_full_j_best": {
+   "root": "fresh2_1117",
+   "script": "src/nn2.py",
+   "args": {
+    "name": "g_cd_full_j_best",
+    "drop": 0.2,
+    "lr": 0.0001,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_j/best.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 5,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25,
+    "colddrop": 0.3
+   },
+   "checkpoints": {
+    "best.pt": 1593
+   },
+   "env": {},
+   "init": {
+    "run": "full_j",
+    "checkpoint": "best.pt"
+   },
+   "recipe": "cd",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "ae2ee8f0a85674e045bd314429ed58df"
+   },
+   "used_as_init_by": []
+  },
+  "g_cd_full_k_best": {
+   "root": "fresh2_1117",
+   "script": "src/nn2.py",
+   "args": {
+    "name": "g_cd_full_k_best",
+    "d": 384,
+    "nc": 4,
+    "drop": 0.2,
+    "lr": 0.0001,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_k/best.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 5,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25,
+    "colddrop": 0.3
+   },
+   "checkpoints": {
+    "best.pt": 1593
+   },
+   "env": {},
+   "init": {
+    "run": "full_k",
+    "checkpoint": "best.pt"
+   },
+   "recipe": "cd",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "293688c9a5e0116f804aa97ec795f9c6"
+   },
+   "used_as_init_by": []
+  },
+  "g_cd_full_m_ema": {
+   "root": "fresh2_1117",
+   "script": "src/nn2.py",
+   "args": {
+    "name": "g_cd_full_m_ema",
+    "drop": 0.3,
+    "lr": 0.0001,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_m/ema.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 5,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25,
+    "colddrop": 0.3
+   },
+   "checkpoints": {
+    "best.pt": 1593
+   },
+   "env": {},
+   "init": {
+    "run": "full_m",
+    "checkpoint": "ema.pt"
+   },
+   "recipe": "cd",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "5e9835b166a685c8e225530836fc1f0d"
+   },
+   "used_as_init_by": []
+  },
+  "g_cd_full_o_ema": {
+   "root": "fresh2_1117",
+   "script": "src/nn2.py",
+   "args": {
+    "name": "g_cd_full_o_ema",
+    "lr": 0.0001,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_o/ema.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 5,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25,
+    "colddrop": 0.3
+   },
+   "checkpoints": {
+    "best.pt": 400
+   },
+   "env": {},
+   "init": {
+    "run": "full_o",
+    "checkpoint": "ema.pt"
+   },
+   "recipe": "cd",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "b72df533dd8ce395264788a76c2d9b3d"
+   },
+   "used_as_init_by": []
+  },
+  "g_ic_full_d_best": {
+   "root": "fresh2_1117",
+   "script": "src/nn2.py",
+   "args": {
+    "name": "g_ic_full_d_best",
+    "hmax": 256,
+    "lr": 0.0001,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_d/best.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 5,
+    "cf": true,
+    "xf": "covis2,ist2c",
+    "val_budget": 40000,
+    "pos_w": 1.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 800
+   },
+   "env": {},
+   "init": {
+    "run": "full_d",
+    "checkpoint": "best.pt"
+   },
+   "recipe": "ic",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "af8dbc7253074155ded50614c3980ad9"
+   },
+   "used_as_init_by": []
+  },
+  "g_ic_full_e_best": {
+   "root": "fresh2_1117",
+   "script": "src/nn2.py",
+   "args": {
+    "name": "g_ic_full_e_best",
+    "lr": 0.0001,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_e/best.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 5,
+    "cf": true,
+    "xf": "covis2,ist2c",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 1200
+   },
+   "env": {},
+   "init": {
+    "run": "full_e",
+    "checkpoint": "best.pt"
+   },
+   "recipe": "ic",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "5ae015047b906d3a6d422e90e3aad669"
+   },
+   "used_as_init_by": []
+  },
+  "g_ic_full_g_best": {
+   "root": "fresh2_1117",
+   "script": "src/nn2.py",
+   "args": {
+    "name": "g_ic_full_g_best",
+    "d": 384,
+    "nc": 4,
+    "lr": 0.0001,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_g/best.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 5,
+    "cf": true,
+    "xf": "covis2,ist2c",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 1200
+   },
+   "env": {},
+   "init": {
+    "run": "full_g",
+    "checkpoint": "best.pt"
+   },
+   "recipe": "ic",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "1db3f799ad2dcda503ecd2d36796e41a"
+   },
+   "used_as_init_by": []
+  },
+  "g_ic_full_j_best": {
+   "root": "fresh2_1117",
+   "script": "src/nn2.py",
+   "args": {
+    "name": "g_ic_full_j_best",
+    "drop": 0.2,
+    "lr": 0.0001,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_j/best.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 5,
+    "cf": true,
+    "xf": "covis2,ist2c",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 1593
+   },
+   "env": {},
+   "init": {
+    "run": "full_j",
+    "checkpoint": "best.pt"
+   },
+   "recipe": "ic",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "daffdbb37d48e1591154727f9e9b942c"
+   },
+   "used_as_init_by": []
+  },
+  "g_ic_full_k_best": {
+   "root": "fresh2_1117",
+   "script": "src/nn2.py",
+   "args": {
+    "name": "g_ic_full_k_best",
+    "d": 384,
+    "nc": 4,
+    "drop": 0.2,
+    "lr": 0.0001,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_k/best.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 5,
+    "cf": true,
+    "xf": "covis2,ist2c",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 1593
+   },
+   "env": {},
+   "init": {
+    "run": "full_k",
+    "checkpoint": "best.pt"
+   },
+   "recipe": "ic",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "527b4e6779812bc9c3353f1af96640c9"
+   },
+   "used_as_init_by": []
+  },
+  "g_ic_full_m_ema": {
+   "root": "fresh2_1117",
+   "script": "src/nn2.py",
+   "args": {
+    "name": "g_ic_full_m_ema",
+    "drop": 0.3,
+    "lr": 0.0001,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_m/ema.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 5,
+    "cf": true,
+    "xf": "covis2,ist2c",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 1200
+   },
+   "env": {},
+   "init": {
+    "run": "full_m",
+    "checkpoint": "ema.pt"
+   },
+   "recipe": "ic",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "e6ec8f5cbf1ece5e4c51a496893769d1"
+   },
+   "used_as_init_by": []
+  },
+  "g_ic_full_o_ema": {
+   "root": "fresh2_1117",
+   "script": "src/nn2.py",
+   "args": {
+    "name": "g_ic_full_o_ema",
+    "lr": 0.0001,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_o/ema.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "workers": 5,
+    "cf": true,
+    "xf": "covis2,ist2c",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 1200
+   },
+   "env": {},
+   "init": {
+    "run": "full_o",
+    "checkpoint": "ema.pt"
+   },
+   "recipe": "ic",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "138d3666a72e0ff0e70a8354ff69d061"
+   },
+   "used_as_init_by": []
+  },
+  "t_ab_full_ab_best_s1_c0.3_m1500000": {
+   "root": "fresh4_1118",
+   "script": "src/nn4.py",
+   "args": {
+    "name": "t_ab_full_ab_best_s1_c0.3_m1500000",
+    "d": 384,
+    "nc": 4,
+    "drop": 0.2,
+    "hmax": 256,
+    "lr": 0.0001,
+    "wd": 0.1,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 1500000,
+    "seed": 1,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_ab/best.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "xfr": "f5w",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25,
+    "colddrop": 0.3
+   },
+   "checkpoints": {
+    "best.pt": 5200
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": {
+    "run": "full_ab",
+    "checkpoint": "best.pt"
+   },
+   "recipe": "ab",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "6900f9776b2a9b5e288d2f8b24aff24e"
+   },
+   "used_as_init_by": []
+  },
+  "t_ab_full_ab_best_s1_c0.5_m600000": {
+   "root": "fresh4_1118",
+   "script": "src/nn4.py",
+   "args": {
+    "name": "t_ab_full_ab_best_s1_c0.5_m600000",
+    "d": 384,
+    "nc": 4,
+    "drop": 0.2,
+    "hmax": 256,
+    "lr": 0.0001,
+    "wd": 0.1,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 1,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_ab/best.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "xfr": "f5w",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25,
+    "colddrop": 0.5
+   },
+   "checkpoints": {
+    "best.pt": 2559
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": {
+    "run": "full_ab",
+    "checkpoint": "best.pt"
+   },
+   "recipe": "ab",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "c7085730a4e4aa54bbd9ca631bf88d5c"
+   },
+   "used_as_init_by": []
+  },
+  "t_ab_full_ab_best_s2_c0.3_m600000": {
+   "root": "fresh4_1118",
+   "script": "src/nn4.py",
+   "args": {
+    "name": "t_ab_full_ab_best_s2_c0.3_m600000",
+    "d": 384,
+    "nc": 4,
+    "drop": 0.2,
+    "hmax": 256,
+    "lr": 0.0001,
+    "wd": 0.1,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 2,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_ab/best.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "xfr": "f5w",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25,
+    "colddrop": 0.3
+   },
+   "checkpoints": {
+    "best.pt": 2400
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": {
+    "run": "full_ab",
+    "checkpoint": "best.pt"
+   },
+   "recipe": "ab",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "62dac8edc1ec6b2441da88332034af41"
+   },
+   "used_as_init_by": []
+  },
+  "t_cd_full_aa_ema": {
+   "root": "fresh4_1118",
+   "script": "src/nn4.py",
+   "args": {
+    "name": "t_cd_full_aa_ema",
+    "d": 384,
+    "nh": 3,
+    "drop": 0.25,
+    "hmax": 256,
+    "lr": 0.0001,
+    "wd": 0.1,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_aa/ema.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "xfr": "f5w",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25,
+    "colddrop": 0.3
+   },
+   "checkpoints": {
+    "best.pt": 2400
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": {
+    "run": "full_aa",
+    "checkpoint": "ema.pt"
+   },
+   "recipe": "cd",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "d8e3e32d1ae97775ad8e9f5cc16369d7"
+   },
+   "used_as_init_by": []
+  },
+  "t_cd_full_h_best": {
+   "root": "fresh4_1118",
+   "script": "src/nn4.py",
+   "args": {
+    "name": "t_cd_full_h_best",
+    "lr": 0.0001,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_h/best.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "xfr": "f5w",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25,
+    "colddrop": 0.3
+   },
+   "checkpoints": {
+    "best.pt": 1593
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": {
+    "run": "full_h",
+    "checkpoint": "best.pt"
+   },
+   "recipe": "cd",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "55f1fe165af78b3c43276c8ad2bc0ac7"
+   },
+   "used_as_init_by": []
+  },
+  "t_cd_full_l_ema": {
+   "root": "fresh4_1118",
+   "script": "src/nn4.py",
+   "args": {
+    "name": "t_cd_full_l_ema",
+    "drop": 0.2,
+    "lr": 0.0001,
+    "wd": 0.1,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_l/ema.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "xfr": "f5w",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25,
+    "colddrop": 0.3
+   },
+   "checkpoints": {
+    "best.pt": 1593
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": {
+    "run": "full_l",
+    "checkpoint": "ema.pt"
+   },
+   "recipe": "cd",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "f78a7ee1d958bacd50ce305fa31da8de"
+   },
+   "used_as_init_by": []
+  },
+  "t_cd_full_p_ema": {
+   "root": "fresh4_1118",
+   "script": "src/nn4.py",
+   "args": {
+    "name": "t_cd_full_p_ema",
+    "d": 384,
+    "nc": 4,
+    "hmax": 256,
+    "lr": 0.0001,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_p/ema.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "xfr": "f5w",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25,
+    "colddrop": 0.3
+   },
+   "checkpoints": {
+    "best.pt": 800
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": {
+    "run": "full_p",
+    "checkpoint": "ema.pt"
+   },
+   "recipe": "cd",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "b09397bf9ea166f6f82473158090dde8"
+   },
+   "used_as_init_by": []
+  },
+  "t_cd_full_q_ema": {
+   "root": "fresh4_1118",
+   "script": "src/nn4.py",
+   "args": {
+    "name": "t_cd_full_q_ema",
+    "drop": 0.2,
+    "lr": 0.0001,
+    "wd": 0.1,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_q/ema.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "xfr": "f5w",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25,
+    "colddrop": 0.3
+   },
+   "checkpoints": {
+    "best.pt": 1200
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": {
+    "run": "full_q",
+    "checkpoint": "ema.pt"
+   },
+   "recipe": "cd",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "8d7d2840d6b7e8127486eac0b572676f"
+   },
+   "used_as_init_by": []
+  },
+  "t_cd_full_r_ema": {
+   "root": "fresh4_1118",
+   "script": "src/nn4.py",
+   "args": {
+    "name": "t_cd_full_r_ema",
+    "drop": 0.2,
+    "hmax": 256,
+    "lr": 0.0001,
+    "wd": 0.1,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_r/ema.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "xfr": "f5w",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25,
+    "colddrop": 0.3
+   },
+   "checkpoints": {
+    "best.pt": 2558
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": {
+    "run": "full_r",
+    "checkpoint": "ema.pt"
+   },
+   "recipe": "cd",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "2a2b266455d42b501442c2866db22079"
+   },
+   "used_as_init_by": []
+  },
+  "t_cd_full_s_best": {
+   "root": "fresh4_1118",
+   "script": "src/nn4.py",
+   "args": {
+    "name": "t_cd_full_s_best",
+    "d": 384,
+    "nc": 4,
+    "drop": 0.2,
+    "hmax": 256,
+    "lr": 0.0001,
+    "wd": 0.1,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_s/best.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "xfr": "f5w",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25,
+    "colddrop": 0.3
+   },
+   "checkpoints": {
+    "best.pt": 2558
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": {
+    "run": "full_s",
+    "checkpoint": "best.pt"
+   },
+   "recipe": "cd",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "c99e26164ee9bc1dfb66adf11130e3bd"
+   },
+   "used_as_init_by": []
+  },
+  "t_cd_full_t_ema": {
+   "root": "fresh4_1118",
+   "script": "src/nn4.py",
+   "args": {
+    "name": "t_cd_full_t_ema",
+    "d": 384,
+    "nc": 4,
+    "drop": 0.2,
+    "hmax": 256,
+    "lr": 0.0001,
+    "wd": 0.1,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_t/ema.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "xfr": "f5w",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25,
+    "colddrop": 0.3
+   },
+   "checkpoints": {
+    "best.pt": 2558
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": {
+    "run": "full_t",
+    "checkpoint": "ema.pt"
+   },
+   "recipe": "cd",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "44a39613a59945c12caa2774c4d88bd0"
+   },
+   "used_as_init_by": []
+  },
+  "t_cd_full_u_ema": {
+   "root": "fresh4_1118",
+   "script": "src/nn4.py",
+   "args": {
+    "name": "t_cd_full_u_ema",
+    "d": 512,
+    "nc": 4,
+    "drop": 0.2,
+    "hmax": 256,
+    "lr": 0.0001,
+    "wd": 0.1,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_u/ema.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "xfr": "f5w",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25,
+    "colddrop": 0.3
+   },
+   "checkpoints": {
+    "best.pt": 2558
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": {
+    "run": "full_u",
+    "checkpoint": "ema.pt"
+   },
+   "recipe": "cd",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "c1c617596703fd847fec6dece9374d4e"
+   },
+   "used_as_init_by": []
+  },
+  "t_cd_full_w_ema": {
+   "root": "fresh4_1118",
+   "script": "src/nn4.py",
+   "args": {
+    "name": "t_cd_full_w_ema",
+    "d": 384,
+    "nh": 3,
+    "drop": 0.25,
+    "hmax": 256,
+    "lr": 0.0001,
+    "wd": 0.1,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_w/ema.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "xfr": "f5w",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25,
+    "colddrop": 0.3
+   },
+   "checkpoints": {
+    "best.pt": 2400
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": {
+    "run": "full_w",
+    "checkpoint": "ema.pt"
+   },
+   "recipe": "cd",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "37adc408d6a7c8654f082befa4986a22"
+   },
+   "used_as_init_by": []
+  },
+  "t_cd_full_x_ema": {
+   "root": "fresh4_1118",
+   "script": "src/nn4.py",
+   "args": {
+    "name": "t_cd_full_x_ema",
+    "d": 384,
+    "nc": 4,
+    "drop": 0.2,
+    "hmax": 256,
+    "lr": 0.0001,
+    "wd": 0.1,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_x/ema.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "xfr": "f5w,prev2t",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25,
+    "colddrop": 0.3
+   },
+   "checkpoints": {
+    "best.pt": 2400
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": {
+    "run": "full_x",
+    "checkpoint": "ema.pt"
+   },
+   "recipe": "cd",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "f3a7cd37e7491bca5b96eb57b3c4afc7"
+   },
+   "used_as_init_by": []
+  },
+  "t_cd_full_y_best": {
+   "root": "fresh4_1118",
+   "script": "src/nn4.py",
+   "args": {
+    "name": "t_cd_full_y_best",
+    "d": 384,
+    "nh": 3,
+    "drop": 0.25,
+    "hmax": 256,
+    "lr": 0.0001,
+    "wd": 0.1,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_y/best.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "xfr": "f5w",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25,
+    "colddrop": 0.3
+   },
+   "checkpoints": {
+    "best.pt": 2558
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": {
+    "run": "full_y",
+    "checkpoint": "best.pt"
+   },
+   "recipe": "cd",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "78a5969e281e8e9d29d6acabfcb0c441"
+   },
+   "used_as_init_by": []
+  },
+  "t_cd_full_z_ema": {
+   "root": "fresh4_1118",
+   "script": "src/nn4.py",
+   "args": {
+    "name": "t_cd_full_z_ema",
+    "d": 384,
+    "nc": 4,
+    "drop": 0.2,
+    "hmax": 256,
+    "lr": 0.0001,
+    "wd": 0.1,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_z/ema.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "cf": true,
+    "xf": "covis2,ist2",
+    "xfr": "f5w",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25,
+    "colddrop": 0.3
+   },
+   "checkpoints": {
+    "best.pt": 2000
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": {
+    "run": "full_z",
+    "checkpoint": "ema.pt"
+   },
+   "recipe": "cd",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "8336ab7b68ed2cd0ae64c1d7d61d73ac"
+   },
+   "used_as_init_by": []
+  },
+  "t_ic_full_aa_ema": {
+   "root": "fresh4_1118",
+   "script": "src/nn4.py",
+   "args": {
+    "name": "t_ic_full_aa_ema",
+    "d": 384,
+    "nh": 3,
+    "drop": 0.25,
+    "hmax": 256,
+    "lr": 0.0001,
+    "wd": 0.1,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_aa/ema.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "cf": true,
+    "xf": "covis2,ist2c",
+    "xfr": "f5w",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 2400
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": {
+    "run": "full_aa",
+    "checkpoint": "ema.pt"
+   },
+   "recipe": "ic",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "833659d75e8ef26b4e903853f0256b55"
+   },
+   "used_as_init_by": []
+  },
+  "t_ic_full_ab_best": {
+   "root": "fresh4_1118",
+   "script": "src/nn4.py",
+   "args": {
+    "name": "t_ic_full_ab_best",
+    "d": 384,
+    "nc": 4,
+    "drop": 0.2,
+    "hmax": 256,
+    "lr": 0.0001,
+    "wd": 0.1,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_ab/best.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "cf": true,
+    "xf": "covis2,ist2c",
+    "xfr": "f5w",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 2000
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": {
+    "run": "full_ab",
+    "checkpoint": "best.pt"
+   },
+   "recipe": "ic",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "ad10cb475f6bec7a899e3b00ab197bd6"
+   },
+   "used_as_init_by": []
+  },
+  "t_ic_full_h_best": {
+   "root": "fresh4_1118",
+   "script": "src/nn4.py",
+   "args": {
+    "name": "t_ic_full_h_best",
+    "lr": 0.0001,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_h/best.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "cf": true,
+    "xf": "covis2,ist2c",
+    "xfr": "f5w",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 1200
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": {
+    "run": "full_h",
+    "checkpoint": "best.pt"
+   },
+   "recipe": "ic",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "b3c9364a9d5eb08e3763ec8f5b57137e"
+   },
+   "used_as_init_by": []
+  },
+  "t_ic_full_l_ema": {
+   "root": "fresh4_1118",
+   "script": "src/nn4.py",
+   "args": {
+    "name": "t_ic_full_l_ema",
+    "drop": 0.2,
+    "lr": 0.0001,
+    "wd": 0.1,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_l/ema.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "cf": true,
+    "xf": "covis2,ist2c",
+    "xfr": "f5w",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 1593
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": {
+    "run": "full_l",
+    "checkpoint": "ema.pt"
+   },
+   "recipe": "ic",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "1e0d058733432e22ea1361da7a0da198"
+   },
+   "used_as_init_by": []
+  },
+  "t_ic_full_p_ema": {
+   "root": "fresh4_1118",
+   "script": "src/nn4.py",
+   "args": {
+    "name": "t_ic_full_p_ema",
+    "d": 384,
+    "nc": 4,
+    "hmax": 256,
+    "lr": 0.0001,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_p/ema.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "cf": true,
+    "xf": "covis2,ist2c",
+    "xfr": "f5w",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 2000
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": {
+    "run": "full_p",
+    "checkpoint": "ema.pt"
+   },
+   "recipe": "ic",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "1871ba6a9a21d740fb967c5ab940ffdb"
+   },
+   "used_as_init_by": []
+  },
+  "t_ic_full_q_ema": {
+   "root": "fresh4_1118",
+   "script": "src/nn4.py",
+   "args": {
+    "name": "t_ic_full_q_ema",
+    "drop": 0.2,
+    "lr": 0.0001,
+    "wd": 0.1,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_q/ema.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "cf": true,
+    "xf": "covis2,ist2c",
+    "xfr": "f5w",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 1200
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": {
+    "run": "full_q",
+    "checkpoint": "ema.pt"
+   },
+   "recipe": "ic",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "95a8710974b2509438faabf910e4ab12"
+   },
+   "used_as_init_by": []
+  },
+  "t_ic_full_r_ema": {
+   "root": "fresh4_1118",
+   "script": "src/nn4.py",
+   "args": {
+    "name": "t_ic_full_r_ema",
+    "drop": 0.2,
+    "hmax": 256,
+    "lr": 0.0001,
+    "wd": 0.1,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_r/ema.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "cf": true,
+    "xf": "covis2,ist2c",
+    "xfr": "f5w",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 2400
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": {
+    "run": "full_r",
+    "checkpoint": "ema.pt"
+   },
+   "recipe": "ic",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "5f7335b22e69a1ca0e1e75e65dfe89f8"
+   },
+   "used_as_init_by": []
+  },
+  "t_ic_full_s_best": {
+   "root": "fresh4_1118",
+   "script": "src/nn4.py",
+   "args": {
+    "name": "t_ic_full_s_best",
+    "d": 384,
+    "nc": 4,
+    "drop": 0.2,
+    "hmax": 256,
+    "lr": 0.0001,
+    "wd": 0.1,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_s/best.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "cf": true,
+    "xf": "covis2,ist2c",
+    "xfr": "f5w",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 2400
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": {
+    "run": "full_s",
+    "checkpoint": "best.pt"
+   },
+   "recipe": "ic",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "a81f0606312f45999dd1abd8603d27aa"
+   },
+   "used_as_init_by": []
+  },
+  "t_ic_full_t_ema": {
+   "root": "fresh4_1118",
+   "script": "src/nn4.py",
+   "args": {
+    "name": "t_ic_full_t_ema",
+    "d": 384,
+    "nc": 4,
+    "drop": 0.2,
+    "hmax": 256,
+    "lr": 0.0001,
+    "wd": 0.1,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_t/ema.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "cf": true,
+    "xf": "covis2,ist2c",
+    "xfr": "f5w",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 2558
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": {
+    "run": "full_t",
+    "checkpoint": "ema.pt"
+   },
+   "recipe": "ic",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "456457354e155d792da29d66bff93fb4"
+   },
+   "used_as_init_by": []
+  },
+  "t_ic_full_u_ema": {
+   "root": "fresh4_1118",
+   "script": "src/nn4.py",
+   "args": {
+    "name": "t_ic_full_u_ema",
+    "d": 512,
+    "nc": 4,
+    "drop": 0.2,
+    "hmax": 256,
+    "lr": 0.0001,
+    "wd": 0.1,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_u/ema.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "cf": true,
+    "xf": "covis2,ist2c",
+    "xfr": "f5w",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 2558
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": {
+    "run": "full_u",
+    "checkpoint": "ema.pt"
+   },
+   "recipe": "ic",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "e3b7ba87f4b8fc302805b29f4d16f752"
+   },
+   "used_as_init_by": []
+  },
+  "t_ic_full_w_ema": {
+   "root": "fresh4_1118",
+   "script": "src/nn4.py",
+   "args": {
+    "name": "t_ic_full_w_ema",
+    "d": 384,
+    "nh": 3,
+    "drop": 0.25,
+    "hmax": 256,
+    "lr": 0.0001,
+    "wd": 0.1,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_w/ema.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "cf": true,
+    "xf": "covis2,ist2c",
+    "xfr": "f5w",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 2558
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": {
+    "run": "full_w",
+    "checkpoint": "ema.pt"
+   },
+   "recipe": "ic",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "650da9bf7c2044b01f4781605176af55"
+   },
+   "used_as_init_by": []
+  },
+  "t_ic_full_x_ema": {
+   "root": "fresh4_1118",
+   "script": "src/nn4.py",
+   "args": {
+    "name": "t_ic_full_x_ema",
+    "d": 384,
+    "nc": 4,
+    "drop": 0.2,
+    "hmax": 256,
+    "lr": 0.0001,
+    "wd": 0.1,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_x/ema.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "cf": true,
+    "xf": "covis2,ist2c",
+    "xfr": "f5w,prev2t",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 2558
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": {
+    "run": "full_x",
+    "checkpoint": "ema.pt"
+   },
+   "recipe": "ic",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "3760af19bf4dd59585eac30194751d6d"
+   },
+   "used_as_init_by": []
+  },
+  "t_ic_full_y_best": {
+   "root": "fresh4_1118",
+   "script": "src/nn4.py",
+   "args": {
+    "name": "t_ic_full_y_best",
+    "d": 384,
+    "nh": 3,
+    "drop": 0.25,
+    "hmax": 256,
+    "lr": 0.0001,
+    "wd": 0.1,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_y/best.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "cf": true,
+    "xf": "covis2,ist2c",
+    "xfr": "f5w",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 1600
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": {
+    "run": "full_y",
+    "checkpoint": "best.pt"
+   },
+   "recipe": "ic",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "928a8d668da4857aa15fce2005f3ccf7"
+   },
+   "used_as_init_by": []
+  },
+  "t_ic_full_z_ema": {
+   "root": "fresh4_1118",
+   "script": "src/nn4.py",
+   "args": {
+    "name": "t_ic_full_z_ema",
+    "d": 384,
+    "nc": 4,
+    "drop": 0.2,
+    "hmax": 256,
+    "lr": 0.0001,
+    "wd": 0.1,
+    "budget": 80000,
+    "bmax": 1024,
+    "eta": 0.3,
+    "eval_every": 400,
+    "max_feeds": 600000,
+    "seed": 7,
+    "emb_cpu": true,
+    "warm": 200,
+    "init": "work/fresh_1113/runs/full_z/ema.pt",
+    "predict_test": true,
+    "save_last_pred": true,
+    "cf": true,
+    "xf": "covis2,ist2c",
+    "xfr": "f5w",
+    "val_budget": 40000,
+    "pos_w": 3.0,
+    "lam": 0.25
+   },
+   "checkpoints": {
+    "best.pt": 2558
+   },
+   "env": {
+    "FMAP": "train_f5w=train_f5wt"
+   },
+   "init": {
+    "run": "full_z",
+    "checkpoint": "ema.pt"
+   },
+   "recipe": "ic",
+   "final_tags": [
+    "best"
+   ],
+   "final_weight": 1,
+   "test_pred_md5": {
+    "best": "05a8fc79539a617732fff8df91ed167a"
+   },
+   "used_as_init_by": []
+  }
+ }
+}

@@ -1,0 +1,9 @@
+# Б10 шаг 9: учитель второго поколения учеников (student_gen2_noenc.toml) — среднее по ленте оценок train четырёх
+# учеников student_noenc.toml (сиды 951–954). Пишется в [teachers] smean4 файла l4/paths_l4.toml командой
+# 05_build_teacher.py average; сумма группы — 05_build_teacher.py dump.
+
+name = "smean4"
+
+[[dumps]]
+file = "student_noenc_a"
+members = ["s_noenc_s951", "s_noenc_s952", "s_noenc_s953", "s_noenc_s954"]

@@ -1,0 +1,25 @@
+# files of avito-ranker-v2 in kit e11xkit (relative to avito-ranker-v2/)
+avito_ranker_v2/__init__.py
+avito_ranker_v2/adapt.py
+avito_ranker_v2/blend.py
+avito_ranker_v2/checks.py
+avito_ranker_v2/cli.py
+avito_ranker_v2/common.py
+avito_ranker_v2/ensemble.py
+avito_ranker_v2/feats.py
+avito_ranker_v2/gen4.py
+avito_ranker_v2/infer.py
+avito_ranker_v2/leaves.py
+avito_ranker_v2/llm.py
+avito_ranker_v2/llm_probe.py
+avito_ranker_v2/llm_train.py
+avito_ranker_v2/meta.py
+avito_ranker_v2/model.py
+avito_ranker_v2/phlora.py
+avito_ranker_v2/predict.py
+avito_ranker_v2/report.py
+avito_ranker_v2/stats.py
+avito_ranker_v2/store.py
+avito_ranker_v2/synth.py
+avito_ranker_v2/teacher.py
+avito_ranker_v2/train.py
